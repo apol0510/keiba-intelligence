@@ -29,7 +29,7 @@ import {
   revocationKey, tierAfterRevocation, tierForNewSession, nextRevocation, parseRevocation,
 } from '../auth/revocation.js';
 import {
-  summarizeSubscription, pickSubscription, isCancelScheduled, withdrawalTarget,
+  summarizeSubscription, summarizeSubscriptions, pickSubscription, isCancelScheduled, withdrawalTarget,
   withdrawCancelParams, withdrawIdempotencyKey, WITHDRAW_COMMENT, SUB_STATE,
 } from './subscriptionState.js';
 
@@ -176,6 +176,24 @@ test('pickSubscription: 有効なものだけ・継続中を優先して決定�
   assert.equal(pickSubscription([flexibleScheduled('s1'), continuing('s2')]).id, 's2');
 });
 
+test('summarizeSubscriptions: カード決済の失敗（past_due / unpaid）は payment_failed・日付は返さない', () => {
+  for (const status of ['past_due', 'unpaid']) {
+    assert.deepEqual(summarizeSubscriptions([sub('sub_alice', ALICE, { status })], NOW_MS),
+      { state: SUB_STATE.PAYMENT_FAILED, renewsAt: null, endsAt: null, daysLeft: null }, status);
+  }
+  // 有効な契約があればそちらを出す（表示を決定的にする）
+  assert.equal(summarizeSubscriptions([sub('s1', ALICE, { status: 'past_due' }), continuing('s2')], NOW_MS).state, SUB_STATE.ACTIVE);
+  assert.equal(summarizeSubscriptions([flexibleScheduled()], NOW_MS).state, SUB_STATE.CANCEL_SCHEDULED);
+  assert.equal(summarizeSubscriptions([{ id: 'x', status: 'canceled' }], NOW_MS).state, SUB_STATE.NONE);
+  assert.equal(summarizeSubscriptions([], NOW_MS).state, SUB_STATE.NONE);
+  assert.equal(summarizeSubscriptions(null, NOW_MS).state, SUB_STATE.NONE);
+});
+
+test('🔴 payment_failed の表示を足しても、退会の対象は変えない（有効な契約だけ）', () => {
+  assert.deepEqual(withdrawalTarget([sub('sub_alice', ALICE, { status: 'past_due' })], ALICE),
+    { ok: false, error: 'no_active_subscription' });
+});
+
 /* ---------- 純関数: 退会の対象 ---------- */
 
 test('🔴 withdrawalTarget: 本人（ki_email 一致）の有効な 1 件だけ', () => {
@@ -304,6 +322,17 @@ test('status: Stripe 顧客が無ければ none（銀行振込・未加入）', 
   behavior.customers = [];
   const res = await call({ cookie: cookieFor(ALICE) });
   assert.equal(JSON.parse(res.body).state, 'none');
+});
+
+test('status: カード決済の失敗で再試行中なら payment_failed（状態だけ・書き込まない）', async () => {
+  behavior.subsByCustomer.cus_alice = [sub('sub_alice', ALICE, { status: 'past_due' })];
+  const res = await call({ cookie: cookieFor(ALICE) });
+  assert.equal(res.statusCode, 200);
+  const body = JSON.parse(res.body);
+  assert.equal(body.state, 'payment_failed');
+  assert.deepEqual(Object.keys(body).sort(), ['daysLeft', 'endsAt', 'renewsAt', 'state']);
+  assert.ok(!res.body.includes('cus_alice') && !res.body.includes('sub_alice') && !res.body.includes(ALICE));
+  assert.equal(calls.cancel.length + calls.update.length, 0, 'status は書き込まない');
 });
 
 /* ---------- 関数: withdraw ---------- */
@@ -532,6 +561,19 @@ test('🔴 お支払い管理ページの案内から「解約」を外す（ポ
   const billing = MYPAGE.slice(MYPAGE.indexOf('<!-- お支払い -->'), MYPAGE.indexOf('id="mp-account"'));
   assert.equal(billing.includes('解約'), false);
   assert.equal(PRICING.includes('お支払い方法の変更・解約はこちら'), false);
+});
+
+test('マイページ: カード決済の失敗時は「カードを更新する」でお支払い管理ページを開ける', () => {
+  const i = MYPAGE.indexOf('id="mp-pay-failed"');
+  assert.ok(i > 0, 'カード更新の案内が無い');
+  const block = MYPAGE.slice(i, MYPAGE.indexOf('</div>', i));
+  assert.match(block.slice(0, block.indexOf('>')), /hidden/, '案内は payment_failed のときだけ出す');
+  assert.match(block, /id="mp-pay-failed-update"[^>]*>カードを更新する</);
+  assert.equal(block.includes('解約'), false);
+  assert.match(MYPAGE, /payFailed\.hidden = s\?\.state !== 'payment_failed';/);
+  assert.match(MYPAGE, /bindPortal\(document\.getElementById\('mp-pay-failed-update'\)/);
+  // 退会の表示条件は変えない（有効な Stripe 契約がある人だけ）
+  assert.match(MYPAGE, /account\.hidden = !\(s\?\.state === 'active' \|\| s\?\.state === 'cancel_scheduled'\);/);
 });
 
 test('🔴 マイページで解約を想起させる追加文言を出さない（2026-10-06 MK 決定・維持）', () => {
