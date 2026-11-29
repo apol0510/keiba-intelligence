@@ -623,7 +623,7 @@ function convertToLegacyFormat(data, date, horseDataMap = null) {
           }
           if (h._predictedOdds) horseObj.predictedOdds = h._predictedOdds;
           if (h._sire) horseObj.sire = h._sire;
-          // 基礎指数の列（独自指数の表示値・評価対象外の馬は指数を同じ式で変換）。独自指数のある開催だけ
+          // 基礎指数の列（独自指数の表示値・評価対象外の馬も同じ配点で点を付けた独自指数）。独自指数のある開催だけ
           if (publishedBaseIndex(h) != null) horseObj.baseIndex = publishedBaseIndex(h);
           return horseObj;
         })

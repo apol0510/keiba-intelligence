@@ -9,7 +9,7 @@
  * 検証（南関 2,399R・中央 2,699R・2026-02〜11-26）: 本命の単勝・複勝率、馬単の的中率・回収率は指数順と同等（docs/decisions.md 2026-11-26）。
  * 🛑 入力は前日に作られた予想ファイルと、開催日より前の確定結果だけ。
  */
-import { ownIndexRaceWeighted, SITE_WEIGHTS } from './ownIndex.js';
+import { ownIndexRaceWeighted, ownIndexOutsideWeighted, SITE_WEIGHTS } from './ownIndex.js';
 
 export const OWN_INDEX_KI_VERSION = 'OWN_INDEX_KI_V1';
 export const KI_WEIGHTS = SITE_WEIGHTS.KI;
@@ -22,6 +22,11 @@ export const KI_WEIGHTS = SITE_WEIGHTS.KI;
  */
 export function ownIndexKiRace(horses, jockeyStats = new Map(), { venueCode = null } = {}) {
   return ownIndexRaceWeighted(horses, { weights: KI_WEIGHTS, venueCode, jockeyStats });
+}
+
+/** 評価対象外（指数 45 未満）の馬の独自指数（同じ KI の配点・評価馬の境と比べる・表示だけ）。ownIndexKiRace と同じ入力 */
+export function ownIndexKiOutside(horses, jockeyStats = new Map(), { venueCode = null } = {}) {
+  return ownIndexOutsideWeighted(horses, horses, { weights: KI_WEIGHTS, venueCode, jockeyStats });
 }
 
 /** 公開する独自指数の値（順位を変えない単調変換・同じ値にならない）: round(1.15 × 独自指数 − 20) */

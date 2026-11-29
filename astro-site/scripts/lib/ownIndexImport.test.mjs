@@ -2,10 +2,10 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  OWN_INDEX_START, ownIndexOn, loadJockeyStats, clearJockeyStatsMemo, applyOwnIndexToVenue, applyOwnIndexToDay, publishedPt, publishedBaseIndex, publishedComputerIndex,
+  OWN_INDEX_START, ownIndexOn, loadJockeyStats, clearJockeyStatsMemo, applyOwnIndexToVenue, applyOwnIndexToDay, publishedPt, publishedBaseIndex, publishedComputerIndex, ownIndexInputs,
 } from './ownIndexImport.mjs';
 import { ownOrder } from '../../src/utils/ownIndex.js';
-import { ownIndexKiRace, displayOwnIndex, KI_WEIGHTS } from '../../src/utils/ownIndexKi.js';
+import { ownIndexKiRace, ownIndexKiOutside, displayOwnIndex, KI_WEIGHTS } from '../../src/utils/ownIndexKi.js';
 import { form5Of, courseRateOf } from '../../src/utils/ownIndex.js';
 import { generateMainRaceUmatanLines } from '../../src/utils/mainRaceBetting.js';
 
@@ -146,8 +146,11 @@ test('基礎指数の列: 評価対象外（指数 45 未満・役割「無」�
   const byNo = (n) => horses.find((h) => h.number === n);
   assert.equal(byNo(12).role, '無');
   assert.equal(byNo(11).role, '無');
-  assert.equal(publishedBaseIndex(byNo(12)), displayOwnIndex(40));
-  assert.equal(publishedBaseIndex(byNo(11)), displayOwnIndex(44));
+  // 評価対象外の馬は同じ KI の配点で点を付けた独自指数（指数をそのまま変換した値ではない）
+  const out = ownIndexKiOutside(ownIndexInputs(raw.horses), stats(), { venueCode: 'URA' });
+  assert.equal(publishedBaseIndex(byNo(12)), displayOwnIndex(out.get(12).ownIndex));
+  assert.equal(publishedBaseIndex(byNo(11)), displayOwnIndex(out.get(11).ownIndex));
+  assert.ok(out.get(12).points !== 0 || out.get(11).points !== 0);
   // 役割「無」の pt は従来どおり（独自指数が無い）
   assert.equal(publishedPt(byNo(12), 70), 70);
   // 評価対象の馬は 基礎指数 + 70 = AI指数
