@@ -40,7 +40,7 @@ import { normalizeAndAdjust } from '../src/utils/normalizePrediction.js';
 // メインレース10点ロジック
 import { isMainRace, generateMainRaceUmatanLines } from '../src/utils/mainRaceBetting.js';
 // KI の独自指数 OWN_INDEX_KI_V1（2026-11-28 の開催から・docs/spec.md §4）
-import { applyOwnIndexToDay, publishedPt, publishedOwnEval } from './lib/ownIndexImport.mjs';
+import { applyOwnIndexToDay, publishedPt, publishedBaseIndex } from './lib/ownIndexImport.mjs';
 
 // データ検証関数をインポート
 import { validateNankanPrediction } from './utils/validatePrediction.js';
@@ -740,8 +740,8 @@ function convertToLegacyFormat(data, date, horseDataMap = null) {
               horseObj.recentFormSource = 'racebook';
             }
           }
-          // 基礎指数の列（独自評価 50 + 5 × 点）。独自指数のある開催だけ
-          if (publishedOwnEval(h) != null) horseObj.ownEval = publishedOwnEval(h);
+          // 基礎指数の列（独自指数の表示値・評価対象外の馬は指数を同じ式で変換）。独自指数のある開催だけ
+          if (publishedBaseIndex(h) != null) horseObj.baseIndex = publishedBaseIndex(h);
           if (h._training) horseObj.training = h._training;
           if (h._shortComment) horseObj.shortComment = h._shortComment;
           if (h._predictedOdds) horseObj.predictedOdds = h._predictedOdds;

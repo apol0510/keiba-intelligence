@@ -2,7 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  OWN_INDEX_START, ownIndexOn, loadJockeyStats, clearJockeyStatsMemo, applyOwnIndexToVenue, applyOwnIndexToDay, publishedPt, publishedOwnEval, publishedComputerIndex,
+  OWN_INDEX_START, ownIndexOn, loadJockeyStats, clearJockeyStatsMemo, applyOwnIndexToVenue, applyOwnIndexToDay, publishedPt, publishedBaseIndex, publishedComputerIndex,
 } from './ownIndexImport.mjs';
 import { ownOrder } from '../../src/utils/ownIndex.js';
 import { ownIndexKiRace, displayOwnIndex, KI_WEIGHTS } from '../../src/utils/ownIndexKi.js';
@@ -58,7 +58,10 @@ test('役割を独自指数の順に付け直す（指数の差が小さい ◎�
   // 点が 0 の馬も公開値は指数 + 70 にならない
   const zero = horses.find((h) => h.ownPoints === 0);
   if (zero) assert.notEqual(publishedPt(zero, 0), zero.rawScore + 70);
-  assert.equal(publishedOwnEval(byNo(2)), 50 + 5 * idx.get(2).points);
+  // 基礎指数の列は独自指数の表示値（= AI指数 − 70）
+  assert.equal(publishedBaseIndex(byNo(2)), displayOwnIndex(idx.get(2).ownIndex));
+  assert.equal(publishedBaseIndex(byNo(2)) + 70, publishedPt(byNo(2), 0));
+
   // メインレースの買い目: 本命 → 相手 5 頭（役割の優先 → 指数の高い順）
   const [line] = generateMainRaceUmatanLines(horses);
   assert.match(line, /^2-/);
@@ -131,4 +134,23 @@ test('指数そのもの（computerIndex）: 独自指数の開催は独自指�
   assert.equal(publishedComputerIndex('2026-12-05', '40'), null);
   assert.equal(publishedComputerIndex('2026-11-27', '44'), '44');
   assert.equal(publishedComputerIndex('2026-11-27', null), null);
+});
+
+test('基礎指数の列: 評価対象外（指数 45 未満・役割「無」）の馬も空欄にしない・評価対象の印と pt は変わらない', () => {
+  const raw = rawRace(11);
+  raw.horses[11].computerIndex = 40;
+  raw.horses[10].computerIndex = 44;
+  const venue = { races: [normalizedRace(11)] };
+  applyOwnIndexToVenue(venue, { venueCode: 'URA', races: [raw] }, stats());
+  const horses = venue.races[0].horses;
+  const byNo = (n) => horses.find((h) => h.number === n);
+  assert.equal(byNo(12).role, '無');
+  assert.equal(byNo(11).role, '無');
+  assert.equal(publishedBaseIndex(byNo(12)), displayOwnIndex(40));
+  assert.equal(publishedBaseIndex(byNo(11)), displayOwnIndex(44));
+  // 役割「無」の pt は従来どおり（独自指数が無い）
+  assert.equal(publishedPt(byNo(12), 70), 70);
+  // 評価対象の馬は 基礎指数 + 70 = AI指数
+  for (const h of horses.filter((x) => x.role !== '無')) assert.equal(publishedBaseIndex(h) + 70, publishedPt(h, 0));
+  assert.ok(horses.every((h) => publishedBaseIndex(h) != null));
 });
