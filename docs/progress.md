@@ -4208,6 +4208,7 @@ Stripe 経由の付与は Stripe 設定後に動き出す。
 3. **JRA の過去走データに上がり3F・通過順が無い**（`horseHistories` の全レコードで空）。
    そのため JRA では脚質判定・上がり比較・展開予想が出せない（推測で埋めない方針）。
    → **上流（`keiba-data-shared-admin` / jv-link-cli）での補完が必要**。Open Questions Q11。
+   （2026-11-29 解消: 取込 `importHorseHistoriesJra.js` が keiba-data-shared の確定成績 jra/results の cornerPass・lastFurlong を開催日 × 競馬場 × 馬名で付ける。中央の展開予想が出る）
 4. `free-prediction/jra/detail/[slug]`（旧 JRA 遅延フラグメント）は新レイアウトが過去走を
    インラインで描画するため **参照元が無くなった**。削除はしていない（外部リンク保護）。Q12。
 
