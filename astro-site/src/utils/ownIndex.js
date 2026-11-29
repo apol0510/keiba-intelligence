@@ -138,6 +138,42 @@ export function ownIndexRaceWeighted(horses, { weights, venueCode = null, jockey
 }
 
 /**
+ * 評価対象外の馬（基礎点 45 未満）の独自指数（表示だけに使う・印・役割・買い目には使わない）。
+ * 各項目、評価する馬（ownIndexRaceWeighted と同じ集団）で +重み になった最下位の値以上なら +重み、−重み になった最上位の値以下なら −重み。
+ * 評価する馬の点・順位は変えない（集団に加えない）。
+ */
+export function ownIndexOutsideWeighted(ratedHorses, extraHorses, { weights, venueCode = null, jockeyStats = new Map() } = {}) {
+  const valid = (h) => Number.isInteger(h?.number) && typeof h.base === 'number' && Number.isFinite(h.base);
+  const rated = (Array.isArray(ratedHorses) ? ratedHorses : []).filter((h) => valid(h) && h.base >= OWN_INDEX_MIN_BASE);
+  const ratedNo = new Set(rated.map((h) => h.number));
+  const extra = (Array.isArray(extraHorses) ? extraHorses : []).filter((h) => valid(h) && !ratedNo.has(h.number));
+  const n = rated.length;
+  if (!n || !extra.length) return new Map();
+  const fxOf = (h) => ({ ...ownFactors(h.recent, h.jockeyRecord ?? jockeyStats.get(jockeyKey(h.jockey))), form5: form5Of(h.recent), course: courseRateOf(h.recent, venueCode) });
+  const fx = new Map(rated.map((h) => [h.number, fxOf(h)]));
+  const efx = new Map(extra.map((h) => [h.number, fxOf(h)]));
+  const points = new Map(extra.map((h) => [h.number, 0]));
+  for (const [k, w] of Object.entries(weights ?? {})) {
+    const vals = rated.map((h) => fx.get(h.number)[k]);
+    if (vals.some((v) => typeof v !== 'number') || Math.max(...vals) - Math.min(...vals) < 1e-9) continue;
+    const order = [...rated].sort((a, b) => fx.get(b.number)[k] - fx.get(a.number)[k] || a.number - b.number);
+    const plus = order.filter((_, r) => r < n / 3);
+    const minus = order.filter((_, r) => r >= n - n / 3);
+    const topCut = plus.length ? fx.get(plus[plus.length - 1].number)[k] : Infinity;
+    const botCut = minus.length ? fx.get(minus[0].number)[k] : -Infinity;
+    for (const h of extra) {
+      const v = efx.get(h.number)[k];
+      if (typeof v !== 'number') continue;
+      if (v >= topCut) points.set(h.number, points.get(h.number) + w);
+      else if (v <= botCut) points.set(h.number, points.get(h.number) - w);
+    }
+  }
+  return new Map(extra.map((h) => [h.number, {
+    ownIndex: h.base + points.get(h.number), base: h.base, points: points.get(h.number), factors: efx.get(h.number),
+  }]));
+}
+
+/**
  * 1 レースの独自指数。
  * @param {Array<{ number: number, base: number, recent: object[], jockey?: string, jockeyRecord?: { rides: number, wins: number } }>} horses
  *   base = 基礎点（公表されている指数・45 未満は評価しない）。recent は新しい順の過去走。

@@ -5,13 +5,13 @@
  *   - OWN_INDEX_START 以降の開催は、印・役割の順を独自指数（指数 ＋ 近走 ×2・上がり・コース）で決める。
  *   - 買い目の作り方（mainRaceBetting.js・通常レースの本命軸 / 対抗軸）は変えない。
  *     相手を選ぶときの同じ役割内の順は従来どおり指数の高い順（displayScore = 指数 + 70 のまま）。
- *   - 公開する pt（AI指数）は 表示値 round(1.15 × 独自指数 − 20) + 70、基礎指数の列は同じ表示値（評価対象外の馬は指数を同じ式で変換）。指数そのもの（computerIndex）は出さない。
+ *   - 公開する pt（AI指数）は 表示値 round(1.15 × 独自指数 − 20) + 70、基礎指数の列は同じ表示値（評価対象外の馬も同じ配点で点を付けた独自指数）。指数そのもの（computerIndex）は出さない。
  *   - 騎手成績は開催日より前の確定結果だけ（予想ファイルの騎手 × 結果の着順を馬番で照合・市場ごと）。
  *   🛑 騎手成績を読めなければ、その回の取込は従来の順のまま（fail-closed・ログにコードを出す・取込は止めない）。
  *   🛑 新聞の印・本紙順位は使わない。開催日より前の開催の予想・実績は書き換えない。
  */
 import { ownOrder, addJockeyResults } from '../../src/utils/ownIndex.js';
-import { ownIndexKiRace, displayOwnIndex, OWN_INDEX_KI_VERSION } from '../../src/utils/ownIndexKi.js';
+import { ownIndexKiRace, ownIndexKiOutside, displayOwnIndex, OWN_INDEX_KI_VERSION } from '../../src/utils/ownIndexKi.js';
 import { toComputerIndex } from '../../src/utils/computerIndexContract.js';
 
 export const OWN_INDEX_START = '2026-11-28';
@@ -91,14 +91,17 @@ export async function loadJockeyStats(client, category, date) {
  * 予想ファイル（会場 1 つ）の 1 レース → 独自指数（馬番 → 値）。
  * 入力は予想ファイルの馬（computerIndex・pastRaces〔古い順〕・jockey）。
  */
-export function ownIndexForRace(rawHorses, jockeyStats, scoreRace = ownIndexKiRace, ctx = {}) {
-  const horses = (Array.isArray(rawHorses) ? rawHorses : []).map((h) => ({
+export function ownIndexInputs(rawHorses) {
+  return (Array.isArray(rawHorses) ? rawHorses : []).map((h) => ({
     number: Number(h?.number),
     base: toComputerIndex(h?.computerIndex),
     jockey: h?.jockey ?? h?.kisyu ?? '',
     recent: [...(Array.isArray(h?.pastRaces) ? h.pastRaces : Array.isArray(h?._pastRaces) ? h._pastRaces : [])].reverse(),
   })).filter((h) => Number.isInteger(h.number) && h.base != null);
-  return scoreRace(horses, jockeyStats, ctx);
+}
+
+export function ownIndexForRace(rawHorses, jockeyStats, scoreRace = ownIndexKiRace, ctx = {}) {
+  return scoreRace(ownIndexInputs(rawHorses), jockeyStats, ctx);
 }
 
 /**
@@ -108,7 +111,7 @@ export function ownIndexForRace(rawHorses, jockeyStats, scoreRace = ownIndexKiRa
  * @param {{ scoreRace?: Function, version?: string }} opts scoreRace は (horses, jockeyStats, { venueCode }) → Map<馬番, { ownIndex, base, points }>（既定 ownIndexKiRace）
  * @returns {{ races: number, applied: number, missing: number }}
  */
-export function applyOwnIndexToVenue(normalized, rawVenue, jockeyStats, { scoreRace = ownIndexKiRace, version = OWN_INDEX_KI_VERSION } = {}) {
+export function applyOwnIndexToVenue(normalized, rawVenue, jockeyStats, { scoreRace = ownIndexKiRace, outsideScore = ownIndexKiOutside, version = OWN_INDEX_KI_VERSION } = {}) {
   const venueCode = venueCodeOf(rawVenue) ?? venueCodeOf(normalized);
   const rawByRace = new Map((rawVenue?.races ?? []).map((r) => [Number(String(r?.raceNumber ?? r?.raceInfo?.raceNumber ?? '').replace(/\D/g, '')), r]));
   let applied = 0;
@@ -118,8 +121,8 @@ export function applyOwnIndexToVenue(normalized, rawVenue, jockeyStats, { scoreR
     const raw = rawByRace.get(Number(race.raceNumber));
     const index = raw ? ownIndexForRace(raw.horses, jockeyStats, scoreRace, { venueCode }) : new Map();
     if (index.size === 0) { missing++; continue; }
-    // 基礎指数の列: 評価対象外（指数 45 未満）の馬も、指数を同じ式で変換した値を出す（空欄にしない）
-    const baseByNo = new Map((raw?.horses ?? []).map((rh) => [Number(rh?.number), toComputerIndex(rh?.computerIndex)]));
+    // 基礎指数の列: 評価対象外（指数 45 未満）の馬も、同じ KI の配点で評価馬の境と比べて点を付けた独自指数を出す（空欄にしない・表示だけ）
+    const outside = outsideScore(ownIndexInputs(raw?.horses), jockeyStats, { venueCode });
     const rank = new Map(ownOrder(index).map((n, i) => [n, i]));
     for (const h of race.horses) {
       const v = index.get(Number(h.number));
@@ -127,8 +130,8 @@ export function applyOwnIndexToVenue(normalized, rawVenue, jockeyStats, { scoreR
         h.role = '無';
         h.rawScore = 0;
         h.displayScore = 0;
-        const b = baseByNo.get(Number(h.number));
-        if (b != null) h.baseDisplay = displayOwnIndex(b);
+        const o = outside.get(Number(h.number));
+        if (o) h.baseDisplay = displayOwnIndex(o.ownIndex);
       } else {
         h.role = ROLE_AT(rank.get(Number(h.number)));
         // 相手の同じ役割内の順は従来どおり指数の高い順（mainRaceBetting.js は pt ?? displayScore で並べる）
@@ -165,7 +168,7 @@ export function publishedComputerIndex(date, contractValue) {
 
 /**
  * 公開する基礎指数（出馬表の「基礎指数」の列・2026-11-29 改訂）。
- * 独自指数の表示値 round(1.15 × 独自指数 − 20)（= AI指数 − 70）。評価対象外（役割「無」）の馬は指数を同じ式で変換した値。
+ * 独自指数の表示値 round(1.15 × 独自指数 − 20)（= AI指数 − 70）。評価対象外（役割「無」）の馬は同じ配点で点を付けた独自指数の表示値。
  * 指数そのもの（computerIndex）は出さない。値が無ければ null。
  */
 export function publishedBaseIndex(h) {
