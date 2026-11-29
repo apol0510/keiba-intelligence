@@ -36,7 +36,7 @@ import { toComputerIndexString } from '../src/utils/computerIndexContract.js';
 // メインレース10点ロジック
 import { isMainRace, generateMainRaceUmatanLines } from '../src/utils/mainRaceBetting.js';
 // KI の独自指数 OWN_INDEX_KI_V1（2026-11-28 の開催から・docs/spec.md §4）
-import { applyOwnIndexToDay, publishedPt, publishedOwnEval, publishedComputerIndex } from './lib/ownIndexImport.mjs';
+import { applyOwnIndexToDay, publishedPt, publishedBaseIndex, publishedComputerIndex } from './lib/ownIndexImport.mjs';
 
 // データ検証関数をインポート
 import { validateJRAPrediction } from './utils/validatePrediction.js';
@@ -593,7 +593,7 @@ function convertToLegacyFormat(data, date, horseDataMap = null) {
               if (rbInfo.sire) horseObj.sire = rbInfo.sire;
               if (rbInfo.predictedOdds != null) horseObj.predictedOdds = rbInfo.predictedOdds;
               // 契約外値は注入しない（既存 horseObj 側の値も上書きしない）
-              // 独自指数の開催は指数そのものを出さない（独自指数の無い馬も・基礎指数の列は ownEval）
+              // 独自指数の開催は指数そのものを出さない（独自指数の無い馬も・基礎指数の列は baseIndex）
               const ci = publishedComputerIndex(date, toComputerIndexString(rbInfo.computerIndex));
               if (ci != null) horseObj.computerIndex = ci;
             }
@@ -623,8 +623,8 @@ function convertToLegacyFormat(data, date, horseDataMap = null) {
           }
           if (h._predictedOdds) horseObj.predictedOdds = h._predictedOdds;
           if (h._sire) horseObj.sire = h._sire;
-          // 基礎指数の列（独自評価 50 + 5 × 点）。独自指数のある開催だけ
-          if (publishedOwnEval(h) != null) horseObj.ownEval = publishedOwnEval(h);
+          // 基礎指数の列（独自指数の表示値・評価対象外の馬は指数を同じ式で変換）。独自指数のある開催だけ
+          if (publishedBaseIndex(h) != null) horseObj.baseIndex = publishedBaseIndex(h);
           return horseObj;
         })
         .sort((a, b) => {
