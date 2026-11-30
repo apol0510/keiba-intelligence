@@ -1,0 +1,25 @@
+---
+// KeibaOwnerCard.astro — 会員の皆さまへ、姉妹事業 KEIBA OWNER（競馬情報ビジネスのサイト構築・自動運営）で「オーナーになる」お誘い。
+// 2026-11-30 MK「予想を購入された方の方がオーナーになる。会員ページ内かダッシュボード内に CTA を」（KEIBA OWNER DECISIONS YS-018 4.）。
+// 1 枚だけ・押し売りをしない。KI の料金・会員権利・実績の表示は変えない。props: placement（計測の utm_content）
+const { placement = 'mypage' } = Astro.props as { placement?: string };
+const utm = `utm_source=keiba-intelligence&utm_medium=site&utm_campaign=keiba-owner&utm_content=${encodeURIComponent(placement)}`;
+const createHref = `https://keiba.ai-membership-cloud.com/?${utm}#create`;
+const storyHref = `https://start.keiba.ai-membership-cloud.com/a/owner?${utm}`;
+---
+<aside class="ko-card" data-owner-link={placement}>
+  <p class="ko-eyebrow">会員の皆さまへ ― KEIBA OWNER</p>
+  <p class="ko-title">予想を買う側から、届ける側へ。</p>
+  <p class="ko-body">予想にお金を払う価値を知っている方ほど、届ける側に回ったときにその経験が強みになります。KEIBA Intelligence と同じ運営元（TIROL DATA LABO）の「KEIBA OWNER」なら、自分のブランドの予想サイトを持ち、会員を集め、会費をあなたの売上にできます（販売手数料 0%）。予想・実績・会員登録・メールまでそろったサイトを、無料で作って試せます。</p>
+  <p class="ko-actions"><a class="ko-btn" href={createHref} target="_blank" rel="noopener">無料で予想サイトを作ってみる</a><a class="ko-link" href={storyHref} target="_blank" rel="noopener">オーナーという道を読む →</a></p>
+</aside>
+<style>
+  .ko-card { max-width: 760px; margin: 24px auto 8px; padding: 18px 20px; border-radius: 16px; background: linear-gradient(160deg, #fffaf0, #fff); border: 1px solid #e0b84f; color: #2a2418; }
+  .ko-eyebrow { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #8a6a2f; }
+  .ko-title { margin: 6px 0 6px; font-size: 17px; font-weight: 800; color: #3b2a10; line-height: 1.5; }
+  .ko-body { margin: 0 0 10px; font-size: 14px; color: #5c4e35; line-height: 1.8; }
+  .ko-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 4px 0 0; }
+  .ko-btn { display: inline-block; padding: 11px 18px; border-radius: 10px; background: linear-gradient(135deg, #b8860b, #e0b84f); color: #1a1205; font-weight: 800; text-decoration: none; }
+  .ko-link { font-weight: 800; color: #7a4b00; text-decoration: none; }
+  .ko-link:hover { text-decoration: underline; }
+</style>
