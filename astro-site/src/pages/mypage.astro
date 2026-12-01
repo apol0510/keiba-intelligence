@@ -12,6 +12,7 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import KeibaOwnerCard from '../components/KeibaOwnerCard.astro';
 import { checkedEntitlementFromAstro } from '../lib/auth/entitlement.js';
 import { TIER, tierAtLeast } from '../lib/auth/tiers.js';
 import { buildMembershipView, MEMBERSHIP_COPY } from '../lib/membership/membershipView.js';
@@ -375,7 +376,10 @@ const expiresLabel = ent.expiresAtMs
                 {/*
                   🔴 縦に長いので開閉できるようにする（`<details>`・JS 不要）。
                      交換できる品があるときだけ最初から開く。
+                  🔴 品目が無い（カタログ未公開）あいだは欄ごと出さない（「準備中」を出さない・MK 2026-11-25）。
+                     品目が公開されれば（club.catalog.published）自動で表示に戻る。
                 */}
+                {club.catalog.published ? (
                 <details class="mp-cat" open={hasAffordableGift()}>
                 <summary class="mp-cat-summary">
                   <span>プレゼントカタログ</span>
@@ -476,11 +480,10 @@ const expiresLabel = ent.expiresAtMs
                       </div>
                     ) : null}
                   </>
-                ) : (
-                  <p class="mp-club-note">{PENDING}（プレゼントの品目が決まりしだいご案内します）</p>
-                )}
+                ) : null}
 
                 </details>
+                ) : null}
 
                 {/*
                   申込フォーム（§7.9・TBD-12）
@@ -584,6 +587,9 @@ const expiresLabel = ent.expiresAtMs
               </a>
             </div>
           </section>
+
+          {/* KEIBA OWNER のお誘い（MK 2026-11-30・KEIBA OWNER DECISIONS YS-018 4.） */}
+          <KeibaOwnerCard placement="mypage" />
 
           <!-- 利用可能な機能 -->
           <section class="mp-block">
@@ -1292,6 +1298,7 @@ const expiresLabel = ent.expiresAtMs
   }
 
   .mp-club-sub { padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 10px; }
+  .mp-club-sub:not(:has(*)) { display: none; }
 
   .mp-club-sub h3 {
     font-size: 0.86rem;

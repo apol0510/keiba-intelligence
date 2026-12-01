@@ -213,6 +213,8 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
               <li><a href="/contact">お問い合わせ</a></li>
               <li data-auth-out hidden={navAuthed}><a href="/login">ログイン</a></li>
               <li data-auth-in hidden={!navAuthed}><a href="/mypage">マイページ</a></li>
+              <li><a href="https://apolon.keibanahibi.com/yosou?utm_source=keiba-intelligence&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer" data-hibi-link="footer">上部 圭の競馬な日々（南関・中央 全レースの本命◎を無料公開）</a></li>
+              <li><a href="https://start.keiba.ai-membership-cloud.com/?utm_source=keiba-intelligence&amp;utm_medium=site&amp;utm_campaign=keiba-owner&amp;utm_content=footer" target="_blank" rel="noopener" data-owner-link="footer">競馬好きが自分の予想サイトを持つ — 競馬ビジネスのはじめ方（KEIBA OWNER）</a></li>
             </ul>
           </div>
         </details>
@@ -231,6 +233,7 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
                 <li>船橋競馬場</li>
                 <li>浦和競馬場</li>
               </ul>
+              <a href="/course" class="footer-course-link">南関4場のコース別データ →</a>
             </div>
             <div class="footer-venue-group">
               <h5>中央競馬（JRA）全10場</h5>
@@ -627,6 +630,14 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
       color: var(--text-secondary);
       font-size: 0.82rem;
       white-space: nowrap;
+    }
+    .footer-course-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-decoration: none;
     }
 
     /* リーガル下部バー */
