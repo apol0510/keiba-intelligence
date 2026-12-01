@@ -18,6 +18,7 @@
  */
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import KeibaOwnerCard from '../../../components/KeibaOwnerCard.astro';
 import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
 import { loadNankanRaceDay } from '../../../lib/prediction/loadRaceDay.js';
@@ -46,6 +47,7 @@ const description = '南関東4競馬場（大井・川崎・船橋・浦和）�
   <div class="container prediction-page">
     <TierRibbon view={view} />
     <RaceDayBoard day={day} view={view} category="nankan" />
+    <KeibaOwnerCard placement="premium-nankan" />
 
     <section class="pp-foot">
       <h2 class="pp-foot-title">KEIBA Intelligence の予想の見方</h2>

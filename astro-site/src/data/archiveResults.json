@@ -1,5 +1,6156 @@
 [
   {
+    "date": "2026-11-30",
+    "venue": "大井",
+    "venues": [
+      "大井"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 7,
+    "missRaces": 5,
+    "hitRate": 58.3,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 7960,
+    "returnRate": 132.7,
+    "recoveryRate": 132.7,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "Ｃ３",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "ヘニーアイリス"
+          },
+          "second": {
+            "number": 11,
+            "name": "シューキング"
+          },
+          "third": {
+            "number": 4,
+            "name": "ディーノエナジー"
+          }
+        },
+        "bettingLines": [
+          "11-8.14.9.5.4.13(抑え1.3.7)",
+          "8-11.14.9.5.4.13(抑え1.3.7)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-8.14.9.5.4.13(抑え1.3.7)",
+          "8-11.14.9.5.4.13(抑え1.3.7)"
+        ],
+        "umatan": {
+          "combination": "8-11",
+          "payout": 2020
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "カリスマリネア"
+          },
+          "second": {
+            "number": 9,
+            "name": "リュウゴジュエル"
+          },
+          "third": {
+            "number": 3,
+            "name": "ビッグモンスター"
+          }
+        },
+        "bettingLines": [
+          "8-3.9.2.6.11.10(抑え1.4.7.5)",
+          "3-8.9.2.6.11.10(抑え1.4.7.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-3.9.2.6.11.10(抑え1.4.7.5)"
+        ],
+        "umatan": {
+          "combination": "8-9",
+          "payout": 470
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "ジャスミンドリーム"
+          },
+          "second": {
+            "number": 5,
+            "name": "パワポケリッチ"
+          },
+          "third": {
+            "number": 8,
+            "name": "サウンドフェアリー"
+          }
+        },
+        "bettingLines": [
+          "12-2.8.7.10.4.3(抑え5)",
+          "2-12.8.7.10.4.3(抑え5)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "12-5",
+          "payout": 9210
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "ニシノロッドマン"
+          },
+          "second": {
+            "number": 5,
+            "name": "ココミサイル"
+          },
+          "third": {
+            "number": 12,
+            "name": "サンタピア"
+          }
+        },
+        "bettingLines": [
+          "14-9.6.5.1.8.10(抑え4.3.12.2.7)",
+          "9-14.6.5.1.8.10(抑え4.3.12.2.7)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "1-5",
+          "payout": 2770
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "ミドルマン"
+          },
+          "second": {
+            "number": 13,
+            "name": "グランドターギー"
+          },
+          "third": {
+            "number": 3,
+            "name": "メイクイット"
+          }
+        },
+        "bettingLines": [
+          "3-7.1.13.11.4.10(抑え8.2.12)",
+          "7-3.1.13.11.4.10(抑え8.2.12)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "11-13",
+          "payout": 9950
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "クリムゾンバースト"
+          },
+          "second": {
+            "number": 2,
+            "name": "リオマダムレッド"
+          },
+          "third": {
+            "number": 5,
+            "name": "オレンジリバー"
+          }
+        },
+        "bettingLines": [
+          "2-3.8.11.5.9.7(抑え4)",
+          "3-2.8.11.5.9.7(抑え4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-3.8.11.5.9.7(抑え4)",
+          "3-2.8.11.5.9.7(抑え4)"
+        ],
+        "umatan": {
+          "combination": "3-2",
+          "payout": 620
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ１",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "ライルアケカイ"
+          },
+          "second": {
+            "number": 7,
+            "name": "ヒンナ"
+          },
+          "third": {
+            "number": 2,
+            "name": "モナミ"
+          }
+        },
+        "bettingLines": [
+          "1-6.13.2.7.10.5(抑え3.8.4.11.9)",
+          "13-1.6.2.7.10.5(抑え3.8.4.11.9)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-6.13.2.7.10.5(抑え3.8.4.11.9)"
+        ],
+        "umatan": {
+          "combination": "1-7",
+          "payout": 2000
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "バミューダ・ローズ賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "アイビーブリザード"
+          },
+          "second": {
+            "number": 11,
+            "name": "コトリノサエズリ"
+          },
+          "third": {
+            "number": 2,
+            "name": "チェイスザファイア"
+          }
+        },
+        "bettingLines": [
+          "8-11.7.4.13.10.2(抑え3.5.6.1.12)",
+          "11-8.7.4.13.10.2(抑え3.5.6.1.12)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-11.7.4.13.10.2(抑え3.5.6.1.12)",
+          "11-8.7.4.13.10.2(抑え3.5.6.1.12)"
+        ],
+        "umatan": {
+          "combination": "8-11",
+          "payout": 190
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "Ｂ３",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "ノットボーダー"
+          },
+          "second": {
+            "number": 2,
+            "name": "トワイライト"
+          },
+          "third": {
+            "number": 3,
+            "name": "グレン"
+          }
+        },
+        "bettingLines": [
+          "5-4.3.10.2.8.1(抑え9.6)",
+          "4-5.3.10.2.8.1(抑え9.6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "5-4.3.10.2.8.1(抑え9.6)"
+        ],
+        "umatan": {
+          "combination": "5-2",
+          "payout": 1590
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "シクラメン特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "プラウドメアリー"
+          },
+          "second": {
+            "number": 12,
+            "name": "ヨドギミ"
+          },
+          "third": {
+            "number": 14,
+            "name": "ビップクララ"
+          }
+        },
+        "bettingLines": [
+          "8-4.1.12.6.10.14(抑え13.7.11)",
+          "4-8.1.12.6.10.14(抑え13.7.11)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-4.1.12.6.10.14(抑え13.7.11)"
+        ],
+        "umatan": {
+          "combination": "8-12",
+          "payout": 1070
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "カノープス賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "ゴールドジャッジ"
+          },
+          "second": {
+            "number": 9,
+            "name": "ランベリー"
+          },
+          "third": {
+            "number": 3,
+            "name": "ホワイトマジック"
+          }
+        },
+        "bettingLines": [
+          "8-7.9.4.3.2"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "4-9",
+          "payout": 15150
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "シリウス賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ウォークアップ"
+          },
+          "second": {
+            "number": 1,
+            "name": "サンディエゴ"
+          },
+          "third": {
+            "number": 2,
+            "name": "ヴュルディヒ"
+          }
+        },
+        "bettingLines": [
+          "2-1.10.3.4.5.8(抑え7.9.6)",
+          "1-2.10.3.4.5.8(抑え7.9.6)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-1",
+          "payout": 8160
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-30T12:06:35.720Z"
+  },
+  {
+    "date": "2026-11-27",
+    "venue": "浦和",
+    "venues": [
+      "浦和"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 6,
+    "missRaces": 6,
+    "hitRate": 50,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 13490,
+    "returnRate": 224.8,
+    "recoveryRate": 224.8,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "２歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "カズトラ"
+          },
+          "second": {
+            "number": 1,
+            "name": "シルフマスター"
+          },
+          "third": {
+            "number": 7,
+            "name": "エムワンチーコ"
+          }
+        },
+        "bettingLines": [
+          "6-3.8.4.1.7.5(抑え2)",
+          "3-6.8.4.1.7.5(抑え2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-6.8.4.1.7.5(抑え2)"
+        ],
+        "umatan": {
+          "combination": "3-1",
+          "payout": 4360
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "ランチタイム",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "トリエンナーレ"
+          },
+          "second": {
+            "number": 2,
+            "name": "マイネルラジェム"
+          },
+          "third": {
+            "number": 3,
+            "name": "ゴーレジェンド"
+          }
+        },
+        "bettingLines": [
+          "9-3.2.1.5.6.7(抑え10.4)",
+          "3-9.2.1.5.6.7(抑え10.4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-3.2.1.5.6.7(抑え10.4)"
+        ],
+        "umatan": {
+          "combination": "9-2",
+          "payout": 580
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "Ｃ３",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "ワンダーフィール"
+          },
+          "second": {
+            "number": 7,
+            "name": "ヒロシゲクリスタル"
+          },
+          "third": {
+            "number": 3,
+            "name": "ヤマトカチドキ"
+          }
+        },
+        "bettingLines": [
+          "5-7.2.3.4.6.8(抑え9)",
+          "7-5.2.3.4.6.8(抑え9)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-5.2.3.4.6.8(抑え9)"
+        ],
+        "umatan": {
+          "combination": "2-7",
+          "payout": 4620
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ３",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "セイダンシング"
+          },
+          "second": {
+            "number": 13,
+            "name": "ワールドバトル"
+          },
+          "third": {
+            "number": 10,
+            "name": "プライムクオリティ"
+          }
+        },
+        "bettingLines": [
+          "9-10.13.4.8.7.11(抑え6.5.1.3)",
+          "10-9.13.4.8.7.11(抑え6.5.1.3)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "11-13",
+          "payout": 4580
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "シェリー"
+          },
+          "second": {
+            "number": 12,
+            "name": "カスタネアローズ"
+          },
+          "third": {
+            "number": 7,
+            "name": "スターハル"
+          }
+        },
+        "bettingLines": [
+          "5-12.9.2.4.10.7(抑え11.8.6.1)",
+          "12-5.9.2.4.10.7(抑え11.8.6.1)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-12",
+          "payout": 4700
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "タツノドリーム"
+          },
+          "second": {
+            "number": 2,
+            "name": "ステラブローニュ"
+          },
+          "third": {
+            "number": 11,
+            "name": "クラオウリュウ"
+          }
+        },
+        "bettingLines": [
+          "3-11.1.9.2.5.6(抑え12.7)",
+          "11-3.1.9.2.5.6(抑え12.7)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "5-2",
+          "payout": 5830
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "サザンクロス賞",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "アンジュディーヴァ"
+          },
+          "second": {
+            "number": 8,
+            "name": "サマーエンド"
+          },
+          "third": {
+            "number": 2,
+            "name": "チュラブロッサム"
+          }
+        },
+        "bettingLines": [
+          "9-2.10.8.11.4.6(抑え12.5.1)",
+          "2-9.10.8.11.4.6(抑え12.5.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-2.10.8.11.4.6(抑え12.5.1)"
+        ],
+        "umatan": {
+          "combination": "9-8",
+          "payout": 890
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "射手座特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "テーオーダムール"
+          },
+          "second": {
+            "number": 11,
+            "name": "ペプチドシナノ"
+          },
+          "third": {
+            "number": 3,
+            "name": "ユウユウプレゼンス"
+          }
+        },
+        "bettingLines": [
+          "11-3.12.2.10.5.6(抑え1)",
+          "3-11.12.2.10.5.6(抑え1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-3.12.2.10.5.6(抑え1)"
+        ],
+        "umatan": {
+          "combination": "2-11",
+          "payout": 1750
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "小春日和特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "クウレイナニ"
+          },
+          "second": {
+            "number": 3,
+            "name": "カズチャンペ"
+          },
+          "third": {
+            "number": 2,
+            "name": "エクセルブラック"
+          }
+        },
+        "bettingLines": [
+          "4-5.3.1.2.11.9(抑え12)",
+          "5-4.3.1.2.11.9(抑え12)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "5-4.3.1.2.11.9(抑え12)"
+        ],
+        "umatan": {
+          "combination": "5-3",
+          "payout": 1290
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "信州産はちみつ賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "アルヴァレス"
+          },
+          "second": {
+            "number": 7,
+            "name": "デアシュトゥルム"
+          },
+          "third": {
+            "number": 4,
+            "name": "シトラスフレイバー"
+          }
+        },
+        "bettingLines": [
+          "1-4.11.8.10.3.6(抑え7.2)",
+          "4-1.11.8.10.3.6(抑え7.2)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "1-7",
+          "payout": 10360
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "まがたま盃 準重賞",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "オニアシ"
+          },
+          "second": {
+            "number": 4,
+            "name": "ドレッド"
+          },
+          "third": {
+            "number": 11,
+            "name": "エアポートライナー"
+          }
+        },
+        "bettingLines": [
+          "2-11.14.9.4.3"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "6-4",
+          "payout": 20670
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "安全・あんしん信州プレミアム牛肉賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "サヨノゴーステッド"
+          },
+          "second": {
+            "number": 3,
+            "name": "テンダリー"
+          },
+          "third": {
+            "number": 2,
+            "name": "フリューゲルクー"
+          }
+        },
+        "bettingLines": [
+          "5-2.7.12.8.11.9(抑え3.1.10.6)",
+          "2-5.7.12.8.11.9(抑え3.1.10.6)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-3",
+          "payout": 15870
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-27T11:04:43.444Z"
+  },
+  {
+    "date": "2026-11-26",
+    "venue": "浦和",
+    "venues": [
+      "浦和"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 11,
+    "missRaces": 1,
+    "hitRate": 91.7,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 13430,
+    "returnRate": 223.8,
+    "recoveryRate": 223.8,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "２歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "シンキングマハロ"
+          },
+          "second": {
+            "number": 2,
+            "name": "ファンランギア"
+          },
+          "third": {
+            "number": 12,
+            "name": "ゴシップコラム"
+          }
+        },
+        "bettingLines": [
+          "1-2.6.10.3.12.9(抑え4.8)",
+          "2-1.6.10.3.12.9(抑え4.8)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-2.6.10.3.12.9(抑え4.8)",
+          "2-1.6.10.3.12.9(抑え4.8)"
+        ],
+        "umatan": {
+          "combination": "1-2",
+          "payout": 640
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "ランチタイム",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "ペントハウス"
+          },
+          "second": {
+            "number": 7,
+            "name": "オーシンラッシュ"
+          },
+          "third": {
+            "number": 12,
+            "name": "マロンフエルテ"
+          }
+        },
+        "bettingLines": [
+          "1-3.7.9.11.8.10(抑え13.4.12.6.5)",
+          "3-1.7.9.11.8.10(抑え13.4.12.6.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-1.7.9.11.8.10(抑え13.4.12.6.5)"
+        ],
+        "umatan": {
+          "combination": "3-7",
+          "payout": 4280
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "３歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ルナノーヴァ"
+          },
+          "second": {
+            "number": 11,
+            "name": "ゴールドアイリーン"
+          },
+          "third": {
+            "number": 1,
+            "name": "ビナナムディン"
+          }
+        },
+        "bettingLines": [
+          "11-6.5.4.7.8.9(抑え3.1)",
+          "6-11.5.4.7.8.9(抑え3.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-6.5.4.7.8.9(抑え3.1)",
+          "6-11.5.4.7.8.9(抑え3.1)"
+        ],
+        "umatan": {
+          "combination": "6-11",
+          "payout": 460
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ２Ｃ３",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "メグ"
+          },
+          "second": {
+            "number": 12,
+            "name": "ジュンインパルス"
+          },
+          "third": {
+            "number": 5,
+            "name": "アマゴ"
+          }
+        },
+        "bettingLines": [
+          "12-9.11.1.6.8.2(抑え10.7.4)",
+          "9-12.11.1.6.8.2(抑え10.7.4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "12-9.11.1.6.8.2(抑え10.7.4)",
+          "9-12.11.1.6.8.2(抑え10.7.4)"
+        ],
+        "umatan": {
+          "combination": "9-12",
+          "payout": 710
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ１",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "ジーティーアムール"
+          },
+          "second": {
+            "number": 1,
+            "name": "ダイヤモンドキッス"
+          },
+          "third": {
+            "number": 2,
+            "name": "ロワゾブルーチヌ"
+          }
+        },
+        "bettingLines": [
+          "12-1.7.2.9.5.3(抑え6.13.4.10)",
+          "1-12.7.2.9.5.3(抑え6.13.4.10)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "12-1.7.2.9.5.3(抑え6.13.4.10)",
+          "1-12.7.2.9.5.3(抑え6.13.4.10)"
+        ],
+        "umatan": {
+          "combination": "12-1",
+          "payout": 870
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "新風特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "イチイチヨンノユメ"
+          },
+          "second": {
+            "number": 5,
+            "name": "セブンソード"
+          },
+          "third": {
+            "number": 8,
+            "name": "シェナシャングリラ"
+          }
+        },
+        "bettingLines": [
+          "1-2.9.7.3.5.8(抑え6)",
+          "2-1.9.7.3.5.8(抑え6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-2.9.7.3.5.8(抑え6)"
+        ],
+        "umatan": {
+          "combination": "1-5",
+          "payout": 720
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ１",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "シャインゴーツ"
+          },
+          "second": {
+            "number": 5,
+            "name": "ジョーサルーテ"
+          },
+          "third": {
+            "number": 10,
+            "name": "チョウスター"
+          }
+        },
+        "bettingLines": [
+          "6-11.5.10.1.8.13(抑え2.7.4)",
+          "11-6.5.10.1.8.13(抑え2.7.4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-6.5.10.1.8.13(抑え2.7.4)"
+        ],
+        "umatan": {
+          "combination": "11-5",
+          "payout": 2590
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "上州和牛賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "ダブルレイズカード"
+          },
+          "second": {
+            "number": 11,
+            "name": "ヤマタケコーチャン"
+          },
+          "third": {
+            "number": 8,
+            "name": "フルーツパフェ"
+          }
+        },
+        "bettingLines": [
+          "2-11.4.5.10.8.3(抑え6.12)",
+          "11-2.4.5.10.8.3(抑え6.12)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-11.4.5.10.8.3(抑え6.12)",
+          "11-2.4.5.10.8.3(抑え6.12)"
+        ],
+        "umatan": {
+          "combination": "2-11",
+          "payout": 450
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "東毛酪農63℃賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "ジーティースワット"
+          },
+          "second": {
+            "number": 1,
+            "name": "ブルームコード"
+          },
+          "third": {
+            "number": 8,
+            "name": "シンキングファーザ"
+          }
+        },
+        "bettingLines": [
+          "9-10.8.1.14.11.4(抑え6.7.5.12.3.2)",
+          "10-9.8.1.14.11.4(抑え6.7.5.12.3.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-10.8.1.14.11.4(抑え6.7.5.12.3.2)"
+        ],
+        "umatan": {
+          "combination": "9-1",
+          "payout": 270
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "高崎ハム賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "ハニーマスタード"
+          },
+          "second": {
+            "number": 8,
+            "name": "ビナラオカイ"
+          },
+          "third": {
+            "number": 10,
+            "name": "ビヴァアカプルコ"
+          }
+        },
+        "bettingLines": [
+          "8-11.12.6.10.7.1(抑え5.2)",
+          "11-8.12.6.10.7.1(抑え5.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-11.12.6.10.7.1(抑え5.2)"
+        ],
+        "umatan": {
+          "combination": "12-8",
+          "payout": 1600
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "サザンスタースプリント ＳⅢ",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 13,
+            "name": "ランニングビーチ"
+          },
+          "second": {
+            "number": 5,
+            "name": "ロードレイジング"
+          },
+          "third": {
+            "number": 2,
+            "name": "クリムゾンプリンス"
+          }
+        },
+        "bettingLines": [
+          "8-4.13.7.5.10"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "13-5",
+          "payout": 19060
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "群馬県畜産協会長賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ヴルールドロワ"
+          },
+          "second": {
+            "number": 3,
+            "name": "ハクシンドラゴン"
+          },
+          "third": {
+            "number": 10,
+            "name": "アルリスカ"
+          }
+        },
+        "bettingLines": [
+          "3-7.11.5.10.4.12(抑え2.9)",
+          "7-3.11.5.10.4.12(抑え2.9)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-7.11.5.10.4.12(抑え2.9)",
+          "7-3.11.5.10.4.12(抑え2.9)"
+        ],
+        "umatan": {
+          "combination": "7-3",
+          "payout": 840
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-26T10:08:06.981Z"
+  },
+  {
+    "date": "2026-11-25",
+    "venue": "浦和",
+    "venues": [
+      "浦和"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 9,
+    "missRaces": 3,
+    "hitRate": 75,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 13760,
+    "returnRate": 229.3,
+    "recoveryRate": 229.3,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "３歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "ブルーハーツ"
+          },
+          "second": {
+            "number": 3,
+            "name": "ネクストトゥーユー"
+          },
+          "third": {
+            "number": 11,
+            "name": "ユウユウチャパティ"
+          }
+        },
+        "bettingLines": [
+          "9-1.3.7.8.10.5(抑え2.4.11)",
+          "1-9.3.7.8.10.5(抑え2.4.11)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-1.3.7.8.10.5(抑え2.4.11)"
+        ],
+        "umatan": {
+          "combination": "9-3",
+          "payout": 1760
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "ランチタイム",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "シャコンヌ"
+          },
+          "second": {
+            "number": 11,
+            "name": "タイシタモンダロ"
+          },
+          "third": {
+            "number": 7,
+            "name": "コロディア"
+          }
+        },
+        "bettingLines": [
+          "11-7.2.10.6.9.1(抑え3.4.8)",
+          "7-11.2.10.6.9.1(抑え3.4.8)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-7.2.10.6.9.1(抑え3.4.8)"
+        ],
+        "umatan": {
+          "combination": "2-11",
+          "payout": 1480
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "２歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "ウィズボンド"
+          },
+          "second": {
+            "number": 11,
+            "name": "シナノダムール"
+          },
+          "third": {
+            "number": 8,
+            "name": "ノーブルフリージア"
+          }
+        },
+        "bettingLines": [
+          "3-9.1.5.11.6.8(抑え10.4.2)",
+          "9-3.1.5.11.6.8(抑え10.4.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-9.1.5.11.6.8(抑え10.4.2)"
+        ],
+        "umatan": {
+          "combination": "3-11",
+          "payout": 1860
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "２歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "ケンラパイド"
+          },
+          "second": {
+            "number": 12,
+            "name": "クアダングル"
+          },
+          "third": {
+            "number": 8,
+            "name": "ウィルレーヴィア"
+          }
+        },
+        "bettingLines": [
+          "5-12.11.8.4.7.2(抑え10.6)",
+          "12-5.11.8.4.7.2(抑え10.6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "5-12.11.8.4.7.2(抑え10.6)",
+          "12-5.11.8.4.7.2(抑え10.6)"
+        ],
+        "umatan": {
+          "combination": "5-12",
+          "payout": 530
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "ウインマデイラ"
+          },
+          "second": {
+            "number": 9,
+            "name": "ウィゾマニア"
+          },
+          "third": {
+            "number": 2,
+            "name": "モーイーワヒネ"
+          }
+        },
+        "bettingLines": [
+          "9-12.3.8.6.4.5(抑え10.2.1)",
+          "12-9.3.8.6.4.5(抑え10.2.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-12.3.8.6.4.5(抑え10.2.1)",
+          "12-9.3.8.6.4.5(抑え10.2.1)"
+        ],
+        "umatan": {
+          "combination": "12-9",
+          "payout": 670
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "キョウエイセレッソ"
+          },
+          "second": {
+            "number": 10,
+            "name": "イエスユイキャン"
+          },
+          "third": {
+            "number": 2,
+            "name": "ラブミーヘンリー"
+          }
+        },
+        "bettingLines": [
+          "7-10.8.3.11.12.6(抑え4.5.2)",
+          "10-7.8.3.11.12.6(抑え4.5.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-10.8.3.11.12.6(抑え4.5.2)",
+          "10-7.8.3.11.12.6(抑え4.5.2)"
+        ],
+        "umatan": {
+          "combination": "7-10",
+          "payout": 270
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "近いがうまい　埼玉の卵賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ルラクソント"
+          },
+          "second": {
+            "number": 5,
+            "name": "キャルドーン"
+          },
+          "third": {
+            "number": 4,
+            "name": "エコロルキナ"
+          }
+        },
+        "bettingLines": [
+          "11-5.1.4.3.7.10(抑え12)",
+          "5-11.1.4.3.7.10(抑え12)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-5",
+          "payout": 2670
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "近いがうまい　埼玉の豚肉賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "ネイビーシンデレラ"
+          },
+          "second": {
+            "number": 10,
+            "name": "モンバイト"
+          },
+          "third": {
+            "number": 7,
+            "name": "カラフルロケット"
+          }
+        },
+        "bettingLines": [
+          "6-4.9.7.12.3.10(抑え13.11.8.5.1.2)",
+          "4-6.9.7.12.3.10(抑え13.11.8.5.1.2)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-10",
+          "payout": 35930
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "浦和ジョッキーズトライアルラウンド第１戦",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "セイウンユズカ"
+          },
+          "second": {
+            "number": 1,
+            "name": "マデイニスルー"
+          },
+          "third": {
+            "number": 2,
+            "name": "セクシーウィドー"
+          }
+        },
+        "bettingLines": [
+          "4-3.10.5.8.9.7(抑え11.6.1.12)",
+          "3-4.10.5.8.9.7(抑え11.6.1.12)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-1",
+          "payout": 49320
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "近いがうまい　埼玉の牛乳賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "ウェーブスリープス"
+          },
+          "second": {
+            "number": 1,
+            "name": "エニーサンダー"
+          },
+          "third": {
+            "number": 9,
+            "name": "プレストエンペラー"
+          }
+        },
+        "bettingLines": [
+          "8-10.1.9.7.12.4(抑え3.2.11.6)",
+          "10-8.1.9.7.12.4(抑え3.2.11.6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-10.1.9.7.12.4(抑え3.2.11.6)"
+        ],
+        "umatan": {
+          "combination": "8-1",
+          "payout": 1070
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "浦和記念 ＪｐｎⅡ",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "[J]イッテラッシャイ"
+          },
+          "second": {
+            "number": 1,
+            "name": "[J]ナルカミ"
+          },
+          "third": {
+            "number": 8,
+            "name": "[J]モックモック"
+          }
+        },
+        "bettingLines": [
+          "9-1.6.8.3.2"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-1.6.8.3.2"
+        ],
+        "umatan": {
+          "combination": "9-1",
+          "payout": 1030
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "近いがうまい　埼玉の牛肉賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "マシュー"
+          },
+          "second": {
+            "number": 5,
+            "name": "ストゥディア"
+          },
+          "third": {
+            "number": 2,
+            "name": "ピーチピーチ"
+          }
+        },
+        "bettingLines": [
+          "4-3.8.2.7.5.6(抑え11.14.9.10)",
+          "3-4.8.2.7.5.6(抑え11.14.9.10)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-4.8.2.7.5.6(抑え11.14.9.10)"
+        ],
+        "umatan": {
+          "combination": "3-5",
+          "payout": 5090
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-25T11:11:01.950Z"
+  },
+  {
+    "date": "2026-11-24",
+    "venue": "浦和",
+    "venues": [
+      "浦和"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 8,
+    "missRaces": 4,
+    "hitRate": 66.7,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 13020,
+    "returnRate": 217,
+    "recoveryRate": 217,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "２歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "オーキッドティアラ"
+          },
+          "second": {
+            "number": 5,
+            "name": "ユウユウカルバドス"
+          },
+          "third": {
+            "number": 3,
+            "name": "カンサッリス"
+          }
+        },
+        "bettingLines": [
+          "8-4.2.9.1.3.5(抑え6)",
+          "4-8.2.9.1.3.5(抑え6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-4.2.9.1.3.5(抑え6)"
+        ],
+        "umatan": {
+          "combination": "8-5",
+          "payout": 490
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "ランチタイム",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "スプリングドリーム"
+          },
+          "second": {
+            "number": 5,
+            "name": "ルクリーシア"
+          },
+          "third": {
+            "number": 2,
+            "name": "カラクリスピリッツ"
+          }
+        },
+        "bettingLines": [
+          "5-1.3.8.10.2.4(抑え7.6.11.9)",
+          "1-5.3.8.10.2.4(抑え7.6.11.9)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "5-1.3.8.10.2.4(抑え7.6.11.9)"
+        ],
+        "umatan": {
+          "combination": "8-5",
+          "payout": 1550
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "ドリームチャレンジ",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "オオカンザクラ"
+          },
+          "second": {
+            "number": 2,
+            "name": "エルクラウン"
+          },
+          "third": {
+            "number": 1,
+            "name": "マリアナフレイバー"
+          }
+        },
+        "bettingLines": [
+          "1-5.2.8.7.4.3",
+          "5-1.2.8.7.4.3"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "5-1.2.8.7.4.3"
+        ],
+        "umatan": {
+          "combination": "5-2",
+          "payout": 1860
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "ドリームチャレンジ",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "ストリームアタック"
+          },
+          "second": {
+            "number": 2,
+            "name": "エルローズ"
+          },
+          "third": {
+            "number": 1,
+            "name": "ニフティキッス"
+          }
+        },
+        "bettingLines": [
+          "4-3.6.1.2.5",
+          "3-4.6.1.2.5"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-4.6.1.2.5"
+        ],
+        "umatan": {
+          "combination": "3-2",
+          "payout": 4240
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "３歳",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "カシノユメミヅキ"
+          },
+          "second": {
+            "number": 3,
+            "name": "パッションローザ"
+          },
+          "third": {
+            "number": 6,
+            "name": "ノベンバーベイズ"
+          }
+        },
+        "bettingLines": [
+          "10-1.4.3.6.11.8(抑え5.9.7.2)",
+          "1-10.4.3.6.11.8(抑え5.9.7.2)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "4-3",
+          "payout": 5480
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "サンライズハンター"
+          },
+          "second": {
+            "number": 1,
+            "name": "クリスプオブウォー"
+          },
+          "third": {
+            "number": 5,
+            "name": "ジーティーウタマロ"
+          }
+        },
+        "bettingLines": [
+          "4-5.7.1.12.8.9(抑え6.13)",
+          "5-4.7.1.12.8.9(抑え6.13)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-5.7.1.12.8.9(抑え6.13)"
+        ],
+        "umatan": {
+          "combination": "4-1",
+          "payout": 1780
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ２",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ランボー"
+          },
+          "second": {
+            "number": 1,
+            "name": "ジーティームテキ"
+          },
+          "third": {
+            "number": 9,
+            "name": "エアシャロウ"
+          }
+        },
+        "bettingLines": [
+          "7-1.3.4.2.9.12(抑え6.10.11.5)",
+          "1-7.3.4.2.9.12(抑え6.10.11.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-1.3.4.2.9.12(抑え6.10.11.5)",
+          "1-7.3.4.2.9.12(抑え6.10.11.5)"
+        ],
+        "umatan": {
+          "combination": "7-1",
+          "payout": 890
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "Ｃ２Ｃ３",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "アンパト"
+          },
+          "second": {
+            "number": 11,
+            "name": "タマモコンペイトウ"
+          },
+          "third": {
+            "number": 9,
+            "name": "マチルダ"
+          }
+        },
+        "bettingLines": [
+          "3-5.7.11.9.12.2(抑え8.10)",
+          "5-3.7.11.9.12.2(抑え8.10)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-5.7.11.9.12.2(抑え8.10)"
+        ],
+        "umatan": {
+          "combination": "3-11",
+          "payout": 1460
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "神楽月特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ホテルストリート"
+          },
+          "second": {
+            "number": 5,
+            "name": "フローティンローズ"
+          },
+          "third": {
+            "number": 9,
+            "name": "ダンシングラスカル"
+          }
+        },
+        "bettingLines": [
+          "7-2.4.9.12.1.8(抑え6.5)",
+          "2-7.4.9.12.1.8(抑え6.5)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-5",
+          "payout": 2260
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "とちぎ和牛賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "アラビアンレイン"
+          },
+          "second": {
+            "number": 3,
+            "name": "ズルタナイト"
+          },
+          "third": {
+            "number": 1,
+            "name": "ルールメイプル"
+          }
+        },
+        "bettingLines": [
+          "2-8.6.11.3.7.4(抑え12.1.5.10)",
+          "8-2.6.11.3.7.4(抑え12.1.5.10)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-8.6.11.3.7.4(抑え12.1.5.10)"
+        ],
+        "umatan": {
+          "combination": "2-3",
+          "payout": 750
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "栃木県畜産協会長賞特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "フランキングライン"
+          },
+          "second": {
+            "number": 7,
+            "name": "ダテオトコ"
+          },
+          "third": {
+            "number": 1,
+            "name": "ケンブレナム"
+          }
+        },
+        "bettingLines": [
+          "12-9.3.5.11.1"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "5-7",
+          "payout": 2630
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "小春空特別",
+        "venue": "浦和",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "オオタニズスマイル"
+          },
+          "second": {
+            "number": 12,
+            "name": "ユメデアエタラ"
+          },
+          "third": {
+            "number": 2,
+            "name": "ベルルート"
+          }
+        },
+        "bettingLines": [
+          "12-8.7.1.2.10.6(抑え9.4.11)",
+          "8-12.7.1.2.10.6(抑え9.4.11)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "5-12",
+          "payout": 10030
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-24T10:51:07.697Z"
+  },
+  {
+    "date": "2026-11-20",
+    "venue": "大井",
+    "venues": [
+      "大井"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 10,
+    "missRaces": 2,
+    "hitRate": 83.3,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 18320,
+    "returnRate": 305.3,
+    "recoveryRate": 305.3,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "ディオライズ"
+          },
+          "second": {
+            "number": 1,
+            "name": "トーケンゴット"
+          },
+          "third": {
+            "number": 4,
+            "name": "ラッキーカラー"
+          }
+        },
+        "bettingLines": [
+          "3-11.1.9.4.5.6(抑え7)",
+          "11-3.1.9.4.5.6(抑え7)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-3.1.9.4.5.6(抑え7)"
+        ],
+        "umatan": {
+          "combination": "11-1",
+          "payout": 2570
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "スターレット賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "カストール"
+          },
+          "second": {
+            "number": 4,
+            "name": "シーマンホープ"
+          },
+          "third": {
+            "number": 7,
+            "name": "シャークリング"
+          }
+        },
+        "bettingLines": [
+          "11-4.3.6.10.5.7(抑え8.1.2)",
+          "4-11.3.6.10.5.7(抑え8.1.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-11.3.6.10.5.7(抑え8.1.2)"
+        ],
+        "umatan": {
+          "combination": "6-4",
+          "payout": 4010
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "ひばり特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "キングビー"
+          },
+          "second": {
+            "number": 5,
+            "name": "オーシンソラ"
+          },
+          "third": {
+            "number": 4,
+            "name": "ラインホープ"
+          }
+        },
+        "bettingLines": [
+          "2-4.5.8.1.6",
+          "4-2.5.8.1.6"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-4.5.8.1.6"
+        ],
+        "umatan": {
+          "combination": "2-5",
+          "payout": 2140
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "キングパッション"
+          },
+          "second": {
+            "number": 1,
+            "name": "スクラッチクラッチ"
+          },
+          "third": {
+            "number": 5,
+            "name": "イトウ"
+          }
+        },
+        "bettingLines": [
+          "9-10.8.7.5.2.1(抑え6)",
+          "10-9.8.7.5.2.1(抑え6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-10.8.7.5.2.1(抑え6)"
+        ],
+        "umatan": {
+          "combination": "9-1",
+          "payout": 1810
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "ライジングステップ"
+          },
+          "second": {
+            "number": 5,
+            "name": "グラスリッキー"
+          },
+          "third": {
+            "number": 10,
+            "name": "エキゾチックガール"
+          }
+        },
+        "bettingLines": [
+          "9-11.5.7.2.4.13(抑え10.12.14.3)",
+          "11-9.5.7.2.4.13(抑え10.12.14.3)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-9.5.7.2.4.13(抑え10.12.14.3)"
+        ],
+        "umatan": {
+          "combination": "11-5",
+          "payout": 830
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "リコーヘンメリー"
+          },
+          "second": {
+            "number": 5,
+            "name": "リアンリーヴァ"
+          },
+          "third": {
+            "number": 1,
+            "name": "ノーブルオーディン"
+          }
+        },
+        "bettingLines": [
+          "9-14.5.13.1.8.6(抑え10.4.3.12)",
+          "14-9.5.13.1.8.6(抑え10.4.3.12)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-14.5.13.1.8.6(抑え10.4.3.12)"
+        ],
+        "umatan": {
+          "combination": "9-5",
+          "payout": 3650
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ１",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "ペイシャケリー"
+          },
+          "second": {
+            "number": 8,
+            "name": "ピコピンク"
+          },
+          "third": {
+            "number": 3,
+            "name": "アンモニャイト"
+          }
+        },
+        "bettingLines": [
+          "8-4.6.2.9.3.1(抑え5.7)",
+          "4-8.6.2.9.3.1(抑え5.7)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-4.6.2.9.3.1(抑え5.7)",
+          "4-8.6.2.9.3.1(抑え5.7)"
+        ],
+        "umatan": {
+          "combination": "4-8",
+          "payout": 1500
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "バロン賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "タイセツレーヴ"
+          },
+          "second": {
+            "number": 11,
+            "name": "スカイイズユアーズ"
+          },
+          "third": {
+            "number": 5,
+            "name": "グロワールスカイ"
+          }
+        },
+        "bettingLines": [
+          "4-12.11.10.1.2.5(抑え9.13.3)",
+          "12-4.11.10.1.2.5(抑え9.13.3)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-12.11.10.1.2.5(抑え9.13.3)"
+        ],
+        "umatan": {
+          "combination": "4-11",
+          "payout": 1000
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "Ｃ１",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "リコーヒューズ"
+          },
+          "second": {
+            "number": 9,
+            "name": "ヒュプシュ"
+          },
+          "third": {
+            "number": 4,
+            "name": "ダディーズアイル"
+          }
+        },
+        "bettingLines": [
+          "11-9.3.6.4.1.10(抑え7.5)",
+          "9-11.3.6.4.1.10(抑え7.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-9.3.6.4.1.10(抑え7.5)",
+          "9-11.3.6.4.1.10(抑え7.5)"
+        ],
+        "umatan": {
+          "combination": "11-9",
+          "payout": 210
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "黄葉特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "ライペニング"
+          },
+          "second": {
+            "number": 13,
+            "name": "マドモアゼルレンヌ"
+          },
+          "third": {
+            "number": 11,
+            "name": "ポアゾンノアール"
+          }
+        },
+        "bettingLines": [
+          "10-5.11.1.12.2.3(抑え9.13.8.6.4)",
+          "5-10.11.1.12.2.3(抑え9.13.8.6.4)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-13",
+          "payout": 6010
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "スポーツニッポン賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "ヨシノダイセン"
+          },
+          "second": {
+            "number": 2,
+            "name": "トゥースパークル"
+          },
+          "third": {
+            "number": 6,
+            "name": "リトルビッグホーン"
+          }
+        },
+        "bettingLines": [
+          "9-14.1.6.7.16"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "1-2",
+          "payout": 7400
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "神楽月賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "ペピタドーロ"
+          },
+          "second": {
+            "number": 5,
+            "name": "ライムフレイバー"
+          },
+          "third": {
+            "number": 13,
+            "name": "アベニンスマイル"
+          }
+        },
+        "bettingLines": [
+          "4-10.5.9.12.13.11(抑え14.7.2)",
+          "10-4.5.9.12.13.11(抑え14.7.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-10.5.9.12.13.11(抑え14.7.2)"
+        ],
+        "umatan": {
+          "combination": "4-5",
+          "payout": 600
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-20T12:41:02.715Z"
+  },
+  {
+    "date": "2026-11-19",
+    "venue": "大井",
+    "venues": [
+      "大井"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 9,
+    "missRaces": 3,
+    "hitRate": 75,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 18190,
+    "returnRate": 303.2,
+    "recoveryRate": 303.2,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "ハリヤード"
+          },
+          "second": {
+            "number": 8,
+            "name": "マイライフ"
+          },
+          "third": {
+            "number": 4,
+            "name": "ライプニッツ"
+          }
+        },
+        "bettingLines": [
+          "3-4.8.12.10.6.7(抑え11.1.2)",
+          "4-3.8.12.10.6.7(抑え11.1.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-4.8.12.10.6.7(抑え11.1.2)"
+        ],
+        "umatan": {
+          "combination": "3-8",
+          "payout": 850
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "サルトゥス"
+          },
+          "second": {
+            "number": 4,
+            "name": "ポムタン"
+          },
+          "third": {
+            "number": 5,
+            "name": "ユウユウミモザ"
+          }
+        },
+        "bettingLines": [
+          "9-4.5.10.11.8.7(抑え3.6.2.1)",
+          "4-9.5.10.11.8.7(抑え3.6.2.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-4.5.10.11.8.7(抑え3.6.2.1)",
+          "4-9.5.10.11.8.7(抑え3.6.2.1)"
+        ],
+        "umatan": {
+          "combination": "9-4",
+          "payout": 730
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "ディアローラ"
+          },
+          "second": {
+            "number": 3,
+            "name": "ナンデデルマ"
+          },
+          "third": {
+            "number": 7,
+            "name": "ミヤコノセイホク"
+          }
+        },
+        "bettingLines": [
+          "3-5.7.1.6.2.9(抑え8.4.10)",
+          "5-3.7.1.6.2.9(抑え8.4.10)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-5.7.1.6.2.9(抑え8.4.10)"
+        ],
+        "umatan": {
+          "combination": "1-3",
+          "payout": 4310
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "チミモウリョウ"
+          },
+          "second": {
+            "number": 10,
+            "name": "アルフォンシーナ"
+          },
+          "third": {
+            "number": 14,
+            "name": "ナナラ"
+          }
+        },
+        "bettingLines": [
+          "8-14.10.6.7.5.1(抑え3.12)",
+          "14-8.10.6.7.5.1(抑え3.12)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-14.10.6.7.5.1(抑え3.12)"
+        ],
+        "umatan": {
+          "combination": "8-10",
+          "payout": 6950
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "モナミ"
+          },
+          "second": {
+            "number": 7,
+            "name": "ロイヤルカラット"
+          },
+          "third": {
+            "number": 3,
+            "name": "ブルーキャット"
+          }
+        },
+        "bettingLines": [
+          "3-9.5.7.1.10.4(抑え8)",
+          "9-3.5.7.1.10.4(抑え8)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-3.5.7.1.10.4(抑え8)"
+        ],
+        "umatan": {
+          "combination": "9-7",
+          "payout": 2420
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "アイビーブリザード"
+          },
+          "second": {
+            "number": 7,
+            "name": "ソニックフォーカス"
+          },
+          "third": {
+            "number": 10,
+            "name": "コンシール"
+          }
+        },
+        "bettingLines": [
+          "1-14.7.2.8.6.3(抑え13.12.5.11)",
+          "14-1.7.2.8.6.3(抑え13.12.5.11)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-14.7.2.8.6.3(抑え13.12.5.11)"
+        ],
+        "umatan": {
+          "combination": "1-7",
+          "payout": 520
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ１",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "アズライトアスール"
+          },
+          "second": {
+            "number": 9,
+            "name": "アクアジェット"
+          },
+          "third": {
+            "number": 1,
+            "name": "リバイブメイラード"
+          }
+        },
+        "bettingLines": [
+          "6-1.9.2.4.3.7(抑え11.12.10)",
+          "1-6.9.2.4.3.7(抑え11.12.10)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-1.9.2.4.3.7(抑え11.12.10)"
+        ],
+        "umatan": {
+          "combination": "6-9",
+          "payout": 1160
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "イエロー・パロット賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "シュガーバイン"
+          },
+          "second": {
+            "number": 4,
+            "name": "カツノトキメキ"
+          },
+          "third": {
+            "number": 6,
+            "name": "ガーベラフレイバー"
+          }
+        },
+        "bettingLines": [
+          "6-4.11.2.1.10.3(抑え12.5.7.9.8)",
+          "4-6.11.2.1.10.3(抑え12.5.7.9.8)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "1-4",
+          "payout": 6490
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "Ｃ１",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "イマーシブ"
+          },
+          "second": {
+            "number": 13,
+            "name": "インペリオ"
+          },
+          "third": {
+            "number": 4,
+            "name": "スマイルケイ"
+          }
+        },
+        "bettingLines": [
+          "2-9.8.6.13.15.1(抑え10.5.14.11.4)",
+          "9-2.8.6.13.15.1(抑え10.5.14.11.4)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-13",
+          "payout": 5660
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "神明坂賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "ケイアイエルナト"
+          },
+          "second": {
+            "number": 6,
+            "name": "トイロ"
+          },
+          "third": {
+            "number": 8,
+            "name": "トクシーティグレ"
+          }
+        },
+        "bettingLines": [
+          "11-6.8.3.5.2.7(抑え1)",
+          "6-11.8.3.5.2.7(抑え1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-6.8.3.5.2.7(抑え1)",
+          "6-11.8.3.5.2.7(抑え1)"
+        ],
+        "umatan": {
+          "combination": "11-6",
+          "payout": 590
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "’２６ローズベール賞 準重賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "ホーリーグレイル"
+          },
+          "second": {
+            "number": 9,
+            "name": "ベルグラシアス"
+          },
+          "third": {
+            "number": 5,
+            "name": "コアリオ"
+          }
+        },
+        "bettingLines": [
+          "8-3.7.9.1.5"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-3.7.9.1.5"
+        ],
+        "umatan": {
+          "combination": "8-9",
+          "payout": 660
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "ぎょしゃ座特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "リケアミネオラ"
+          },
+          "second": {
+            "number": 9,
+            "name": "ファーストフォルテ"
+          },
+          "third": {
+            "number": 2,
+            "name": "オメガドライヴ"
+          }
+        },
+        "bettingLines": [
+          "12-2.8.11.10.6.9(抑え5.1.3)",
+          "2-12.8.11.10.6.9(抑え5.1.3)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-9",
+          "payout": 20240
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-19T12:13:11.242Z"
+  },
+  {
+    "date": "2026-11-18",
+    "venue": "大井",
+    "venues": [
+      "大井"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 11,
+    "missRaces": 1,
+    "hitRate": 91.7,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 19670,
+    "returnRate": 327.8,
+    "recoveryRate": 327.8,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "シンティラガール"
+          },
+          "second": {
+            "number": 6,
+            "name": "タリース"
+          },
+          "third": {
+            "number": 8,
+            "name": "ヤマメセイリュウ"
+          }
+        },
+        "bettingLines": [
+          "6-8.2.12.4.1.5(抑え7)",
+          "8-6.2.12.4.1.5(抑え7)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-8.2.12.4.1.5(抑え7)"
+        ],
+        "umatan": {
+          "combination": "12-6",
+          "payout": 2090
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "３歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "マイネルシュラハト"
+          },
+          "second": {
+            "number": 3,
+            "name": "カリビアンダンサー"
+          },
+          "third": {
+            "number": 1,
+            "name": "トネタロウ"
+          }
+        },
+        "bettingLines": [
+          "2-10.3.8.7.6.9(抑え1.4)",
+          "10-2.3.8.7.6.9(抑え1.4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-10.3.8.7.6.9(抑え1.4)"
+        ],
+        "umatan": {
+          "combination": "2-3",
+          "payout": 470
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "３歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "オンマイビート"
+          },
+          "second": {
+            "number": 4,
+            "name": "クリムゾンバースト"
+          },
+          "third": {
+            "number": 7,
+            "name": "アリハム"
+          }
+        },
+        "bettingLines": [
+          "12-5.3.10.7.4.13(抑え1.2.11)",
+          "5-12.3.10.7.4.13(抑え1.2.11)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "12-5.3.10.7.4.13(抑え1.2.11)"
+        ],
+        "umatan": {
+          "combination": "12-4",
+          "payout": 2460
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "テンシノトリブン"
+          },
+          "second": {
+            "number": 6,
+            "name": "ヴォーグアルタイル"
+          },
+          "third": {
+            "number": 10,
+            "name": "コウフウセイゲツ"
+          }
+        },
+        "bettingLines": [
+          "2-4.13.3.6.8.12(抑え5.10.1)",
+          "4-2.13.3.6.8.12(抑え5.10.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-4.13.3.6.8.12(抑え5.10.1)"
+        ],
+        "umatan": {
+          "combination": "2-6",
+          "payout": 740
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ジーティーウララ"
+          },
+          "second": {
+            "number": 8,
+            "name": "ナックジャスパー"
+          },
+          "third": {
+            "number": 10,
+            "name": "ヴァルディ"
+          }
+        },
+        "bettingLines": [
+          "4-5.7.8.6.1.2(抑え10.11)",
+          "5-4.7.8.6.1.2(抑え10.11)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-8",
+          "payout": 2950
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "キタノプレミアム"
+          },
+          "second": {
+            "number": 5,
+            "name": "エレパイオ"
+          },
+          "third": {
+            "number": 3,
+            "name": "シルエットライド"
+          }
+        },
+        "bettingLines": [
+          "6-14.2.13.11.5.7(抑え3.8.4.1)",
+          "14-6.2.13.11.5.7(抑え3.8.4.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-14.2.13.11.5.7(抑え3.8.4.1)"
+        ],
+        "umatan": {
+          "combination": "6-5",
+          "payout": 1110
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "つわぶき特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "スターオブムーラン"
+          },
+          "second": {
+            "number": 6,
+            "name": "コトリノサエズリ"
+          },
+          "third": {
+            "number": 9,
+            "name": "エレノアクイーン"
+          }
+        },
+        "bettingLines": [
+          "6-12.9.2.1.13.7(抑え4.3.10.5)",
+          "12-6.9.2.1.13.7(抑え4.3.10.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-12.9.2.1.13.7(抑え4.3.10.5)",
+          "12-6.9.2.1.13.7(抑え4.3.10.5)"
+        ],
+        "umatan": {
+          "combination": "12-6",
+          "payout": 920
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "プレリュード・フィズ賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "ランニングビーチ"
+          },
+          "second": {
+            "number": 8,
+            "name": "ハーレムシャフル"
+          },
+          "third": {
+            "number": 1,
+            "name": "エルツ"
+          }
+        },
+        "bettingLines": [
+          "5-4.9.8.11.7.6(抑え2.3.1)",
+          "4-5.9.8.11.7.6(抑え2.3.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-5.9.8.11.7.6(抑え2.3.1)"
+        ],
+        "umatan": {
+          "combination": "4-8",
+          "payout": 2150
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "ほうおう座特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "グランマローネ"
+          },
+          "second": {
+            "number": 7,
+            "name": "ナインフォルド"
+          },
+          "third": {
+            "number": 4,
+            "name": "マオノジーニー"
+          }
+        },
+        "bettingLines": [
+          "10-7.9.12.8.6.4(抑え1.3.11.2)",
+          "7-10.9.12.8.6.4(抑え1.3.11.2)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "10-7.9.12.8.6.4(抑え1.3.11.2)",
+          "7-10.9.12.8.6.4(抑え1.3.11.2)"
+        ],
+        "umatan": {
+          "combination": "10-7",
+          "payout": 900
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "ノベンバー賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "マスターオブライフ"
+          },
+          "second": {
+            "number": 12,
+            "name": "ハチメンロッピ"
+          },
+          "third": {
+            "number": 6,
+            "name": "カガヤキテンマ"
+          }
+        },
+        "bettingLines": [
+          "1-12.6.10.13.2.7(抑え5.3)",
+          "12-1.6.10.13.2.7(抑え5.3)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-12.6.10.13.2.7(抑え5.3)",
+          "12-1.6.10.13.2.7(抑え5.3)"
+        ],
+        "umatan": {
+          "combination": "1-12",
+          "payout": 580
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "ハイセイコー記念 ＳⅠ",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "ケテンパッション"
+          },
+          "second": {
+            "number": 11,
+            "name": "ブラフキャッチ"
+          },
+          "third": {
+            "number": 12,
+            "name": "ケンシリウス"
+          }
+        },
+        "bettingLines": [
+          "1-11.6.10.9.3"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-11.6.10.9.3"
+        ],
+        "umatan": {
+          "combination": "1-11",
+          "payout": 730
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "猫又坂賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "ロッソナブア"
+          },
+          "second": {
+            "number": 1,
+            "name": "シビックフォイル"
+          },
+          "third": {
+            "number": 3,
+            "name": "サイカンサンユウ"
+          }
+        },
+        "bettingLines": [
+          "3-11.9.13.1.12.4(抑え6.5.7)",
+          "11-3.9.13.1.12.4(抑え6.5.7)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-3.9.13.1.12.4(抑え6.5.7)"
+        ],
+        "umatan": {
+          "combination": "11-1",
+          "payout": 7520
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-18T13:22:45.861Z"
+  },
+  {
+    "date": "2026-11-17",
+    "venue": "大井",
+    "venues": [
+      "大井"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 5,
+    "missRaces": 7,
+    "hitRate": 41.7,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 10770,
+    "returnRate": 179.5,
+    "recoveryRate": 179.5,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "Ｃ３",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ノアサンサン"
+          },
+          "second": {
+            "number": 13,
+            "name": "ミンナノブンモ"
+          },
+          "third": {
+            "number": 8,
+            "name": "ブラントンアロー"
+          }
+        },
+        "bettingLines": [
+          "2-13.6.3.1.14.9(抑え11.7.8)",
+          "13-2.6.3.1.14.9(抑え11.7.8)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "13-2.6.3.1.14.9(抑え11.7.8)"
+        ],
+        "umatan": {
+          "combination": "6-13",
+          "payout": 1430
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "Ｃ３",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 15,
+            "name": "ナックリーガル"
+          },
+          "second": {
+            "number": 1,
+            "name": "マキズシトイナ"
+          },
+          "third": {
+            "number": 14,
+            "name": "シャークコパ"
+          }
+        },
+        "bettingLines": [
+          "15-11.3.8.13.5.12(抑え6.4.9.10.2.1)",
+          "11-15.3.8.13.5.12(抑え6.4.9.10.2.1)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "15-1",
+          "payout": 9390
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "ジューンオーシャン"
+          },
+          "second": {
+            "number": 2,
+            "name": "タリスマックス"
+          },
+          "third": {
+            "number": 5,
+            "name": "ギャラクシス"
+          }
+        },
+        "bettingLines": [
+          "2-5.1.3.8.4.6",
+          "5-2.1.3.8.4.6"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "4-2",
+          "payout": 7090
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "３歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "アフリカンブラック"
+          },
+          "second": {
+            "number": 2,
+            "name": "ロックイットダウン"
+          },
+          "third": {
+            "number": 3,
+            "name": "チャオグラッド"
+          }
+        },
+        "bettingLines": [
+          "2-3.1.4.8.7.9(抑え11.5)",
+          "3-2.1.4.8.7.9(抑え11.5)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-2",
+          "payout": 3760
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "３歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "ナディア"
+          },
+          "second": {
+            "number": 8,
+            "name": "ルビースターク"
+          },
+          "third": {
+            "number": 11,
+            "name": "ティーズアラモード"
+          }
+        },
+        "bettingLines": [
+          "12-11.4.6.2.10.5(抑え8.1.9)",
+          "11-12.4.6.2.10.5(抑え8.1.9)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "12-8",
+          "payout": 2640
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "マイネルホウセン"
+          },
+          "second": {
+            "number": 10,
+            "name": "サカイワンパクオー"
+          },
+          "third": {
+            "number": 7,
+            "name": "ベルベットハンマー"
+          }
+        },
+        "bettingLines": [
+          "11-10.5.1.7.3.8(抑え6)",
+          "10-11.5.1.7.3.8(抑え6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-10.5.1.7.3.8(抑え6)",
+          "10-11.5.1.7.3.8(抑え6)"
+        ],
+        "umatan": {
+          "combination": "11-10",
+          "payout": 650
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "アエノジャッジ"
+          },
+          "second": {
+            "number": 3,
+            "name": "ポルトディタリー"
+          },
+          "third": {
+            "number": 14,
+            "name": "ジュアルエリモ"
+          }
+        },
+        "bettingLines": [
+          "10-7.9.2.3.6.4(抑え5.1.13.14)",
+          "7-10.9.2.3.6.4(抑え5.1.13.14)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-10.9.2.3.6.4(抑え5.1.13.14)"
+        ],
+        "umatan": {
+          "combination": "7-3",
+          "payout": 2100
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "ミカド賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ジルクン"
+          },
+          "second": {
+            "number": 13,
+            "name": "リックシーリン"
+          },
+          "third": {
+            "number": 2,
+            "name": "ノーブルプライム"
+          }
+        },
+        "bettingLines": [
+          "6-14.11.2.3.4.7(抑え9.8.10)",
+          "14-6.11.2.3.4.7(抑え9.8.10)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "6-13",
+          "payout": 13470
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "ひいらぎ特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "リノカ"
+          },
+          "second": {
+            "number": 5,
+            "name": "ベルオーシャン"
+          },
+          "third": {
+            "number": 7,
+            "name": "ヒンナ"
+          }
+        },
+        "bettingLines": [
+          "10-3.5.6.11.7.8(抑え4.1)",
+          "3-10.5.6.11.7.8(抑え4.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-10.5.6.11.7.8(抑え4.1)"
+        ],
+        "umatan": {
+          "combination": "3-5",
+          "payout": 1140
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "居木賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ウータンビート"
+          },
+          "second": {
+            "number": 4,
+            "name": "マムティプリンス"
+          },
+          "third": {
+            "number": 8,
+            "name": "レゲエビーチ"
+          }
+        },
+        "bettingLines": [
+          "5-7.8.11.4.9.3(抑え12.1)",
+          "7-5.8.11.4.9.3(抑え12.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-5.8.11.4.9.3(抑え12.1)"
+        ],
+        "umatan": {
+          "combination": "7-4",
+          "payout": 5450
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "トパーズ賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "フジユージーン"
+          },
+          "second": {
+            "number": 1,
+            "name": "シャルフジン"
+          },
+          "third": {
+            "number": 12,
+            "name": "ハビレ"
+          }
+        },
+        "bettingLines": [
+          "13-12.6.7.8.1"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "6-1",
+          "payout": 9520
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "汐見坂賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 13,
+            "name": "アスコットミヤギ"
+          },
+          "second": {
+            "number": 8,
+            "name": "アーススピリット"
+          },
+          "third": {
+            "number": 9,
+            "name": "ボーヌロマネ"
+          }
+        },
+        "bettingLines": [
+          "13-3.9.10.14.7.15(抑え4.8.5.1)",
+          "3-13.9.10.14.7.15(抑え4.8.5.1)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "13-8",
+          "payout": 5840
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-17T12:55:16.217Z"
+  },
+  {
+    "date": "2026-11-16",
+    "venue": "大井",
+    "venues": [
+      "大井"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 9,
+    "missRaces": 3,
+    "hitRate": 75,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 7750,
+    "returnRate": 129.2,
+    "recoveryRate": 129.2,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "Ｃ３",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "ローゼンナイツ"
+          },
+          "second": {
+            "number": 1,
+            "name": "アネラカイカマヒネ"
+          },
+          "third": {
+            "number": 5,
+            "name": "ブライトフォース"
+          }
+        },
+        "bettingLines": [
+          "3-9.1.12.15.2.4(抑え13.7.6.10)",
+          "9-3.1.12.15.2.4(抑え13.7.6.10)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-9.1.12.15.2.4(抑え13.7.6.10)"
+        ],
+        "umatan": {
+          "combination": "3-1",
+          "payout": 880
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ルヴァンペルデュ"
+          },
+          "second": {
+            "number": 3,
+            "name": "ホクトポラリス"
+          },
+          "third": {
+            "number": 10,
+            "name": "アルダヴァイン"
+          }
+        },
+        "bettingLines": [
+          "4-7.3.10.8.9.2",
+          "7-4.3.10.8.9.2"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-4.3.10.8.9.2"
+        ],
+        "umatan": {
+          "combination": "7-3",
+          "payout": 2850
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ファンキージャズ"
+          },
+          "second": {
+            "number": 5,
+            "name": "ナンデアル"
+          },
+          "third": {
+            "number": 3,
+            "name": "アベニンスターチス"
+          }
+        },
+        "bettingLines": [
+          "6-5.3.2.4.1",
+          "5-6.3.2.4.1"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-5.3.2.4.1",
+          "5-6.3.2.4.1"
+        ],
+        "umatan": {
+          "combination": "6-5",
+          "payout": 300
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "２歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "フリートブラック"
+          },
+          "second": {
+            "number": 4,
+            "name": "ロバスト"
+          },
+          "third": {
+            "number": 1,
+            "name": "ミナスフレイバー"
+          }
+        },
+        "bettingLines": [
+          "10-4.1.8.5.9.11",
+          "4-10.1.8.5.9.11"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "10-4.1.8.5.9.11",
+          "4-10.1.8.5.9.11"
+        ],
+        "umatan": {
+          "combination": "10-4",
+          "payout": 510
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "３歳",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "リュニック"
+          },
+          "second": {
+            "number": 4,
+            "name": "キョウエイディーマ"
+          },
+          "third": {
+            "number": 7,
+            "name": "アーヴァイン"
+          }
+        },
+        "bettingLines": [
+          "8-4.7.3.6.10.2(抑え1.5)",
+          "4-8.7.3.6.10.2(抑え1.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-4.7.3.6.10.2(抑え1.5)",
+          "4-8.7.3.6.10.2(抑え1.5)"
+        ],
+        "umatan": {
+          "combination": "8-4",
+          "payout": 590
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "ジェントルバローズ"
+          },
+          "second": {
+            "number": 1,
+            "name": "ファジーエンジェル"
+          },
+          "third": {
+            "number": 4,
+            "name": "ココミサイル"
+          }
+        },
+        "bettingLines": [
+          "3-4.7.9.6.12.10(抑え11)",
+          "4-3.7.9.6.12.10(抑え11)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "3-1",
+          "payout": 13190
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "セイウンダイフク"
+          },
+          "second": {
+            "number": 8,
+            "name": "リオマダムレッド"
+          },
+          "third": {
+            "number": 2,
+            "name": "メイクイット"
+          }
+        },
+        "bettingLines": [
+          "2-11.7.1.4.12.14(抑え5.3.9.10.8)",
+          "11-2.7.1.4.12.14(抑え5.3.9.10.8)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "11-8",
+          "payout": 3410
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "スレッジ・ハンマー賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "リアライズブルーム"
+          },
+          "second": {
+            "number": 12,
+            "name": "ブラーヴジャン"
+          },
+          "third": {
+            "number": 5,
+            "name": "トーセンディーン"
+          }
+        },
+        "bettingLines": [
+          "3-7.11.12.13.1.5(抑え4.9.14)",
+          "7-3.11.12.13.1.5(抑え4.9.14)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-7.11.12.13.1.5(抑え4.9.14)"
+        ],
+        "umatan": {
+          "combination": "3-12",
+          "payout": 430
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "Ｃ２",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ショウサンレックス"
+          },
+          "second": {
+            "number": 11,
+            "name": "ミッキーパラソル"
+          },
+          "third": {
+            "number": 2,
+            "name": "イオリ"
+          }
+        },
+        "bettingLines": [
+          "6-7.1.11.3.2.5(抑え8.4.12.10.13)",
+          "7-6.1.11.3.2.5(抑え8.4.12.10.13)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-7.1.11.3.2.5(抑え8.4.12.10.13)"
+        ],
+        "umatan": {
+          "combination": "6-11",
+          "payout": 1060
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "立冬特別",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "ジャスティンレビン"
+          },
+          "second": {
+            "number": 2,
+            "name": "ヴォンサクレ"
+          },
+          "third": {
+            "number": 13,
+            "name": "タリスマンチャント"
+          }
+        },
+        "bettingLines": [
+          "2-10.14.3.13.9.4(抑え5.11.8)",
+          "10-2.14.3.13.9.4(抑え5.11.8)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-10.14.3.13.9.4(抑え5.11.8)",
+          "10-2.14.3.13.9.4(抑え5.11.8)"
+        ],
+        "umatan": {
+          "combination": "10-2",
+          "payout": 390
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "オフト大郷賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "セイエイ"
+          },
+          "second": {
+            "number": 9,
+            "name": "ヴュルディヒ"
+          },
+          "third": {
+            "number": 4,
+            "name": "ホウオウカブキ"
+          }
+        },
+        "bettingLines": [
+          "4-5.6.8.3.7"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-9",
+          "payout": 3700
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "志村坂賞",
+        "venue": "大井",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "バーバリオン"
+          },
+          "second": {
+            "number": 10,
+            "name": "スナイプフレイバー"
+          },
+          "third": {
+            "number": 5,
+            "name": "フェスティヴルディ"
+          }
+        },
+        "bettingLines": [
+          "11-8.10.3.7.5.14(抑え4.2.13.1.6)",
+          "8-11.10.3.7.5.14(抑え4.2.13.1.6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "11-8.10.3.7.5.14(抑え4.2.13.1.6)"
+        ],
+        "umatan": {
+          "combination": "11-10",
+          "payout": 740
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-16T13:17:11.005Z"
+  },
+  {
+    "date": "2026-11-13",
+    "venue": "川崎",
+    "venues": [
+      "川崎"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 7,
+    "missRaces": 5,
+    "hitRate": 58.3,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 5190,
+    "returnRate": 86.5,
+    "recoveryRate": 86.5,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "Ｃ３",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "ティンドラ"
+          },
+          "second": {
+            "number": 12,
+            "name": "ブルーラジカル"
+          },
+          "third": {
+            "number": 3,
+            "name": "クルメミッチー"
+          }
+        },
+        "bettingLines": [
+          "12-11.7.10.3.9.5(抑え4.6.2)",
+          "11-12.7.10.3.9.5(抑え4.6.2)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-12",
+          "payout": 23400
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "スパーキングデビュー",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "ゼロツッキー"
+          },
+          "second": {
+            "number": 7,
+            "name": "ユタコハ"
+          },
+          "third": {
+            "number": 3,
+            "name": "ミクリアゲハ"
+          }
+        },
+        "bettingLines": [
+          "5-4.3.7.1.8.6",
+          "4-5.3.7.1.8.6"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "5-4.3.7.1.8.6"
+        ],
+        "umatan": {
+          "combination": "5-7",
+          "payout": 950
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "スパーキングデビュー",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ララソレイユ"
+          },
+          "second": {
+            "number": 5,
+            "name": "エレファントノーズ"
+          },
+          "third": {
+            "number": 7,
+            "name": "レーヴブレイザー"
+          }
+        },
+        "bettingLines": [
+          "6-5.1.7.4.2.3",
+          "5-6.1.7.4.2.3"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-5.1.7.4.2.3",
+          "5-6.1.7.4.2.3"
+        ],
+        "umatan": {
+          "combination": "6-5",
+          "payout": 620
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "スパーキングデビュー",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "ワタボウ"
+          },
+          "second": {
+            "number": 5,
+            "name": "マックスブレイブ"
+          },
+          "third": {
+            "number": 6,
+            "name": "サンセットラッキー"
+          }
+        },
+        "bettingLines": [
+          "2-1.5.4.6.3",
+          "1-2.5.4.6.3"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-1.5.4.6.3"
+        ],
+        "umatan": {
+          "combination": "2-5",
+          "payout": 260
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "２歳",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "キーセンレオパルド"
+          },
+          "second": {
+            "number": 4,
+            "name": "エコーデルフィーノ"
+          },
+          "third": {
+            "number": 2,
+            "name": "アンジュパフューム"
+          }
+        },
+        "bettingLines": [
+          "7-8.2.4.6.1.5(抑え3)",
+          "8-7.2.4.6.1.5(抑え3)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-8.2.4.6.1.5(抑え3)"
+        ],
+        "umatan": {
+          "combination": "7-4",
+          "payout": 1100
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "四十雀賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "サラサダンディー"
+          },
+          "second": {
+            "number": 11,
+            "name": "ルゼンチ"
+          },
+          "third": {
+            "number": 13,
+            "name": "ペールデュクラン"
+          }
+        },
+        "bettingLines": [
+          "8-13.4.7.1.3.2(抑え14.11.10.6)",
+          "13-8.4.7.1.3.2(抑え14.11.10.6)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "8-11",
+          "payout": 4300
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ３",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "マイブリッジ"
+          },
+          "second": {
+            "number": 6,
+            "name": "クリップクロップ"
+          },
+          "third": {
+            "number": 11,
+            "name": "マロンフエルテ"
+          }
+        },
+        "bettingLines": [
+          "7-4.6.11.1.3.12(抑え8.5)",
+          "4-7.6.11.1.3.12(抑え8.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-4.6.11.1.3.12(抑え8.5)"
+        ],
+        "umatan": {
+          "combination": "7-6",
+          "payout": 620
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "シャイニングジュニア賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "ブラックリザード"
+          },
+          "second": {
+            "number": 3,
+            "name": "ツブアン"
+          },
+          "third": {
+            "number": 5,
+            "name": "セブンソード"
+          }
+        },
+        "bettingLines": [
+          "2-4.9.11.3.1.5(抑え7.10.6)",
+          "4-2.9.11.3.1.5(抑え7.10.6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-4.9.11.3.1.5(抑え7.10.6)"
+        ],
+        "umatan": {
+          "combination": "2-3",
+          "payout": 970
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "エウプロシュネー賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "ジンガブリッツ"
+          },
+          "second": {
+            "number": 9,
+            "name": "ベアトゥース"
+          },
+          "third": {
+            "number": 3,
+            "name": "コンテナヒーロー"
+          }
+        },
+        "bettingLines": [
+          "8-7.2.12.3.4.1(抑え13.6.11.5)",
+          "7-8.2.12.3.4.1(抑え13.6.11.5)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "12-9",
+          "payout": 82180
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "バーボン賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "ルパピヨンブラン"
+          },
+          "second": {
+            "number": 11,
+            "name": "ジュンフカリ"
+          },
+          "third": {
+            "number": 12,
+            "name": "ベセル"
+          }
+        },
+        "bettingLines": [
+          "4-2.12.9.11.1.6(抑え10.3.5.7)",
+          "2-4.12.9.11.1.6(抑え10.3.5.7)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "5-11",
+          "payout": 72430
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "買って、食べて、楽しんで！愛川ブランド杯",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "サンズ"
+          },
+          "second": {
+            "number": 6,
+            "name": "ホッコーソムニウム"
+          },
+          "third": {
+            "number": 2,
+            "name": "コスモギガンティア"
+          }
+        },
+        "bettingLines": [
+          "7-2.4.6.1.8"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "4-6",
+          "payout": 1240
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "猪突猛進賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "スプリンガフォート"
+          },
+          "second": {
+            "number": 2,
+            "name": "マナフラッシュ"
+          },
+          "third": {
+            "number": 9,
+            "name": "ポッドデューク"
+          }
+        },
+        "bettingLines": [
+          "3-2.9.10.11.7.8(抑え12.6.1.4.5)",
+          "2-3.9.10.11.7.8(抑え12.6.1.4.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-2.9.10.11.7.8(抑え12.6.1.4.5)",
+          "2-3.9.10.11.7.8(抑え12.6.1.4.5)"
+        ],
+        "umatan": {
+          "combination": "3-2",
+          "payout": 670
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-13T14:49:02.518Z"
+  },
+  {
+    "date": "2026-11-12",
+    "venue": "川崎",
+    "venues": [
+      "川崎"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 7,
+    "missRaces": 5,
+    "hitRate": 58.3,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 13770,
+    "returnRate": 229.5,
+    "recoveryRate": 229.5,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "Ｃ３",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "プロンプトノア"
+          },
+          "second": {
+            "number": 10,
+            "name": "マイアイガー"
+          },
+          "third": {
+            "number": 12,
+            "name": "ミカエンブレイス"
+          }
+        },
+        "bettingLines": [
+          "9-5.4.7.6.1.2(抑え3.10.12)",
+          "5-9.4.7.6.1.2(抑え3.10.12)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "4-10",
+          "payout": 9780
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "２歳",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "フェルテイロハ"
+          },
+          "second": {
+            "number": 7,
+            "name": "キーセンシェイラ"
+          },
+          "third": {
+            "number": 1,
+            "name": "ホワイトミラージュ"
+          }
+        },
+        "bettingLines": [
+          "2-4.1.5.7.6",
+          "4-2.1.5.7.6"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-4.1.5.7.6"
+        ],
+        "umatan": {
+          "combination": "2-7",
+          "payout": 750
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "プファイル賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "トラステッド"
+          },
+          "second": {
+            "number": 6,
+            "name": "プラヤデルカルメン"
+          },
+          "third": {
+            "number": 3,
+            "name": "イエスユードライブ"
+          }
+        },
+        "bettingLines": [
+          "7-11.3.6.10.4.2(抑え5.8)",
+          "11-7.3.6.10.4.2(抑え5.8)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-11.3.6.10.4.2(抑え5.8)"
+        ],
+        "umatan": {
+          "combination": "7-6",
+          "payout": 560
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ３",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "ミレニアムブリッジ"
+          },
+          "second": {
+            "number": 9,
+            "name": "ユイノガリクソン"
+          },
+          "third": {
+            "number": 7,
+            "name": "コーリングヘニー"
+          }
+        },
+        "bettingLines": [
+          "12-7.8.2.6.9.4(抑え3.11)",
+          "7-12.8.2.6.9.4(抑え3.11)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "2-9",
+          "payout": 1810
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "クォリティショコラ"
+          },
+          "second": {
+            "number": 9,
+            "name": "マニーシーン"
+          },
+          "third": {
+            "number": 12,
+            "name": "ルビーテソーロ"
+          }
+        },
+        "bettingLines": [
+          "4-8.2.12.9.10.1(抑え7.6.5)",
+          "8-4.2.12.9.10.1(抑え7.6.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-8.2.12.9.10.1(抑え7.6.5)"
+        ],
+        "umatan": {
+          "combination": "4-9",
+          "payout": 3530
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "爆雷賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "アッチョンブリケ"
+          },
+          "second": {
+            "number": 7,
+            "name": "ポートエレン"
+          },
+          "third": {
+            "number": 11,
+            "name": "エムティリオ"
+          }
+        },
+        "bettingLines": [
+          "7-11.5.10.4.2.1(抑え8.9)",
+          "11-7.5.10.4.2.1(抑え8.9)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-11.5.10.4.2.1(抑え8.9)"
+        ],
+        "umatan": {
+          "combination": "5-7",
+          "payout": 2270
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "カルカンサン"
+          },
+          "second": {
+            "number": 2,
+            "name": "ホッコームジカ"
+          },
+          "third": {
+            "number": 4,
+            "name": "スマイルフェリス"
+          }
+        },
+        "bettingLines": [
+          "7-2.4.8.1.10.6(抑え9.3)",
+          "2-7.4.8.1.10.6(抑え9.3)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-2",
+          "payout": 40050
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "一気呵成賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "クリムゾンプリンス"
+          },
+          "second": {
+            "number": 9,
+            "name": "モンゲースパイ"
+          },
+          "third": {
+            "number": 8,
+            "name": "タツノキングオー"
+          }
+        },
+        "bettingLines": [
+          "9-2.6.3.11.8.5(抑え1)",
+          "2-9.6.3.11.8.5(抑え1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-2.6.3.11.8.5(抑え1)"
+        ],
+        "umatan": {
+          "combination": "3-9",
+          "payout": 3650
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "疾風怒濤賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 8,
+            "name": "ララアヴリル"
+          },
+          "second": {
+            "number": 1,
+            "name": "ピンクタオルチャン"
+          },
+          "third": {
+            "number": 11,
+            "name": "クアトロフォンテ"
+          }
+        },
+        "bettingLines": [
+          "8-9.1.10.7.3.11(抑え5.4)",
+          "9-8.1.10.7.3.11(抑え5.4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-9.1.10.7.3.11(抑え5.4)"
+        ],
+        "umatan": {
+          "combination": "8-1",
+          "payout": 760
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "「ご縁の国しまね」特別",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 13,
+            "name": "カルダモンロール"
+          },
+          "second": {
+            "number": 2,
+            "name": "バルジェロ"
+          },
+          "third": {
+            "number": 1,
+            "name": "アオイハナミチ"
+          }
+        },
+        "bettingLines": [
+          "2-6.1.13.9.11.10(抑え12.8.4.5)",
+          "6-2.1.13.9.11.10(抑え12.8.4.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-6.1.13.9.11.10(抑え12.8.4.5)"
+        ],
+        "umatan": {
+          "combination": "13-2",
+          "payout": 2250
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "ローレル賞 ＳⅡ",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "ティンバリートス"
+          },
+          "second": {
+            "number": 10,
+            "name": "ワイルドウルル"
+          },
+          "third": {
+            "number": 9,
+            "name": "パープルフォッグ"
+          }
+        },
+        "bettingLines": [
+          "9-5.4.7.14.6"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "5-10",
+          "payout": 14700
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "タレイア賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ワタシデイイデスカ"
+          },
+          "second": {
+            "number": 10,
+            "name": "シエルラビクトア"
+          },
+          "third": {
+            "number": 6,
+            "name": "ガルバナム"
+          }
+        },
+        "bettingLines": [
+          "8-7.12.3.4.2.5(抑え6.9.14.10)",
+          "7-8.12.3.4.2.5(抑え6.9.14.10)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-10",
+          "payout": 11020
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-12T12:34:01.103Z"
+  },
+  {
+    "date": "2026-11-11",
+    "venue": "川崎",
+    "venues": [
+      "川崎"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 7,
+    "missRaces": 5,
+    "hitRate": 58.3,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 11230,
+    "returnRate": 187.2,
+    "recoveryRate": 187.2,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "鴛鴦賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ユイノスレチガイ"
+          },
+          "second": {
+            "number": 2,
+            "name": "シュートザムーン"
+          },
+          "third": {
+            "number": 4,
+            "name": "ヴァールザーゲン"
+          }
+        },
+        "bettingLines": [
+          "1-4.7.6.3.2.5(抑え8)",
+          "4-1.7.6.3.2.5(抑え8)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-2",
+          "payout": 3280
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "ショウリョウバッタ賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "グレートエスケープ"
+          },
+          "second": {
+            "number": 5,
+            "name": "ヤマニンリゼット"
+          },
+          "third": {
+            "number": 7,
+            "name": "マリモアカンテ"
+          }
+        },
+        "bettingLines": [
+          "7-3.6.2.5.1.8",
+          "3-7.6.2.5.1.8"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-7.6.2.5.1.8"
+        ],
+        "umatan": {
+          "combination": "3-5",
+          "payout": 4170
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "つばめ賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "コパノシチリア"
+          },
+          "second": {
+            "number": 2,
+            "name": "ウンスイ"
+          },
+          "third": {
+            "number": 6,
+            "name": "ガーキンバイパー"
+          }
+        },
+        "bettingLines": [
+          "2-1.5.7.6",
+          "1-2.5.7.6"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-1.5.7.6",
+          "1-2.5.7.6"
+        ],
+        "umatan": {
+          "combination": "1-2",
+          "payout": 320
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ヴェロス"
+          },
+          "second": {
+            "number": 8,
+            "name": "アリアファブラ"
+          },
+          "third": {
+            "number": 10,
+            "name": "ダンガリー"
+          }
+        },
+        "bettingLines": [
+          "8-6.10.12.4.7.11(抑え3.5)",
+          "6-8.10.12.4.7.11(抑え3.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "8-6.10.12.4.7.11(抑え3.5)",
+          "6-8.10.12.4.7.11(抑え3.5)"
+        ],
+        "umatan": {
+          "combination": "6-8",
+          "payout": 660
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 11,
+            "name": "ランボー"
+          },
+          "second": {
+            "number": 1,
+            "name": "ルルアメル"
+          },
+          "third": {
+            "number": 8,
+            "name": "マイネルモンブラン"
+          }
+        },
+        "bettingLines": [
+          "8-11.12.3.6.7.4(抑え2.1.10.9)",
+          "11-8.12.3.6.7.4(抑え2.1.10.9)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "11-1",
+          "payout": 3700
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "万雷賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "フィールドアピール"
+          },
+          "second": {
+            "number": 8,
+            "name": "タカラバディウス"
+          },
+          "third": {
+            "number": 4,
+            "name": "ミツカネエリーズ"
+          }
+        },
+        "bettingLines": [
+          "12-9.8.4.10.5.11(抑え2.6)",
+          "9-12.8.4.10.5.11(抑え2.6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "12-9.8.4.10.5.11(抑え2.6)"
+        ],
+        "umatan": {
+          "combination": "12-8",
+          "payout": 840
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "冬桜賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ヴィトーリアヘーザ"
+          },
+          "second": {
+            "number": 3,
+            "name": "ノヴァヴィア"
+          },
+          "third": {
+            "number": 11,
+            "name": "ギフテッドクィーン"
+          }
+        },
+        "bettingLines": [
+          "11-7.8.2.9.3.1(抑え10.5.4)",
+          "7-11.8.2.9.3.1(抑え10.5.4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "7-11.8.2.9.3.1(抑え10.5.4)"
+        ],
+        "umatan": {
+          "combination": "7-3",
+          "payout": 2200
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "冬青賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "アパタイトテソーロ"
+          },
+          "second": {
+            "number": 8,
+            "name": "ノーブルウィスパー"
+          },
+          "third": {
+            "number": 11,
+            "name": "ブリッツアロング"
+          }
+        },
+        "bettingLines": [
+          "9-3.11.4.5.8.1(抑え7.10)",
+          "3-9.11.4.5.8.1(抑え7.10)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "4-8",
+          "payout": 8600
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "初霜特別",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "チェリスト"
+          },
+          "second": {
+            "number": 9,
+            "name": "ハネダブライアン"
+          },
+          "third": {
+            "number": 10,
+            "name": "ヴルールドロワ"
+          }
+        },
+        "bettingLines": [
+          "10-3.13.8.9.2.11(抑え7.6.12.1)",
+          "3-10.13.8.9.2.11(抑え7.6.12.1)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-10.13.8.9.2.11(抑え7.6.12.1)"
+        ],
+        "umatan": {
+          "combination": "3-9",
+          "payout": 2560
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "時雨空特別",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ピーターライズ"
+          },
+          "second": {
+            "number": 10,
+            "name": "ファリードゥーン"
+          },
+          "third": {
+            "number": 3,
+            "name": "オングライドパス"
+          }
+        },
+        "bettingLines": [
+          "10-9.13.4.8.7.2(抑え1.14.3)",
+          "9-10.13.4.8.7.2(抑え1.14.3)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-10",
+          "payout": 1300
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "ロジータ記念 ＳⅠ",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "ヘスペリス"
+          },
+          "second": {
+            "number": 8,
+            "name": "ブレイズエッジ"
+          },
+          "third": {
+            "number": 1,
+            "name": "[北]ウィルラウス"
+          }
+        },
+        "bettingLines": [
+          "10-8.5.9.1.4"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "10-8.5.9.1.4"
+        ],
+        "umatan": {
+          "combination": "10-8",
+          "payout": 480
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "２０２６川崎ジョッキーズカップ第５戦",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "フクシマジンロッソ"
+          },
+          "second": {
+            "number": 10,
+            "name": "トンヤイビーン"
+          },
+          "third": {
+            "number": 8,
+            "name": "クリノフローレンス"
+          }
+        },
+        "bettingLines": [
+          "12-6.2.5.14.1.10(抑え4.8.7)",
+          "6-12.2.5.14.1.10(抑え4.8.7)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-10",
+          "payout": 7800
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-11T13:28:12.527Z"
+  },
+  {
+    "date": "2026-11-10",
+    "venue": "川崎",
+    "venues": [
+      "川崎"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 6,
+    "missRaces": 6,
+    "hitRate": 50,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 11010,
+    "returnRate": 183.5,
+    "recoveryRate": 183.5,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "ウォンバット賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "モーイーワヒネ"
+          },
+          "second": {
+            "number": 7,
+            "name": "ササキンポピー"
+          },
+          "third": {
+            "number": 8,
+            "name": "カナサンドー"
+          }
+        },
+        "bettingLines": [
+          "2-12.10.7.3.4.1(抑え6.5.8.9.11)",
+          "12-2.10.7.3.4.1(抑え6.5.8.9.11)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "9-7",
+          "payout": 7890
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "２歳",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "デーレーハヤテ"
+          },
+          "second": {
+            "number": 2,
+            "name": "オリーブオイル"
+          },
+          "third": {
+            "number": 1,
+            "name": "アタナシア"
+          }
+        },
+        "bettingLines": [
+          "6-4.1.2.3.5",
+          "4-6.1.2.3.5"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "6-4.1.2.3.5"
+        ],
+        "umatan": {
+          "combination": "6-2",
+          "payout": 460
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "トノサマバッタ賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 3,
+            "name": "マーラータン"
+          },
+          "second": {
+            "number": 4,
+            "name": "アイビーフレイア"
+          },
+          "third": {
+            "number": 8,
+            "name": "ササキントサ"
+          }
+        },
+        "bettingLines": [
+          "3-4.2.5.7.8",
+          "4-3.2.5.7.8"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "3-4.2.5.7.8",
+          "4-3.2.5.7.8"
+        ],
+        "umatan": {
+          "combination": "3-4",
+          "payout": 380
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "タントレーベル"
+          },
+          "second": {
+            "number": 3,
+            "name": "マユナイト"
+          },
+          "third": {
+            "number": 11,
+            "name": "タイムプリンス"
+          }
+        },
+        "bettingLines": [
+          "4-12.3.8.2.11.6(抑え1.5)",
+          "12-4.3.8.2.11.6(抑え1.5)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "12-4.3.8.2.11.6(抑え1.5)"
+        ],
+        "umatan": {
+          "combination": "12-3",
+          "payout": 940
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 12,
+            "name": "コパノオーランド"
+          },
+          "second": {
+            "number": 6,
+            "name": "サンクリュウ"
+          },
+          "third": {
+            "number": 7,
+            "name": "カレンメラメーラ"
+          }
+        },
+        "bettingLines": [
+          "8-12.11.1.6.10.7(抑え4)",
+          "12-8.11.1.6.10.7(抑え4)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "12-8.11.1.6.10.7(抑え4)"
+        ],
+        "umatan": {
+          "combination": "12-6",
+          "payout": 4560
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "アグラエイア賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 13,
+            "name": "トライアンドエラー"
+          },
+          "second": {
+            "number": 1,
+            "name": "ヤマニンエボルブ"
+          },
+          "third": {
+            "number": 7,
+            "name": "マイネルメテオーラ"
+          }
+        },
+        "bettingLines": [
+          "8-4.1.12.6.9.13(抑え7.10.5)",
+          "4-8.1.12.6.9.13(抑え7.10.5)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "13-1",
+          "payout": 15970
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "ダージリン賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "ユウトザイノセント"
+          },
+          "second": {
+            "number": 3,
+            "name": "ジャパンハート"
+          },
+          "third": {
+            "number": 7,
+            "name": "ルナティックブルー"
+          }
+        },
+        "bettingLines": [
+          "10-8.13.14.5.2.4(抑え9.7.11.3)",
+          "8-10.13.14.5.2.4(抑え9.7.11.3)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "2-3",
+          "payout": 40610
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "石蕗賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "コタダブル"
+          },
+          "second": {
+            "number": 9,
+            "name": "エースオーディン"
+          },
+          "third": {
+            "number": 2,
+            "name": "ハマノヒカリ"
+          }
+        },
+        "bettingLines": [
+          "1-2.10.3.6.5.12(抑え7.8.4.9)",
+          "2-1.10.3.6.5.12(抑え7.8.4.9)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "1-9",
+          "payout": 5150
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "剛塊賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "エースクイーン"
+          },
+          "second": {
+            "number": 6,
+            "name": "ラックナシェード"
+          },
+          "third": {
+            "number": 4,
+            "name": "ロックマイソウル"
+          }
+        },
+        "bettingLines": [
+          "4-1.10.5.8.6.3(抑え9.7)",
+          "1-4.10.5.8.6.3(抑え9.7)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-4.10.5.8.6.3(抑え9.7)"
+        ],
+        "umatan": {
+          "combination": "1-6",
+          "payout": 3830
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "山茶花賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 9,
+            "name": "モコモコ"
+          },
+          "second": {
+            "number": 2,
+            "name": "ビップジェシー"
+          },
+          "third": {
+            "number": 8,
+            "name": "パワポケウイング"
+          }
+        },
+        "bettingLines": [
+          "9-2.10.8.6.5.3(抑え12.11)",
+          "2-9.10.8.6.5.3(抑え12.11)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "9-2.10.8.6.5.3(抑え12.11)",
+          "2-9.10.8.6.5.3(抑え12.11)"
+        ],
+        "umatan": {
+          "combination": "9-2",
+          "payout": 840
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "富士見オープン",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "ヒーローコール"
+          },
+          "second": {
+            "number": 7,
+            "name": "アルラ"
+          },
+          "third": {
+            "number": 6,
+            "name": "オピニオンリーダー"
+          }
+        },
+        "bettingLines": [
+          "6-10.4.12.7.3"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-7",
+          "payout": 5280
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "冬星特別",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 5,
+            "name": "ドリームファイター"
+          },
+          "second": {
+            "number": 3,
+            "name": "ジーベンファルベン"
+          },
+          "third": {
+            "number": 10,
+            "name": "サヨノマックスラブ"
+          }
+        },
+        "bettingLines": [
+          "2-14.3.11.10.5.4(抑え7.8.9.12)",
+          "14-2.3.11.10.5.4(抑え7.8.9.12)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "5-3",
+          "payout": 3050
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-10T13:38:14.928Z"
+  },
+  {
+    "date": "2026-11-09",
+    "venue": "川崎",
+    "venues": [
+      "川崎"
+    ],
+    "totalRaces": 12,
+    "hitRaces": 6,
+    "missRaces": 6,
+    "hitRate": 50,
+    "betAmount": 6000,
+    "betPointsPerRace": 5,
+    "totalBetPoints": 60,
+    "totalInvestment": 6000,
+    "totalPayout": 3730,
+    "returnRate": 62.2,
+    "recoveryRate": 62.2,
+    "races": [
+      {
+        "raceNumber": 1,
+        "raceName": "３歳",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "サラサペコチャン"
+          },
+          "second": {
+            "number": 5,
+            "name": "レトレス"
+          },
+          "third": {
+            "number": 8,
+            "name": "ニットウカゼ"
+          }
+        },
+        "bettingLines": [
+          "5-4.7.8.1.9.2(抑え3.6)",
+          "4-5.7.8.1.9.2(抑え3.6)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "5-4.7.8.1.9.2(抑え3.6)",
+          "4-5.7.8.1.9.2(抑え3.6)"
+        ],
+        "umatan": {
+          "combination": "4-5",
+          "payout": 640
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 2,
+        "raceName": "みずほ賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 1,
+            "name": "イクノナイト"
+          },
+          "second": {
+            "number": 4,
+            "name": "ビエールブランシュ"
+          },
+          "third": {
+            "number": 2,
+            "name": "トールキャット"
+          }
+        },
+        "bettingLines": [
+          "1-2.4.5.7",
+          "2-1.4.5.7"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "1-2.4.5.7"
+        ],
+        "umatan": {
+          "combination": "1-4",
+          "payout": 960
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 3,
+        "raceName": "２歳",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ローノンバード"
+          },
+          "second": {
+            "number": 2,
+            "name": "ゴールドサンデー"
+          },
+          "third": {
+            "number": 3,
+            "name": "デレチョ"
+          }
+        },
+        "bettingLines": [
+          "2-3.7.5.1.4.8",
+          "3-2.7.5.1.4.8"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-3.7.5.1.4.8"
+        ],
+        "umatan": {
+          "combination": "7-2",
+          "payout": 800
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 4,
+        "raceName": "オオカマキリ賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 2,
+            "name": "ソラニネガイヲ"
+          },
+          "second": {
+            "number": 5,
+            "name": "アーキフェザー"
+          },
+          "third": {
+            "number": 3,
+            "name": "リアルブルース"
+          }
+        },
+        "bettingLines": [
+          "2-5.3.7.9.4.11(抑え12.1.6.8)",
+          "5-2.3.7.9.4.11(抑え12.1.6.8)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "2-5.3.7.9.4.11(抑え12.1.6.8)",
+          "5-2.3.7.9.4.11(抑え12.1.6.8)"
+        ],
+        "umatan": {
+          "combination": "2-5",
+          "payout": 370
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 5,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "リコータロス"
+          },
+          "second": {
+            "number": 6,
+            "name": "インフェルレーヴ"
+          },
+          "third": {
+            "number": 11,
+            "name": "スウィートドリーム"
+          }
+        },
+        "bettingLines": [
+          "10-12.2.3.11.1.9(抑え7.5)",
+          "12-10.2.3.11.1.9(抑え7.5)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-6",
+          "payout": 15300
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 6,
+        "raceName": "Ｃ２",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "リコータイフォン"
+          },
+          "second": {
+            "number": 7,
+            "name": "ヒソカ"
+          },
+          "third": {
+            "number": 6,
+            "name": "ロコモーション"
+          }
+        },
+        "bettingLines": [
+          "4-7.1.8.6.3.9(抑え12.11)",
+          "7-4.1.8.6.3.9(抑え12.11)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-7.1.8.6.3.9(抑え12.11)",
+          "7-4.1.8.6.3.9(抑え12.11)"
+        ],
+        "umatan": {
+          "combination": "4-7",
+          "payout": 560
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 7,
+        "raceName": "雷鼓賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ギガントマキア"
+          },
+          "second": {
+            "number": 2,
+            "name": "キチョウ"
+          },
+          "third": {
+            "number": 10,
+            "name": "マオノボルケーノ"
+          }
+        },
+        "bettingLines": [
+          "10-12.6.1.8.5.7(抑え11)",
+          "12-10.6.1.8.5.7(抑え11)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "6-2",
+          "payout": 17330
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 8,
+        "raceName": "木犀賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 4,
+            "name": "ミトノテイオー"
+          },
+          "second": {
+            "number": 7,
+            "name": "テンクウノカガヤキ"
+          },
+          "third": {
+            "number": 10,
+            "name": "オンナユメラク"
+          }
+        },
+        "bettingLines": [
+          "4-7.10.2.5.12.6(抑え3.1.8.11)",
+          "7-4.10.2.5.12.6(抑え3.1.8.11)"
+        ],
+        "isHit": true,
+        "hitLines": [
+          "4-7.10.2.5.12.6(抑え3.1.8.11)",
+          "7-4.10.2.5.12.6(抑え3.1.8.11)"
+        ],
+        "umatan": {
+          "combination": "4-7",
+          "payout": 400
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 9,
+        "raceName": "金剛賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 6,
+            "name": "ディセプティコン"
+          },
+          "second": {
+            "number": 5,
+            "name": "キョウエイハゴロモ"
+          },
+          "third": {
+            "number": 10,
+            "name": "シナノショウグン"
+          }
+        },
+        "bettingLines": [
+          "6-7.12.3.9.1.10(抑え5.8)",
+          "7-6.12.3.9.1.10(抑え5.8)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "6-5",
+          "payout": 1950
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 10,
+        "raceName": "シリウス特別",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "オウケンデューク"
+          },
+          "second": {
+            "number": 3,
+            "name": "ハナノウタゲ"
+          },
+          "third": {
+            "number": 5,
+            "name": "ビルドラポール"
+          }
+        },
+        "bettingLines": [
+          "7-10.11.6.2.1.4(抑え14.5.13.3.12)",
+          "10-7.11.6.2.1.4(抑え14.5.13.3.12)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-3",
+          "payout": 8010
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 11,
+        "raceName": "かながわ消費者トラブル未然防止特別",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 10,
+            "name": "タイセイミッション"
+          },
+          "second": {
+            "number": 9,
+            "name": "マイケルマキシマス"
+          },
+          "third": {
+            "number": 6,
+            "name": "ミラクルヴォイス"
+          }
+        },
+        "bettingLines": [
+          "9-10.12.6.2.4"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "10-9",
+          "payout": 1060
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      },
+      {
+        "raceNumber": 12,
+        "raceName": "スコッチ賞",
+        "venue": "川崎",
+        "result": {
+          "first": {
+            "number": 7,
+            "name": "ブルーオーシャン"
+          },
+          "second": {
+            "number": 11,
+            "name": "フルミネビアンコ"
+          },
+          "third": {
+            "number": 3,
+            "name": "イトシサ"
+          }
+        },
+        "bettingLines": [
+          "11-4.3.2.7.9.10(抑え6.13.1.5.8)",
+          "4-11.3.2.7.9.10(抑え6.13.1.5.8)"
+        ],
+        "isHit": false,
+        "hitLines": [],
+        "umatan": {
+          "combination": "7-11",
+          "payout": 4060
+        },
+        "betType": "馬単",
+        "betPoints": 5
+      }
+    ],
+    "verifiedAt": "2026-11-09T12:34:31.106Z"
+  },
+  {
     "date": "2026-11-06",
     "venue": "船橋",
     "venues": [

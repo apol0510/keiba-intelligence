@@ -7,6 +7,10 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-11-07 BlastMail の記述を削除（MK 確定）
+
+- BlastMail は解約済みで今後使わない。現行文書の記述を削除し、本番 Netlify の `BLASTMAIL_*` 3 件を削除した。KI のコードに参照は無い。登録者の連携先は SendGrid Marketing Campaigns。
+
 ### 2026-11-07 メルマガ管理画面のステージ選択（2026-10-19 の既存不具合の修復）
 
 - **原因**: `/admin/newsletter` の作成・Dry-Run・本番送信が `stage` を送らず、`create-broadcast` / `send-broadcast` が 400。Dry-Run の完了表示も `recipient_count`（API は `recipient_count_planned`）で `undefined件` だった。
@@ -4211,6 +4215,7 @@ Stripe 経由の付与は Stripe 設定後に動き出す。
 3. **JRA の過去走データに上がり3F・通過順が無い**（`horseHistories` の全レコードで空）。
    そのため JRA では脚質判定・上がり比較・展開予想が出せない（推測で埋めない方針）。
    → **上流（`keiba-data-shared-admin` / jv-link-cli）での補完が必要**。Open Questions Q11。
+   （2026-11-29 解消: 取込 `importHorseHistoriesJra.js` が keiba-data-shared の確定成績 jra/results の cornerPass・lastFurlong を開催日 × 競馬場 × 馬名で付ける。中央の展開予想が出る）
 4. `free-prediction/jra/detail/[slug]`（旧 JRA 遅延フラグメント）は新レイアウトが過去走を
    インラインで描画するため **参照元が無くなった**。削除はしていない（外部リンク保護）。Q12。
 

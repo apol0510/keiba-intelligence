@@ -12,6 +12,7 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import KeibaOwnerCard from '../components/KeibaOwnerCard.astro';
 import { checkedEntitlementFromAstro } from '../lib/auth/entitlement.js';
 import { TIER, tierAtLeast } from '../lib/auth/tiers.js';
 import { buildMembershipView, MEMBERSHIP_COPY } from '../lib/membership/membershipView.js';
@@ -375,7 +376,10 @@ const expiresLabel = ent.expiresAtMs
                 {/*
                   🔴 縦に長いので開閉できるようにする（`<details>`・JS 不要）。
                      交換できる品があるときだけ最初から開く。
+                  🔴 品目が無い（カタログ未公開）あいだは欄ごと出さない（「準備中」を出さない・MK 2026-11-25）。
+                     品目が公開されれば（club.catalog.published）自動で表示に戻る。
                 */}
+                {club.catalog.published ? (
                 <details class="mp-cat" open={hasAffordableGift()}>
                 <summary class="mp-cat-summary">
                   <span>プレゼントカタログ</span>
@@ -476,11 +480,10 @@ const expiresLabel = ent.expiresAtMs
                       </div>
                     ) : null}
                   </>
-                ) : (
-                  <p class="mp-club-note">{PENDING}（プレゼントの品目が決まりしだいご案内します）</p>
-                )}
+                ) : null}
 
                 </details>
+                ) : null}
 
                 {/*
                   申込フォーム（§7.9・TBD-12）
@@ -584,6 +587,9 @@ const expiresLabel = ent.expiresAtMs
               </a>
             </div>
           </section>
+
+          {/* KEIBA OWNER のお誘い（MK 2026-11-30・KEIBA OWNER DECISIONS YS-018 4.） */}
+          <KeibaOwnerCard placement="mypage" />
 
           <!-- 利用可能な機能 -->
           <section class="mp-block">
@@ -745,7 +751,9 @@ const expiresLabel = ent.expiresAtMs
 
 <script>
   // 決済から戻った後の計測（PII なし。docs/measurements/FUNNEL_2026_10.md）
-  import { trackFunnel, FUNNEL_EVENTS } from '../lib/analytics/funnelEvents.js';
+  import { trackFunnel, FUNNEL_EVENTS, trackPurchase } from '../lib/analytics/funnelEvents.js';
+  import { planById } from '../lib/billing/plans.js';
+  const PURCHASE_PLAN = planById('premium');
 
   /**
    * 決済から戻ってきたら、いまの権限で Cookie を出し直す。
@@ -773,6 +781,8 @@ const expiresLabel = ent.expiresAtMs
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.changed) {
           trackFunnel(FUNNEL_EVENTS.CHECKOUT_SYNCED, { result: 'changed' });
+          // GA4 標準の購入完了（有料プランは 1 種類・価格は plans.js の実売価格）
+          if (PURCHASE_PLAN) trackPurchase({ planId: PURCHASE_PLAN.id, priceYen: PURCHASE_PLAN.priceYen });
           // 反映済み。?checkout を落として読み込み直す（同じ処理を繰り返さない）
           window.location.replace(window.location.pathname);
           return;
@@ -1288,6 +1298,7 @@ const expiresLabel = ent.expiresAtMs
   }
 
   .mp-club-sub { padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 10px; }
+  .mp-club-sub:not(:has(*)) { display: none; }
 
   .mp-club-sub h3 {
     font-size: 0.86rem;
