@@ -64,13 +64,18 @@ A: 機械学習（AI）を活用し、過去のレースデータから予測モ
 - 他社サービスの誹謗中傷
 - 個人情報の要求
 - マークダウン記法は使わない（**太字**や#見出しなど）。プレーンテキストで回答する
-- 個別のレースの印・買い目・推奨馬をチャットで答えない（予想ページへ案内する）`;
+- 個別のレースの印・買い目・推奨馬をチャットで答えない（予想ページへ案内する）
+- URL やページのパスを本文に書かない（回答の下にページへのボタンが自動で出る）`;
 
 const MAX_MESSAGE = 1000;
 const MAX_HISTORY = 10;
 
-/** 実績の質問は、AI が使えるときは AI（上の固定の回答）に答えさせ、使えないときだけ実績ページへの案内を返す。 */
-const PREFER_AI = new Set(['record']);
+/**
+ * 文章で入力された質問のうち、話題が広いもの（実績・対象の競馬場・予想の見方・今日の予想）は AI に答えさせ、
+ * AI が使えないときだけ用意した答えを返す（「大井と川崎はどちらが初心者向け？」に対象場の一覧を返さない）。
+ * ボタンから来た質問（intent 付き）は常に用意した答えを即答する。
+ */
+const PREFER_AI = new Set(['record', 'venues', 'howto', 'today']);
 
 const json = (headers, body) => ({ statusCode: 200, headers, body: JSON.stringify({ success: true, ...body }) });
 
@@ -124,7 +129,9 @@ export const handler = async (event) => {
   while (history.length && history[0].role !== 'user') history.shift();
 
   // 1) ボタンから来た質問・よくある質問は即答する
-  const intent = (typeof body.intent === 'string' && intentById(body.intent)) || matchIntent(message);
+  const fromButton = typeof body.intent === 'string' ? intentById(body.intent) : null;
+  if (fromButton) return json(headers, { source: 'faq', ...replyFor(fromButton) });
+  const intent = matchIntent(message);
   if (intent && !PREFER_AI.has(intent.id)) return json(headers, { source: 'faq', ...replyFor(intent) });
 
   // 2) AI が答える
