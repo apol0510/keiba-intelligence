@@ -906,6 +906,41 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
       document.documentElement.dataset.auth = authed ? 'in' : 'out';
       document.querySelectorAll('[data-auth-in]').forEach((el) => { el.hidden = !authed; });
       document.querySelectorAll('[data-auth-out]').forEach((el) => { el.hidden = authed; });
+      if (authed) claimVisitPoints();
+    }
+
+    /*
+     * KIポイントのログインポイント（docs/MEMBERSHIP_REWARDS.md §0.2）。
+     * その時間帯（JST 朝 0–10時台・昼 11–15時台・夜 16–23時台）でまだ受け取っていなければ 1 回だけ呼ぶ。
+     * 🔴 判定と記録はサーバー（会員×日付×時間帯で 1 回）。ここは呼ぶ回数を減らすだけ。
+     */
+    async function claimVisitPoints() {
+      const j = new Date(Date.now() + 9 * 3600000);
+      const h = j.getUTCHours();
+      const mark = `${j.toISOString().slice(0, 10)}:${h < 11 ? 'am' : h < 16 ? 'pm' : 'ev'}`;
+      try { if (localStorage.getItem('ki-pts-visit') === mark) return; } catch { /* 使えなければ毎回サーバーに任せる */ }
+      try {
+        const res = await fetch('/.netlify/functions/points-visit', { method: 'POST', credentials: 'include' });
+        if (!res.ok) return;
+        const body = await res.json().catch(() => ({}));
+        try { localStorage.setItem('ki-pts-visit', mark); } catch { /* noop */ }
+        const got = Array.isArray(body.granted) ? body.granted.reduce((a, g) => a + (Number(g.pts) || 0), 0) : 0;
+        if (got > 0) showPointsToast(got, Number(body.balance) || 0);
+      } catch {
+        // 通信できなければ次のページで
+      }
+    }
+
+    function showPointsToast(got, balance) {
+      const a = document.createElement('a');
+      a.href = '/mypage#ki-points';
+      a.className = 'ki-pts-toast';
+      a.textContent = `KIリワード +${got.toLocaleString('ja-JP')}pt（保有 ${balance.toLocaleString('ja-JP')}pt）`;
+      a.setAttribute('role', 'status');
+      a.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .4s';
+      document.body.appendChild(a);
+      window.gtag?.('event', 'ki_points_visit', { points: got });
+      setTimeout(() => { a.style.opacity = '0'; setTimeout(() => a.remove(), 500); }, 4500);
     }
 
     syncAuthNav();

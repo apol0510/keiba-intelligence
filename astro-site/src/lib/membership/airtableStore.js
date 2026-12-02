@@ -333,37 +333,6 @@ export function createAirtableMembershipStore({
     },
 
     /**
-     * KEIBA OWNER の割引コードで交換記録を引く（§7.11）。コードは ItemName に入っている。
-     * 🔴 読むだけ。返すのは交換記録の形（呼び出し側は割引額とポイント数しか外へ出さない）。
-     */
-    async findOwnerCode(code) {
-      if (schemaMissing) return Object.freeze({ status: STORE_RESULT.UNAVAILABLE, reason: SCHEMA_MISSING, records: null });
-      if (typeof code !== 'string' || !/^KI-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
-        return Object.freeze({ status: STORE_RESULT.UNAVAILABLE, reason: 'invalid_code', records: null });
-      }
-      try {
-        const formula = encodeURIComponent(
-          `AND({${REDEMPTION_FIELDS.ITEM_ID}} = "keiba-owner-discount", FIND("${escapeFormula(code)}", {${REDEMPTION_FIELDS.ITEM_NAME}}) > 0)`);
-        const r = await call(`${encodeURIComponent(REDEMPTION_TABLE)}?maxRecords=5&filterByFormula=${formula}`);
-        if (!r.ok) return Object.freeze({ status: STORE_RESULT.UNAVAILABLE, reason: `read_failed:${r.code}`, records: null });
-        const records = (r.data.records || []).map((rec) => {
-          const f = rec.fields || {};
-          return Object.freeze({
-            redemptionId: f[REDEMPTION_FIELDS.REDEMPTION_ID] || null,
-            itemId: f[REDEMPTION_FIELDS.ITEM_ID] || null,
-            itemName: f[REDEMPTION_FIELDS.ITEM_NAME] || null,
-            costPoints: Number.isFinite(f[REDEMPTION_FIELDS.COST_POINTS]) ? f[REDEMPTION_FIELDS.COST_POINTS] : 0,
-            status: f[REDEMPTION_FIELDS.STATUS] || null,
-            requestedAtMs: Date.parse(f[REDEMPTION_FIELDS.REQUESTED_AT] || '') || null,
-          });
-        });
-        return Object.freeze({ status: STORE_RESULT.APPLIED, reason: null, records: Object.freeze(records) });
-      } catch {
-        return Object.freeze({ status: STORE_RESULT.UNAVAILABLE, reason: 'read_failed:exception', records: null });
-      }
-    },
-
-    /**
      * 交換申込を保存する（発送キューへ 1 行積む）。
      *
      * 🔴 冪等: 同じ `RedemptionId` が既にあれば **何も書かない**（`ALREADY`）。

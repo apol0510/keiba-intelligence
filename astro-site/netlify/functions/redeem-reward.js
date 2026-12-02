@@ -13,12 +13,14 @@
 import { resolveEntitlement } from '../../src/lib/auth/entitlement.js';
 import { resolveMembershipStore } from '../../src/lib/membership/store.js';
 import { handleRedeem } from '../../src/lib/membership/redeemHandler.js';
+import { openBlobPointsStore } from '../../src/lib/points/store.js';
+import { toV2 } from '../../src/lib/points/v2.js';
 import { normalizeSiteOrigin } from '../../src/lib/http/siteOrigin.js';
 import catalogSource from '../../src/data/membership/rewardCatalog.json' with { type: 'json' };
 
 const DEFAULT_ORIGIN = 'https://keiba-intelligence.jp';
 
-export async function handler(event) {
+async function handle(event) {
   const allowOrigin = normalizeSiteOrigin(event.headers?.origin || '') || DEFAULT_ORIGIN;
   const headers = {
     'Access-Control-Allow-Origin': allowOrigin,
@@ -59,6 +61,8 @@ export async function handler(event) {
       input,
       config: process.env,
       nowMs: Date.now(),
+      // KIポイントの台帳（2026-12-02〜）で残高を数え、引く
+      pointsStore: await openBlobPointsStore(),
     });
     return { statusCode: result.statusCode, headers, body: JSON.stringify(result.body) };
   } catch {
@@ -67,3 +71,6 @@ export async function handler(event) {
     return { statusCode: 502, headers, body: JSON.stringify({ error: 'redeem_failed' }) };
   }
 }
+
+// Functions v2（Blobs の strong consistency に uncachedEdgeURL が要るため・src/lib/points/v2.js）
+export default toV2(handle);

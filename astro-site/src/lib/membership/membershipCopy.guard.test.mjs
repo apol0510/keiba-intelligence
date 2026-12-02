@@ -26,15 +26,18 @@ const TERMS = 'src/pages/terms.astro';
 const LIB_DIR = 'src/lib/membership';
 const SPEC = '../docs/MEMBERSHIP_REWARDS.md';
 
-/** §7.1 の確定値。UI に出してよい数値はこれだけ。 */
-const CONFIRMED_POINTS = Object.freeze([100, 600, 1200]);
+/**
+ * 確定値。UI に出してよい数値はこれだけ。
+ * §0.2（2026-12-02 MK 決定）: ログイン 10・7 日連続 100・30 日連続 500・有料の毎月 1,000 ／ §7.1: 交換 600・1,200
+ */
+const CONFIRMED_POINTS = Object.freeze([10, 100, 500, 1000, 600, 1200]);
 /**
  * 3 / 12 / 24 は昇格月数、1 は付与の単位（月額 1 期＝1 か月＝100pt・`PERIOD_MONTHS.MONTHLY`）。
  * いずれも確定値なので UI に出してよい。
  */
 const CONFIRMED_MONTHS = Object.freeze([1, 3, 12, 24]);
-/** 猶予日数（「90日」は月数ではなく日数として出る） */
-const CONFIRMED_DAYS = Object.freeze([90]);
+/** 猶予日数（「90日」は価格ロックの再開）・コードの有効 30 日（§0.4） */
+const CONFIRMED_DAYS = Object.freeze([30, 90]);
 
 /** コメント行を除いた実装行だけを返す（コメントで「〜しない」と書くのは許す）。 */
 function codeLines(src) {
@@ -65,8 +68,12 @@ const FORBIDDEN_WORDS = Object.freeze([
   '残高照会',
 ]);
 
-/** 🔴 リワードを金額へ換算する表示（例: 100pt = 100円）を禁止する。 */
+/**
+ * 🔴 リワードを金額へ換算する表示は、MK が決めた KEIBA OWNER の割引「1pt＝1円」（§0.1）だけ。
+ *    それ以外の換算（例: 100pt = 100円・1pt＝40円）は書かない。
+ */
 const YEN_CONVERSION = /(pt|ポイント)\s*[=＝≒]\s*[¥￥]?\s*\d/;
+const ALLOWED_CONVERSION = /1pt＝1円/g;
 
 describe('リワードを現金・預金と誤認させない', () => {
   for (const file of UI_FILES) {
@@ -75,7 +82,7 @@ describe('リワードを現金・預金と誤認させない', () => {
         for (const w of FORBIDDEN_WORDS) {
           assert.equal(line.includes(w), false, `「${w}」は使えない（現金・預金との誤認を招く） → ${line.trim()}`);
         }
-        assert.doesNotMatch(line, YEN_CONVERSION, `リワードを金額へ換算して表示してはいけない → ${line.trim()}`);
+        assert.doesNotMatch(line.replace(ALLOWED_CONVERSION, ''), YEN_CONVERSION, `リワードを金額へ換算して表示してはいけない（1pt＝1円の割引だけ） → ${line.trim()}`);
       }
     });
 
@@ -113,7 +120,7 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
   test('🔴 UI に出るポイント数は確定値（100 / 600 / 1,200）だけ', () => {
     for (const file of UI_FILES) {
       for (const line of codeLines(read(file))) {
-        for (const m of line.matchAll(/([\d,]+)\s*(pt|ポイント)(?![）\w])/g)) {
+        for (const m of line.replace(ALLOWED_CONVERSION, '').matchAll(/([\d,]+)\s*(pt|ポイント)(?![）\w])/g)) {
           const n = Number(m[1].replace(/,/g, ''));
           assert.ok(CONFIRMED_POINTS.includes(n),
             `${file}: 確定値でないポイント数 → ${m[0]} / ${line.trim()}`);
@@ -152,6 +159,8 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
     // 正本側にこの表記が残っていること（片方だけ変えたら落ちる）
     for (const needed of [
       '**100 pt / 月**',
+      '**1pt＝1円**',
+      '**獲得日（JST）から 365 日**',
       '**Bronze 0 / Silver 3 / Gold 12 / Platinum 24 か月**',
       '**2 段階: 小 600 pt / 大 1,200 pt**',
       '**1 点あたり ¥796 以内**',
@@ -462,10 +471,10 @@ describe('正本で廃止された訴求を出さない', () => {
 
   test('🔴 特典履歴は pending と「0 件」を同じ文言にしない', () => {
     const src = read('src/pages/mypage.astro');
-    const marker = 'まだ受け取られた特典はありません';
+    const marker = 'サイトを開くと、ここにポイントが記録されます';
     assert.ok(src.includes(marker), '「まだありません」の分岐が消えている');
-    // pending を先に判定してから 0 件の文言へ落ちること
-    const pendingBranch = src.indexOf("club.history.status !== 'ready'");
+    // pending（KIポイントが読めない）を先に判定してから 0 件の文言へ落ちること
+    const pendingBranch = src.indexOf('{!points ? (');
     assert.ok(pendingBranch > 0, 'pending を先に判定していない（未取得を 0 件と言い切ってしまう）');
     assert.ok(pendingBranch < src.indexOf(marker), 'pending の判定が「まだありません」より後ろにある');
   });
@@ -523,18 +532,20 @@ describe('/terms が確定仕様と一致している', () => {
     assert.match(t, /現金・預金ではなく/);
     assert.match(t, /換金・払い戻し・第三者への譲渡はできません/);
 
-    // §7.1 / §7.7: 支払い成功期間に 100pt/月
-    assert.match(t, /1か月あたり100pt/);
-    assert.match(t, /お支払いが成功した期間/);
-    assert.match(t, /お支払いが確認できない期間には付与しません/);
+    // §0.2: 貯まり方（ログイン・連続・有料の毎月）
+    assert.match(t, /<strong>10pt<\/strong>/);
+    assert.match(t, /7日連続ごとに<strong>100pt<\/strong>/);
+    assert.match(t, /30日連続ごとに<strong>500pt<\/strong>/);
+    assert.match(t, /お支払いのある月ごとに<strong>1,000pt<\/strong>/);
 
-    // §7.1 TBD-6: 契約中は失効しない
-    assert.match(t, /ご契約が続いている間、ポイントは失効しません/);
+    // §0.1: 獲得日から 365 日・既存分は開始日から 365 日
+    assert.match(t, /獲得日から365日/);
+    assert.match(t, /2027年12月2日まで有効/);
 
-    // §7.1 TBD-6 / TBD-7: 解約後 90 日で失効
-    assert.match(t, /解約日から90日/);
+    // §0.4: KEIBA OWNER の割引 1pt＝1円
+    assert.match(t, /1pt＝1円/);
 
-    // §7.1 TBD-7 / TBD-8: 90 日以内の再加入で復活
+    // §7.1 TBD-8: 90 日以内の再加入で価格ロックが戻る
     assert.match(t, /90日以内に再度お申し込み/);
     assert.match(t, /継続価格ロック/);
   });
