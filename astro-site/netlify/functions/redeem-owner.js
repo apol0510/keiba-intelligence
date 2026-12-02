@@ -7,10 +7,11 @@
 import { resolveEntitlement } from '../../src/lib/auth/entitlement.js';
 import { resolveMembershipStore } from '../../src/lib/membership/store.js';
 import { openBlobPointsStore } from '../../src/lib/points/store.js';
+import { toV2 } from '../../src/lib/points/v2.js';
 import { issueOwnerCode } from '../../src/lib/points/service.js';
 import { memberHeaders, reply } from '../../src/lib/points/http.js';
 
-export async function handler(event) {
+async function handle(event) {
   const headers = memberHeaders(event);
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers, body: '' };
   if (event.httpMethod !== 'POST') return reply(405, headers, { error: 'method_not_allowed' });
@@ -18,7 +19,7 @@ export async function handler(event) {
   const ent = resolveEntitlement({ cookieHeader: event.headers?.cookie || null, env: process.env, nowMs });
   if (!ent.authenticated || !ent.email) return reply(401, headers, { error: 'login_required' });
   try {
-    const store = await openBlobPointsStore({ event });
+    const store = await openBlobPointsStore();
     const r = await issueOwnerCode({ store, membershipStore: resolveMembershipStore({ env: process.env }), email: ent.email, nowMs });
     return r.ok ? reply(200, headers, r) : reply(400, headers, { error: r.error });
   } catch {
@@ -26,3 +27,6 @@ export async function handler(event) {
     return reply(503, headers, { error: 'points_unavailable' });
   }
 }
+
+// Functions v2（Blobs の strong consistency に uncachedEdgeURL が要るため・src/lib/points/v2.js）
+export default toV2(handle);
