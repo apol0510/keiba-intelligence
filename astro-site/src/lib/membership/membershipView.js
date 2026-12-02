@@ -319,6 +319,11 @@ export const PRICING_BENEFITS = Object.freeze([
     body: 'プレミアムを続けている間、毎月100ptが自動で積み上がります。ログインや操作は必要ありません。',
   }),
   Object.freeze({
+    id: 'owner',
+    title: 'KEIBA OWNER の割引にも使える',
+    body: 'KIリワードは、あなたの競馬予想サイトを持ち、会員・売上まで AI と自動で運営する「KEIBA OWNER」の買い切り代金の割引にも使えます。毎月の100ptが4,000円引きの値打ちになり、1年続ければ48,000円引きです。',
+  }),
+  Object.freeze({
     id: 'rank',
     title: 'Bronze → Silver → Gold → Platinum',
     body: '続けた月数に応じて会員ランクが上がります（3か月・12か月・24か月）。ランクで変わるのは選べるプレゼントなどの待遇だけで、予想の内容・買い目・情報の質に差はありません。',

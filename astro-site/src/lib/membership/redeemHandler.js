@@ -57,7 +57,7 @@ function redemptionEntryId(email, redemptionId) {
  * ポイント減算を**冪等に**成立させる。
  * @returns {'done'|'insufficient'|'unavailable'}
  */
-async function settlePoints({ store, email, redemptionId, costPoints, summary, ledger, nowMs }) {
+export async function settlePoints({ store, email, redemptionId, costPoints, summary, ledger, nowMs }) {
   if (costPoints <= 0) return 'done'; // 記念品はポイントを消費しない
 
   const wanted = redemptionEntryId(email, redemptionId);

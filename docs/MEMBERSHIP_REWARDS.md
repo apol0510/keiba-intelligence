@@ -104,6 +104,7 @@
 
 - 🔴 **リワードは現金・預金ではない。換金可能な残高として実装しない。**
   金額（円）への換算表示を行わない。出金・送金・譲渡の経路を作らない。
+  例外は §7.11 の **KEIBA OWNER の割引額**（「100ptで4,000円引き」「48,000円引き」）だけ。値引きの額であって、残高の円換算ではない。
 
 ## 4. 申込ページ（`/pricing`）の二本柱
 
@@ -631,6 +632,26 @@ fail-closed になり、**ポイントは減らない**。§7.9。2026-09-07 に
 - 🔴 **他会員のデータを混ぜない**（台帳・起点は会員ごと。テストで固定）。
 
 ---
+
+### 7.11 KEIBA OWNER の割引に使う（2026-12-02 MK 確定）
+
+KIリワードは、プレゼント（米 / コーヒー）・継続記念品に加えて、**KEIBA OWNER（keiba.ai-membership-cloud.com）の買い切り代金の割引**に使える。
+
+| 項目 | 確定値 | 定義場所 |
+|---|---|---|
+| 割引 | **1pt あたり 40 円引き**（100pt で 4,000 円引き） | `ownerDiscount.js` `OWNER_DISCOUNT_PER_POINT` |
+| 使う単位 | **100pt 単位**・上限は買い切り代金（398,000 円）まで | `OWNER_POINT_STEP` / `OWNER_MAX_POINTS` |
+| プレゼント・記念品 | **残す**。会員がどちらに使うかを選ぶ（残高は共通） | — |
+| 対象 | KEIBA OWNER の **買い切り**（初回の銀行振込の振込額から差し引く） | KEIBA OWNER 側 |
+
+- 自社サービス（同じ運営者）の値引きなので景品ではない。**¥796 の上限（S-1）と記念品の月の交換停止（S-2）はかからない。**
+- 流れ: マイページ「KEIBA OWNER の割引に使う」→ ポイント数を選ぶ → 割引コード `KI-XXXX-XXXX` を発行
+  （`/.netlify/functions/redeem-owner`・交換と同じ 3 段階の書き込み: `requested` → 台帳から減算 → `shipped`＝発行済み）。
+  `approved` は使わない（発送待ちの監視の対象にしない）。コードは交換記録の ID から決まり、再送しても同じコード。
+- 「KEIBA OWNER で使う」は `https://keiba.ai-membership-cloud.com/ki/<コード>`。KEIBA OWNER はコードを
+  `/.netlify/functions/owner-reward-code?code=`（公開・読むだけ・返すのは割引額とポイント数だけ）で確かめ、
+  本契約の申し込みの振込額から差し引く。**1 コード 1 回**は KEIBA OWNER 側の DB が守る。
+- 記録: `RewardRedemptions` の `ItemId = keiba-owner-discount`・`ItemName` に割引額とコード・`CostPoints` に使ったポイント。
 
 ### 7.5 なお未確定のもの
 
