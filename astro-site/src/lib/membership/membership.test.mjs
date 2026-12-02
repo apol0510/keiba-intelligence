@@ -1099,9 +1099,10 @@ describe('会員クラブの表示ビュー', () => {
     // 🔴 品目は未確定（カタログはデータ駆動）
     assert.doesNotMatch(text, /コーヒー|お米|お菓子|ギフトカード/, '商品名を固定しない');
     // 🔴 出してよい数値は確定値だけ
-    for (const m of text.matchAll(/([\d,]+)\s*(pt|ポイント)/g)) {
+    // 「1pt＝1円」は KEIBA OWNER の割引の単位（§0.1・MK 決定）
+    for (const m of text.replace(/1pt＝1円/g, '').matchAll(/([\d,]+)\s*(pt|ポイント)/g)) {
       const n = Number(m[1].replace(/,/g, ''));
-      assert.ok([100, 600, 1200].includes(n), `確定値でないポイント数を書いている: ${m[0]}`);
+      assert.ok([10, 100, 500, 1000, 600, 1200].includes(n), `確定値でないポイント数を書いている: ${m[0]}`);
     }
     for (const m of text.matchAll(/(\d+)\s*か月/g)) {
       assert.ok([3, 12, 24, 90].includes(Number(m[1])), `確定値でない月数を書いている: ${m[0]}`);

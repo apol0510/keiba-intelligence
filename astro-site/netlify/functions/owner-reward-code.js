@@ -1,13 +1,11 @@
 /**
- * owner-reward-code — KEIBA OWNER が KIリワードの割引コードを確かめる（読むだけ・docs/MEMBERSHIP_REWARDS.md §7.11）
+ * owner-reward-code — KEIBA OWNER が割引コードを確かめる（共通の受け口 §7.2・公開・読むだけ）
  *
- * GET ?code=KI-XXXX-XXXX → { valid, code, points, discount }
- * 🔴 会員の情報（メールアドレス・交換記録の ID）は返さない。割引額とポイント数だけ。
- * 🔴 使用済みかどうかは KEIBA OWNER 側が持つ（1 コード 1 回）。
+ * GET ?code=KI-XXXX-XXXX → { valid, code, source:'ki', points, discount, status, expiresAt }
+ * 🔴 会員の情報（メール・氏名・ID）は返さない。valid は reserved のときだけ true。
  */
-
-import { resolveMembershipStore } from '../../src/lib/membership/store.js';
-import { lookupOwnerCode } from '../../src/lib/membership/ownerRedeemHandler.js';
+import { openBlobPointsStore } from '../../src/lib/points/store.js';
+import { lookupOwnerCode } from '../../src/lib/points/service.js';
 
 export async function handler(event) {
   const headers = {
@@ -19,11 +17,11 @@ export async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers, body: '' };
   if (event.httpMethod !== 'GET') return { statusCode: 405, headers, body: JSON.stringify({ valid: false, error: 'method_not_allowed' }) };
   try {
-    const store = resolveMembershipStore({ env: process.env });
+    const store = await openBlobPointsStore({ event });
     const r = await lookupOwnerCode({ store, code: event.queryStringParameters?.code });
-    return { statusCode: r.statusCode, headers, body: JSON.stringify(r.body) };
+    return { statusCode: r.status, headers, body: JSON.stringify(r.body) };
   } catch {
     console.error('❌ owner-reward-code failed');
-    return { statusCode: 502, headers, body: JSON.stringify({ valid: false, error: 'lookup_failed' }) };
+    return { statusCode: 503, headers, body: JSON.stringify({ valid: false, error: 'lookup_failed' }) };
   }
 }

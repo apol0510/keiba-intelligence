@@ -36,6 +36,7 @@ import {
   buildEntryId, ENTRY_TYPE,
 } from './rewards.js';
 import { STORE_RESULT } from './store.js';
+import { pointsSummary, spendForGift } from '../points/service.js';
 import {
   REDEEM_ERROR, REDEMPTION_STATUS, isValidRequestId, normalizeShippingAddress, validateRedemption,
   buildRedemptionId, buildRedemptionRecord, claimedMilestones, latestShippingAddress,
@@ -79,6 +80,18 @@ export async function settlePoints({ store, email, redemptionId, costPoints, sum
   return 'done';
 }
 
+/** KIポイントの台帳で引く（冪等キー gift:<申込 ID>）。@returns {'done'|'insufficient'|'unavailable'} */
+async function settleWithPoints({ pointsStore, store, email, redemptionId, costPoints, nowMs }) {
+  if (costPoints <= 0) return 'done';
+  try {
+    const r = await spendForGift({ store: pointsStore, membershipStore: store, email, redemptionId, pts: costPoints, nowMs });
+    if (r.ok) return 'done';
+    return r.error === 'insufficient_points' ? 'insufficient' : 'unavailable';
+  } catch {
+    return 'unavailable';
+  }
+}
+
 /**
  * 交換申込を処理する。
  *
@@ -91,7 +104,7 @@ export async function settlePoints({ store, email, redemptionId, costPoints, sum
  * @param {number} o.nowMs
  */
 export async function handleRedeem({
-  store, catalogSource, email, input = {}, config = {}, nowMs = Date.now(),
+  store, catalogSource, email, input = {}, config = {}, nowMs = Date.now(), pointsStore = null,
 } = {}) {
   if (!email) return json(401, { error: 'login_required' });
 
@@ -122,13 +135,21 @@ export async function handleRedeem({
   }
   const records = redemptionsRes.records;
 
-  const summary = summarizeRewards({
+  let summary = summarizeRewards({
     entries: ledger,
     accrual: readAccrualConfig(config),
     ledgerKnown,
     cancelledAtIso: profile?.cancelledAtIso || null,
     nowMs,
   });
+  // KIポイント（2026-12-02〜・MEMBERSHIP_REWARDS §0）: 残高と減算は新しい台帳（期限の近い順）
+  if (pointsStore) {
+    let ps = null;
+    try { ps = await pointsSummary({ store: pointsStore, membershipStore: store, email, nowMs }); } catch { ps = null; }
+    if (!ps) return json(503, { error: 'redemption_not_ready' });
+    summary = { ...summary, status: 'ready', balancePoints: ps.balance, pointsStatus: { status: 'active' } };
+  }
+  const settle = (a) => (pointsStore ? settleWithPoints({ pointsStore, store, ...a }) : settlePoints({ store, ledger, summary, ...a }));
   const tenure = resolveTenureMonths({
     entries: ledger,
     ledgerKnown,
@@ -157,9 +178,7 @@ export async function handleRedeem({
     // `requested` のまま = 減算が済んでいない可能性がある。引き直して回復させる。
     const cost = Number.isInteger(existing.costPoints) && existing.costPoints > 0
       ? existing.costPoints : 0;
-    const settled = await settlePoints({
-      store, email, redemptionId: existing.redemptionId, costPoints: cost, summary, ledger, nowMs,
-    });
+    const settled = await settle({ email, redemptionId: existing.redemptionId, costPoints: cost, nowMs });
     if (settled === 'unavailable') return json(503, { error: 'redemption_not_ready' });
     if (settled === 'insufficient') {
       // 🔴 `approved` にしない。発送対象にならないまま残す。
@@ -214,9 +233,7 @@ export async function handleRedeem({
   }
 
   // ---- 2. 通常交換だけポイントを引く（記念品は消費しない）----
-  const settled = await settlePoints({
-    store, email, redemptionId, costPoints: check.costPoints, summary, ledger, nowMs,
-  });
+  const settled = await settle({ email, redemptionId, costPoints: check.costPoints, nowMs });
   if (settled === 'unavailable') {
     // 🔴 `requested` のまま残す。発送対象にはならず、再送で回復できる。
     return json(503, { error: 'redemption_not_ready' });

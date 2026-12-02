@@ -81,9 +81,6 @@ export function readOnlyMembershipStore(inner) {
     readProfile: (...a) => inner.readProfile(...a),
     readLedger: (...a) => inner.readLedger(...a),
     readRedemptions: (...a) => inner.readRedemptions(...a),
-    findOwnerCode: (...a) => (typeof inner.findOwnerCode === 'function'
-      ? inner.findOwnerCode(...a)
-      : Promise.resolve(Object.freeze({ status: STORE_RESULT.UNAVAILABLE, reason: 'not_supported', records: null }))),
     async appendEntry() { return refuse(); },
     async saveContractPrice() { return refuse(); },
     async saveMembershipStart() { return refuse(); },
@@ -109,9 +106,6 @@ export function createDisabledMembershipStore(reason = 'not_configured') {
     },
     /** 🔴 読めないときは `null`。「交換履歴 0 件」と言い切らせない。 */
     async readRedemptions() {
-      return Object.freeze({ status: STORE_RESULT.UNAVAILABLE, reason, records: null });
-    },
-    async findOwnerCode() {
       return Object.freeze({ status: STORE_RESULT.UNAVAILABLE, reason, records: null });
     },
     async appendEntry() {
@@ -163,13 +157,6 @@ export function createInMemoryMembershipStore({ profiles = {}, ledgers = {}, red
     async readRedemptions(email) {
       const records = redemptionMap.get(key(email)) || [];
       return Object.freeze({ status: STORE_RESULT.APPLIED, reason: null, records: Object.freeze([...records]) });
-    },
-
-    /** KEIBA OWNER の割引コードで交換記録を引く（§7.11・コードは ItemName に入っている） */
-    async findOwnerCode(code) {
-      const records = [...redemptionMap.values()].flat()
-        .filter((r) => r && r.itemId === 'keiba-owner-discount' && String(r.itemName || '').includes(code));
-      return Object.freeze({ status: STORE_RESULT.APPLIED, reason: null, records: Object.freeze(records) });
     },
 
     /**
