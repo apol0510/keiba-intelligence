@@ -629,7 +629,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     isOpen = open;
     toggleBtn.classList.toggle('active', open);
     chatWindow.classList.toggle('active', open);
-    if (open) { chatInput.focus(); track('ki_chat_open', {}); }
+    if (open) { messagesContainer.scrollTop = messagesContainer.scrollHeight; chatInput.focus(); track('ki_chat_open', {}); }
     save();
   }
   function toggleChat() { setOpen(!isOpen); }
@@ -913,6 +913,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
       transcript.forEach(m => addMessage(m.text, m.type === 'user' ? 'user' : 'bot', true));
       quickQuestions.classList.remove('hidden');
       if (saved.isOpen) { isOpen = true; toggleBtn.classList.add('active'); chatWindow.classList.add('active'); }
+      requestAnimationFrame(() => { messagesContainer.scrollTop = messagesContainer.scrollHeight; });
     }
   } catch (_) { /* 復元できなければ新しい会話 */ }
 </script>
