@@ -147,6 +147,25 @@ test('チャット: AI の障害（残高切れ等）の文言をお客様へ返
   }
 });
 
+test('チャット: 話題の広い質問は AI が答える（AI が使えるとき）・ボタンからは即答', async () => {
+  process.env.GEMINI_API_KEY = 'test-key-not-real';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: '初めての方には大井がおすすめです。' }] }, finishReason: 'STOP' }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  try {
+    const r = await call({ message: '大井と川崎はどちらが初心者向けですか' });
+    assert.equal(r.body.source, 'ai');
+    assert.match(r.body.message, /大井/);
+    assert.ok(r.body.links.length > 0, '関連ページのボタンは付く');
+    const b = await call({ message: '今日の予想はどこで見られますか？', intent: 'today' });
+    assert.equal(b.body.source, 'faq');
+    const f = await call({ message: '解約したいです' });
+    assert.equal(f.body.source, 'faq', '手続きの質問は AI を待たずに即答');
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.GEMINI_API_KEY;
+  }
+});
+
 test('チャット: 空の質問・不正な JSON は 400', async () => {
   assert.equal((await call({ message: '  ' })).status, 400);
   const res = await chat.handler({ httpMethod: 'POST', body: '{', headers: {} });
