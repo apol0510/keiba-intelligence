@@ -85,9 +85,9 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
   </div>
 </div>
 
-<style>
+<style is:global>
   /* チャットトグルボタン */
-  .chat-toggle-btn {
+  #ai-chat-widget .chat-toggle-btn {
     position: fixed;
     bottom: 24px;
     right: 24px;
@@ -106,17 +106,17 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     justify-content: center;
   }
 
-  .chat-toggle-btn:hover {
+  #ai-chat-widget .chat-toggle-btn:hover {
     transform: scale(1.1);
     box-shadow: 0 6px 16px rgba(59, 130, 246, 0.6);
   }
 
-  .chat-toggle-btn .icon-close { display: none; }
-  .chat-toggle-btn.active .icon-chat { display: none; }
-  .chat-toggle-btn.active .icon-close { display: block; }
+  #ai-chat-widget .chat-toggle-btn .icon-close { display: none; }
+  #ai-chat-widget .chat-toggle-btn.active .icon-chat { display: none; }
+  #ai-chat-widget .chat-toggle-btn.active .icon-close { display: block; }
 
   /* チャットウィンドウ */
-  .chat-window {
+  #ai-chat-widget .chat-window {
     position: fixed;
     bottom: 100px;
     right: 24px;
@@ -132,12 +132,12 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     overflow: hidden;
   }
 
-  .chat-window.active {
+  #ai-chat-widget .chat-window.active {
     display: flex;
   }
 
   /* チャットヘッダー */
-  .chat-header {
+  #ai-chat-widget .chat-header {
     padding: var(--spacing-md);
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
     border-bottom: 1px solid var(--border-color);
@@ -147,7 +147,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     flex-shrink: 0;
   }
 
-  .chat-title {
+  #ai-chat-widget .chat-title {
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
@@ -156,7 +156,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     font-size: 0.9rem;
   }
 
-  .ai-badge {
+  #ai-chat-widget .ai-badge {
     background: var(--grad-nav-btn);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -164,7 +164,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     font-size: 1.25rem;
   }
 
-  .chat-header-close {
+  #ai-chat-widget .chat-header-close {
     background: none;
     border: none;
     color: var(--text-secondary);
@@ -175,12 +175,12 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     transition: color 0.2s ease;
   }
 
-  .chat-header-close:hover {
+  #ai-chat-widget .chat-header-close:hover {
     color: var(--text-primary);
   }
 
   /* メッセージエリア */
-  .chat-messages {
+  #ai-chat-widget .chat-messages {
     flex: 1;
     overflow-y: auto;
     padding: var(--spacing-md);
@@ -189,7 +189,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     gap: var(--spacing-md);
   }
 
-  .message {
+  #ai-chat-widget .message {
     display: flex;
     gap: var(--spacing-sm);
     animation: messageSlideIn 0.3s ease-out;
@@ -200,7 +200,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .message-avatar {
+  #ai-chat-widget .message-avatar {
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -211,7 +211,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     flex-shrink: 0;
   }
 
-  .message-content {
+  #ai-chat-widget .message-content {
     flex: 1;
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--radius-md);
@@ -219,33 +219,33 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     line-height: 1.6;
   }
 
-  .message-content p { margin-bottom: var(--spacing-xs); }
-  .message-content p:last-child { margin-bottom: 0; }
+  #ai-chat-widget .message-content p { margin-bottom: var(--spacing-xs); }
+  #ai-chat-widget .message-content p:last-child { margin-bottom: 0; }
 
-  .bot-message .message-content {
+  #ai-chat-widget .bot-message .message-content {
     background: rgba(59, 130, 246, 0.1);
     border: 1px solid rgba(59, 130, 246, 0.3);
     color: var(--text-primary);
   }
 
-  .user-message {
+  #ai-chat-widget .user-message {
     flex-direction: row-reverse;
   }
 
-  .user-message .message-content {
+  #ai-chat-widget .user-message .message-content {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(139, 92, 246, 0.3));
     border: 1px solid rgba(59, 130, 246, 0.5);
     color: var(--text-primary);
   }
 
   /* エラーメッセージ */
-  .error-message .message-content {
+  #ai-chat-widget .error-message .message-content {
     background: rgba(239, 68, 68, 0.1);
     border: 1px solid rgba(239, 68, 68, 0.3);
   }
 
   /* お問い合わせリンク */
-  .contact-link {
+  #ai-chat-widget .contact-link {
     display: inline-block;
     margin-top: 8px;
     padding: 6px 12px;
@@ -258,32 +258,32 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     transition: all 0.2s ease;
   }
 
-  .contact-link:hover {
+  #ai-chat-widget .contact-link:hover {
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
   }
 
   /* フォローアップUI */
-  .followup-container {
+  #ai-chat-widget .followup-container {
     animation: messageSlideIn 0.3s ease-out;
     padding: 10px 0 4px;
   }
 
-  .followup-question {
+  #ai-chat-widget .followup-question {
     font-size: 0.8rem;
     color: var(--text-secondary);
     margin-bottom: 8px;
     text-align: center;
   }
 
-  .followup-buttons {
+  #ai-chat-widget .followup-buttons {
     display: flex;
     gap: 6px;
     justify-content: center;
     flex-wrap: wrap;
   }
 
-  .followup-btn {
+  #ai-chat-widget .followup-btn {
     padding: 6px 14px;
     border-radius: 16px;
     font-size: 0.75rem;
@@ -296,9 +296,9 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
   /* 🔴 yes / no / contact は「押せる補助操作」。いずれも単色の半透明地に
      同系の薄い文字で 1.5:1 前後しか出ていなかった。
      状態表示ではないので、控えめな補助操作の スレート → 藍 にそろえる。 */
-  .followup-btn.yes,
-  .followup-btn.no,
-  .followup-btn.contact {
+  #ai-chat-widget .followup-btn.yes,
+  #ai-chat-widget .followup-btn.no,
+  #ai-chat-widget .followup-btn.contact {
     background: var(--grad-tool-btn);
     background-size: 180% 180%;
     background-position: 0% 0%;
@@ -306,21 +306,21 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     color: var(--btn-ink); /* 14.27 / 13.64 */
   }
 
-  .followup-btn.contact {
+  #ai-chat-widget .followup-btn.contact {
     text-decoration: none;
     display: inline-block;
   }
 
-  .followup-btn.yes:hover,
-  .followup-btn.no:hover,
-  .followup-btn.contact:hover {
+  #ai-chat-widget .followup-btn.yes:hover,
+  #ai-chat-widget .followup-btn.no:hover,
+  #ai-chat-widget .followup-btn.contact:hover {
     background-position: 100% 100%;
     filter: brightness(1.15);
     color: var(--btn-ink);
   }
 
   /* ページリンクボタン */
-  .page-links {
+  #ai-chat-widget .page-links {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -328,7 +328,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
   }
 
   /* 情報を見る / 探索: シアン → 藍（旧は単色の半透明＋薄い青文字） */
-  .page-link-btn {
+  #ai-chat-widget .page-link-btn {
     display: inline-block;
     padding: 5px 10px;
     background: var(--grad-outlook-btn);
@@ -343,14 +343,14 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     transition: all 0.2s ease;
   }
 
-  .page-link-btn:hover {
+  #ai-chat-widget .page-link-btn:hover {
     background-position: 100% 100%;
     filter: brightness(1.1);
     border-color: rgba(59, 130, 246, 0.5);
   }
 
   /* 解決済みメッセージ */
-  .resolved-msg {
+  #ai-chat-widget .resolved-msg {
     text-align: center;
     font-size: 0.8rem;
     color: #34d399;
@@ -359,7 +359,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
   }
 
   /* クイック質問ボタン */
-  .quick-questions {
+  #ai-chat-widget .quick-questions {
     padding: 8px var(--spacing-md);
     display: flex;
     flex-wrap: wrap;
@@ -368,12 +368,12 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     flex-shrink: 0;
   }
 
-  .quick-questions.hidden {
+  #ai-chat-widget .quick-questions.hidden {
     display: none;
   }
 
   /* 情報を見る / 探索: シアン → 藍（旧は単色の半透明＋薄い青文字） */
-  .quick-btn {
+  #ai-chat-widget .quick-btn {
     padding: 5px 10px;
     background: var(--grad-outlook-btn);
     background-size: 180% 180%;
@@ -387,20 +387,20 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     white-space: nowrap;
   }
 
-  .quick-btn:hover {
+  #ai-chat-widget .quick-btn:hover {
     background-position: 100% 100%;
     filter: brightness(1.1);
     border-color: rgba(59, 130, 246, 0.5);
   }
 
   /* ローディング */
-  .typing-indicator {
+  #ai-chat-widget .typing-indicator {
     display: flex;
     gap: var(--spacing-sm);
     animation: messageSlideIn 0.3s ease-out;
   }
 
-  .loading-dots {
+  #ai-chat-widget .loading-dots {
     display: inline-flex;
     gap: 4px;
     padding: var(--spacing-sm) var(--spacing-md);
@@ -409,7 +409,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     border-radius: var(--radius-md);
   }
 
-  .loading-dots span {
+  #ai-chat-widget .loading-dots span {
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -417,8 +417,8 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     animation: loadingDot 1.4s infinite ease-in-out both;
   }
 
-  .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
-  .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+  #ai-chat-widget .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+  #ai-chat-widget .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
 
   @keyframes loadingDot {
     0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
@@ -426,7 +426,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
   }
 
   /* 入力エリア */
-  .chat-input-container {
+  #ai-chat-widget .chat-input-container {
     padding: var(--spacing-md);
     border-top: 1px solid var(--border-color);
     display: flex;
@@ -434,7 +434,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     flex-shrink: 0;
   }
 
-  .chat-input {
+  #ai-chat-widget .chat-input {
     flex: 1;
     padding: var(--spacing-sm) var(--spacing-md);
     background: var(--bg-tertiary);
@@ -444,13 +444,13 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     font-size: 0.875rem;
   }
 
-  .chat-input:focus {
+  #ai-chat-widget .chat-input:focus {
     outline: none;
     border-color: #3b82f6;
     box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
   }
 
-  .chat-send-btn {
+  #ai-chat-widget .chat-send-btn {
     width: 40px;
     height: 40px;
     border-radius: var(--radius-md);
@@ -465,19 +465,19 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     flex-shrink: 0;
   }
 
-  .chat-send-btn:hover {
+  #ai-chat-widget .chat-send-btn:hover {
     transform: scale(1.05);
     box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
   }
 
-  .chat-send-btn:disabled {
+  #ai-chat-widget .chat-send-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     transform: none;
   }
 
   /* 次によく聞かれる質問（返答の下） */
-  .suggestion-chips {
+  #ai-chat-widget .suggestion-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -485,12 +485,12 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
   }
 
   /* 担当者へ送る */
-  .handoff-bar {
+  #ai-chat-widget .handoff-bar {
     padding: 0 var(--spacing-md) var(--spacing-sm);
     flex-shrink: 0;
     text-align: center;
   }
-  .handoff-open-btn {
+  #ai-chat-widget .handoff-open-btn {
     background: none;
     border: none;
     color: var(--text-secondary);
@@ -499,8 +499,8 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     cursor: pointer;
     padding: 4px 8px;
   }
-  .handoff-open-btn:hover { color: var(--text-primary); }
-  .handoff-form {
+  #ai-chat-widget .handoff-open-btn:hover { color: var(--text-primary); }
+  #ai-chat-widget .handoff-form {
     flex-shrink: 0;
     max-height: 55%;
     overflow-y: auto;
@@ -511,22 +511,22 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     flex-direction: column;
     gap: 8px;
   }
-  .handoff-form[hidden] { display: none; }
-  .handoff-title {
+  #ai-chat-widget .handoff-form[hidden] { display: none; }
+  #ai-chat-widget .handoff-title {
     font-weight: 700;
     font-size: 0.9rem;
     color: var(--text-primary);
   }
-  .handoff-form label {
+  #ai-chat-widget .handoff-form label {
     display: flex;
     flex-direction: column;
     gap: 4px;
     font-size: 0.8rem;
     color: var(--text-secondary);
   }
-  .handoff-form .required { color: #f87171; margin-left: 2px; }
-  .handoff-form input,
-  .handoff-form textarea {
+  #ai-chat-widget .handoff-form .required { color: #f87171; margin-left: 2px; }
+  #ai-chat-widget .handoff-form input,
+  #ai-chat-widget .handoff-form textarea {
     padding: 8px 10px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
@@ -535,13 +535,13 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     font-size: 16px; /* iOS で拡大されない */
     font-family: inherit;
   }
-  .handoff-actions { display: flex; gap: 8px; }
-  .handoff-status { font-size: 0.8rem; color: var(--text-secondary); }
-  .handoff-status.error { color: #f87171; }
+  #ai-chat-widget .handoff-actions { display: flex; gap: 8px; }
+  #ai-chat-widget .handoff-status { font-size: 0.8rem; color: var(--text-secondary); }
+  #ai-chat-widget .handoff-status.error { color: #f87171; }
 
   /* レスポンシブ */
   @media (max-width: 768px) {
-    .chat-window {
+    #ai-chat-widget .chat-window {
       width: calc(100% - 32px);
       height: calc(100vh - 140px);
       bottom: 90px;
@@ -549,7 +549,7 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
       left: 16px;
     }
 
-    .chat-toggle-btn {
+    #ai-chat-widget .chat-toggle-btn {
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       right: calc(16px + env(safe-area-inset-right, 0px));
     }
@@ -563,19 +563,19 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
    *   🔴 チャットの入口は隠さない。
    */
   @media (max-width: 480px) {
-    .chat-toggle-btn {
+    #ai-chat-widget .chat-toggle-btn {
       width: 48px;
       height: 48px;
       bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       right: calc(12px + env(safe-area-inset-right, 0px));
     }
 
-    .chat-toggle-btn svg {
+    #ai-chat-widget .chat-toggle-btn svg {
       width: 22px;
       height: 22px;
     }
 
-    .chat-window {
+    #ai-chat-widget .chat-window {
       bottom: calc(72px + env(safe-area-inset-bottom, 0px));
       height: calc(100vh - 120px);
     }
