@@ -51,6 +51,9 @@ test('よくある質問の判定（代表的な聞き方）', () => {
     '返金できますか': 'refund',
     '担当者と話したい': 'human',
     '的中率はどのくらいですか？': 'record',
+    '解約したらポイントはどうなりますか': 'cancel',
+    'ログインのメールが来ない': 'login',
+    '銀行振込で申し込めますか': 'bank',
   };
   for (const [q, id] of Object.entries(cases)) assert.equal(matchIntent(q)?.id, id, q);
   assert.equal(matchIntent('こんにちは'), null);

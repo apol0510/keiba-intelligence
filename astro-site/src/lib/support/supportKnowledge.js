@@ -46,6 +46,7 @@ export const LINKS = Object.freeze({
  *   answer    … 答え（プレーンテキスト・改行は段落）
  *   links     … 答えの下に出すボタン
  *   category  … 担当者へ送るときのお問い合わせ種別（contact.astro の選択肢と同じ文字列）
+ *   weight    … 手続きの質問（退会・ログイン・支払い・振込・返金）は 2。話題が混ざった質問で手続きの答えを優先する
  */
 export const INTENTS = Object.freeze([
   {
@@ -101,6 +102,7 @@ export const INTENTS = Object.freeze([
   },
   {
     id: 'bank',
+    weight: 2,
     label: '銀行振込',
     question: '銀行振込で申し込めますか？',
     keywords: ['振込', '振り込', '銀行', '年払い', '年額'],
@@ -113,6 +115,7 @@ export const INTENTS = Object.freeze([
   },
   {
     id: 'payment',
+    weight: 2,
     label: 'お支払い方法',
     question: '支払い方法は何がありますか？',
     keywords: ['支払', '支払い', 'お支払', 'カード', 'クレジット', '決済', '請求', '領収'],
@@ -126,6 +129,7 @@ export const INTENTS = Object.freeze([
   },
   {
     id: 'cancel',
+    weight: 2,
     label: '退会・解約',
     question: '退会（解約）の方法を教えてください',
     keywords: ['解約', '退会', 'やめ', '辞め', '止め', '停止', 'キャンセル', '更新しない'],
@@ -139,6 +143,7 @@ export const INTENTS = Object.freeze([
   },
   {
     id: 'login',
+    weight: 2,
     label: 'ログインできない',
     question: 'ログインの方法を教えてください',
     keywords: ['ログイン', 'ログアウト', '入れない', 'パスワード', 'マイページ', 'アカウント', 'サインイン'],
@@ -216,6 +221,7 @@ export const INTENTS = Object.freeze([
   },
   {
     id: 'refund',
+    weight: 2,
     label: '返金',
     question: '返金はできますか？',
     keywords: ['返金', '返品', '払い戻し', '払戻し'],
@@ -250,8 +256,8 @@ export function intentById(id) {
 const norm = (s) => String(s ?? '').normalize('NFKC').toLowerCase();
 
 /**
- * 質問 → 答える種類。一番多くのキーワードが当たった種類を返す（同点は INTENTS の並び順）。当たりが無ければ null。
- *   長い質問（ほかの話題を含む）でも、当たりのある種類がひとつだけなら返す。
+ * 質問 → 答える種類。当たったキーワードの長さ（最大 4）の合計 × weight が一番大きい種類を返す
+ * （同点は INTENTS の並び順）。当たりが無ければ null。
  */
 export function matchIntent(text) {
   const q = norm(text);
@@ -260,7 +266,8 @@ export function matchIntent(text) {
   let bestScore = 0;
   for (const intent of INTENTS) {
     let score = 0;
-    for (const k of intent.keywords) if (q.includes(norm(k))) score += norm(k).length >= 3 ? 2 : 1;
+    for (const k of intent.keywords) if (q.includes(norm(k))) score += Math.min(norm(k).length, 4);
+    score *= intent.weight ?? 1;
     if (score > bestScore) { best = intent; bestScore = score; }
   }
   return best;

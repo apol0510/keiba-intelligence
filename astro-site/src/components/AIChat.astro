@@ -67,13 +67,13 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
     </div>
     <form id="handoff-form" class="handoff-form" hidden>
       <div class="handoff-title">担当者へ送る</div>
-      <label>メールアドレス<span class="required">*</span>
+      <label><span>メールアドレス<span class="required">*</span></span>
         <input type="email" id="handoff-email" required autocomplete="email" maxlength="254" placeholder="your-email@example.com" />
       </label>
-      <label>お名前（任意）
+      <label><span>お名前（任意）</span>
         <input type="text" id="handoff-name" autocomplete="name" maxlength="100" />
       </label>
-      <label>ご用件<span class="required">*</span>
+      <label><span>ご用件<span class="required">*</span></span>
         <textarea id="handoff-message" rows="4" required maxlength="5000"></textarea>
       </label>
       <div class="handoff-actions">
@@ -877,7 +877,8 @@ const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
         body: JSON.stringify({ source: 'chat', name: handoffName.value.trim(), email, category: lastCategory, message }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || '送信できませんでした。');
+      // 日本語の案内だけをそのまま出す（コード名などは出さない）
+      if (!res.ok) throw new Error(typeof data.error === 'string' && /[ぁ-んァ-ン一-龥]/.test(data.error) ? data.error : '');
       closeHandoff();
       handoffMessage.value = '';
       addMessage('担当者へお送りしました。ご入力のメールアドレスに受付の控えをお送りしています。内容を確認して、メールでご連絡します。', 'bot');
