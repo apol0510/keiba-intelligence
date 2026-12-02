@@ -4,9 +4,10 @@
  */
 
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
-const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
+import maskEmailLib from '../../src/lib/log/maskEmail.cjs';
+const { maskEmail, redactEmails } = maskEmailLib;
 
-exports.handler = async (event, context) => {
+export const handler = async (event, context) => {
   const allowedOrigins = [
     'https://keiba-intelligence.netlify.app',
     'https://keiba-intelligence.jp',
@@ -55,7 +56,14 @@ exports.handler = async (event, context) => {
   }
 
   try {
-    const { name, email, category, message } = JSON.parse(event.body);
+    const input = JSON.parse(event.body || '{}');
+    const fromChat = input.source === 'chat';
+    // 🔴 メールの本文は HTML。お客様の入力はすべてエスケープしてから差し込む（任意の宛先へ任意の HTML を送らせない）
+    const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const name = clean(input.name, 100) || (fromChat ? 'チャットのお客様' : '');
+    const email = clean(input.email, 254);
+    const category = clean(input.category, 50);
+    const message = clean(input.message, 5000);
 
     if (!name || !email || !category || !message) {
       return {
@@ -64,6 +72,16 @@ exports.handler = async (event, context) => {
         body: JSON.stringify({ error: '必須項目が入力されていません' })
       };
     }
+    if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: 'メールアドレスの形式をご確認ください' })
+      };
+    }
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const h = { name: esc(name), email: esc(email), category: esc(category), message: esc(message) };
+    const viaLabel = fromChat ? 'サイト内チャット' : 'お問い合わせフォーム';
 
     const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
     const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL || 'noreply@em8410.keiba-intelligence.jp';
@@ -83,7 +101,7 @@ exports.handler = async (event, context) => {
     const adminEmailData = {
       personalizations: [{
         to: [{ email: ADMIN_EMAIL }],
-        subject: `【お問い合わせ】${category} - ${name}`
+        subject: `【お問い合わせ${fromChat ? '・チャット' : ''}】${category} - ${name}`
       }],
       from: { email: FROM_EMAIL, name: 'KEIBA Intelligence' },
       reply_to: { email: email, name: name },
@@ -103,20 +121,23 @@ exports.handler = async (event, context) => {
         <strong>受信日時:</strong> ${japanTime}
       </div>
       <div style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
-        <strong>お名前:</strong> ${name}
+        <strong>受付経路:</strong> ${viaLabel}
       </div>
       <div style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
-        <strong>メールアドレス:</strong> <a href="mailto:${email}">${email}</a>
+        <strong>お名前:</strong> ${h.name}
       </div>
       <div style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
-        <strong>種別:</strong> ${category}
+        <strong>メールアドレス:</strong> <a href="mailto:${h.email}">${h.email}</a>
+      </div>
+      <div style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+        <strong>種別:</strong> ${h.category}
       </div>
       <div style="padding: 10px 0;">
         <strong>お問い合わせ内容:</strong>
-        <div style="margin-top: 10px; white-space: pre-wrap; background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">${message}</div>
+        <div style="margin-top: 10px; white-space: pre-wrap; background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">${h.message}</div>
       </div>
     </div>
-    <p style="color: #64748b; font-size: 0.9rem; text-align: center; margin-top: 20px;">このメールに返信すると ${email} に送信されます</p>
+    <p style="color: #64748b; font-size: 0.9rem; text-align: center; margin-top: 20px;">このメールに返信すると ${h.email} に送信されます</p>
   </div>
 </body>
 </html>`
@@ -146,6 +167,7 @@ exports.handler = async (event, context) => {
         subject: `【お問い合わせ受付】KEIBA Intelligence`
       }],
       from: { email: FROM_EMAIL, name: 'KEIBA Intelligence' },
+      reply_to: { email: FROM_EMAIL, name: 'KEIBA Intelligence' },
       content: [{
         type: 'text/html',
         value: `
@@ -157,21 +179,26 @@ exports.handler = async (event, context) => {
     <div style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
       <h2 style="margin: 0;">お問い合わせを受け付けました</h2>
     </div>
-    <p>${name} 様</p>
+    <p>${h.name} 様</p>
     <p>この度はお問い合わせいただき、ありがとうございます。<br>以下の内容で受け付けいたしました。内容を確認のうえ、折り返しご連絡いたします。</p>
     <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
       <div style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
         <strong>受付日時:</strong> ${japanTime}
       </div>
       <div style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
-        <strong>お問い合わせ種別:</strong> ${category}
+        <strong>お問い合わせ種別:</strong> ${h.category}
       </div>
       <div style="padding: 10px 0;">
         <strong>お問い合わせ内容:</strong>
-        <div style="margin-top: 10px; white-space: pre-wrap; background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">${message}</div>
+        <div style="margin-top: 10px; white-space: pre-wrap; background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">${h.message}</div>
       </div>
     </div>
-    <p style="color: #64748b; font-size: 0.9rem;">※このメールは自動送信です。本メールに返信いただいてもお応えできない場合がございます。</p>
+    <p>追加でお伝えいただきたいことがあれば、このメールにそのままご返信ください。</p>
+    <p style="margin: 20px 0;">
+      <a href="https://keiba-intelligence.jp/free-prediction/nankan" style="color: #3b82f6;">南関の無料予想</a> ・
+      <a href="https://keiba-intelligence.jp/free-prediction/jra" style="color: #3b82f6;">中央の無料予想</a> ・
+      <a href="https://keiba-intelligence.jp/mypage" style="color: #3b82f6;">マイページ</a>
+    </p>
     <div style="text-align: center; color: #64748b; font-size: 0.9rem; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
       <p><strong>KEIBA Intelligence</strong></p>
       <p><a href="https://keiba-intelligence.jp" style="color: #3b82f6; text-decoration: none;">https://keiba-intelligence.jp</a></p>
@@ -198,7 +225,7 @@ exports.handler = async (event, context) => {
     }
 
     // 🔴 氏名・アドレスは平文で出さない（アドレスはマスク、氏名は出さない）
-    console.log('✅ Contact form submitted:', { email: maskEmail(email), category });
+    console.log('✅ Contact form submitted:', { email: maskEmail(email), category, via: fromChat ? 'chat' : 'form' });
 
     return {
       statusCode: 200,

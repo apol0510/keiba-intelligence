@@ -1,5 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT_SELF_HELP, intentById } from '../lib/support/supportKnowledge.js';
+
+// すぐに解決できるご案内（チャットと同じ答え・src/lib/support/supportKnowledge.js が正本）
+const selfHelp = CONTACT_SELF_HELP.map(intentById).filter(Boolean);
 
 const title = 'お問い合わせ - KEIBA Intelligence';
 const description = 'KEIBA Intelligenceへのお問い合わせフォームです。ご質問・ご要望・不具合報告など、お気軽にお問い合わせください。';
@@ -12,6 +16,27 @@ const description = 'KEIBA Intelligenceへのお問い合わせフォームで�
         <h1>お問い合わせ</h1>
         <p class="subtitle">ご質問・ご要望・不具合報告など、お気軽にお問い合わせください</p>
       </div>
+
+      <section class="self-help-section" aria-labelledby="self-help-title">
+        <h2 id="self-help-title">よくあるご用件は、すぐに解決できます</h2>
+        <div class="self-help-grid">
+          {selfHelp.map((x) => (
+            <details class="self-help-card">
+              <summary>{x.label}</summary>
+              <div class="self-help-body">
+                {x.answer.map((p) => <p>{p}</p>)}
+                <div class="self-help-links">
+                  {x.links.map((l) => <a href={l.href} class="self-help-link">{l.text}</a>)}
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
+        <div class="chat-cta">
+          <p>ほかのご質問は、チャットでもすぐにお答えします。</p>
+          <button type="button" class="btn-chat" id="openChatBtn">💬 チャットで質問する</button>
+        </div>
+      </section>
 
       <section class="contact-form-section">
         <div class="form-container">
@@ -46,6 +71,7 @@ const description = 'KEIBA Intelligenceへのお問い合わせフォームで�
                 <option value="" disabled selected>選択してください</option>
                 <option value="サービスについて">サービスについて</option>
                 <option value="料金・プランについて">料金・プランについて</option>
+                <option value="お支払い・退会について">お支払い・退会について</option>
                 <option value="アカウントについて">アカウントについて</option>
                 <option value="不具合報告">不具合報告</option>
                 <option value="ご要望・改善提案">ご要望・改善提案</option>
@@ -89,12 +115,31 @@ const description = 'KEIBA Intelligenceへのお問い合わせフォームで�
             <div class="faq-answer">迷惑メールフォルダをご確認ください。それでも届かない場合は、上記フォームよりお問い合わせください。</div>
           </div>
         </div>
+        <p class="faq-more"><a href="/faq">よくある質問をすべて見る →</a></p>
       </section>
     </div>
   </main>
 </BaseLayout>
 
 <script>
+  // チャットを開く（AIChat.astro の window.kiOpenChat）。チャットが無いページ構成ならフォームへ移る
+  document.getElementById('openChatBtn')?.addEventListener('click', () => {
+    const open = (window as any).kiOpenChat;
+    if (typeof open === 'function') open();
+    else document.getElementById('contactForm')?.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // ?category=…&message=… で種別と内容を入れておく（メール・チャットからのリンク用）
+  {
+    const params = new URLSearchParams(location.search);
+    const cat = params.get('category');
+    const select = document.getElementById('category') as HTMLSelectElement | null;
+    if (cat && select && [...select.options].some((o) => o.value === cat)) select.value = cat;
+    const msg = params.get('message');
+    const area = document.getElementById('message') as HTMLTextAreaElement | null;
+    if (msg && area && !area.value) area.value = msg.slice(0, 2000);
+  }
+
   const form = document.getElementById('contactForm') as HTMLFormElement;
   const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
   const messageDiv = document.getElementById('formMessage') as HTMLDivElement;
@@ -122,7 +167,7 @@ const description = 'KEIBA Intelligenceへのお問い合わせフォームで�
       });
 
       if (response.ok) {
-        messageDiv.textContent = '送信が完了しました。内容を確認のうえ、ご登録のメールアドレスへ返信いたします。';
+        messageDiv.textContent = '送信が完了しました。ご入力のメールアドレスに受付の控えをお送りしました。内容を確認のうえ、ご連絡いたします。';
         messageDiv.className = 'message success';
         form.reset();
       } else {
@@ -141,6 +186,73 @@ const description = 'KEIBA Intelligenceへのお問い合わせフォームで�
 </script>
 
 <style>
+.self-help-section h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.self-help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+.self-help-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+.self-help-card summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-primary);
+  list-style-position: inside;
+}
+.self-help-card[open] summary { margin-bottom: 0.5rem; }
+.self-help-body p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+.self-help-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.self-help-link {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  color: #fff;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.chat-cta {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+.chat-cta p {
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+.btn-chat {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.faq-more {
+  margin-top: 1rem;
+  text-align: center;
+}
 .container {
   max-width: 800px;
   margin: 0 auto;
