@@ -10,6 +10,18 @@
 
 ---
 
+## 2026-12-02 — KIリワードを KEIBA OWNER の割引に使えるようにする（**MK 確定**）
+
+**MK 決定（2026-12-02）**: KIリワードを KEIBA OWNER に使えるポイントにする。**1pt = 40 円引き**。米・コーヒーのプレゼントは**残す**。
+
+**理由**: 景品は 1 点 ¥796 の上限があり（§7.2）、600pt で米 2 合では価値が伝わりにくい。KEIBA OWNER は同じ運営者のサービスで、
+その値引きは景品に当たらないため上限がかからない。KI を続けるほど KEIBA OWNER を安く始められ、KI の継続と KEIBA OWNER への送客（KEIBA OWNER YS-018）が同じ方向を向く。
+
+**実装**: `src/lib/membership/ownerDiscount.js`・`ownerRedeemHandler.js`、Function `redeem-owner`（発行）・`owner-reward-code`（KEIBA OWNER からの確認）、
+マイページ「KEIBA OWNER の割引に使う」、/pricing の訴求「KEIBA OWNER の割引にも使える」。正本 `docs/MEMBERSHIP_REWARDS.md` §7.11。KEIBA OWNER 側は keiba-yosou-saas の DECISIONS。
+
+---
+
 ## 2026-11-29 — 中央の展開予想を出す（過去走に確定成績の通過順・上がり 3F を付ける・お問い合わせ対応）
 
 **事実（2026-11-28 のお問い合わせ「無料会員に登録したが展開予想が見られない」）**: 展開予想（想定隊列）は無料で公開しているが、中央は 1 レースも出ていなかった（11-28・11-29 とも 0/24・南関は 12/12）。
