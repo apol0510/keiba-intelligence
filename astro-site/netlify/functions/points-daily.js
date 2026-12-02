@@ -1,5 +1,5 @@
 /**
- * points-daily — KIポイントの毎日の定期処理（JST 0:10・netlify.toml の schedule）
+ * points-daily — KIポイントの毎日の定期処理（JST 0:10＝UTC 15:10・Netlify Functions v2 の scheduled function）
  *
  * 1. 30 日を過ぎた KEIBA OWNER の割引コードの予約を返す
  * 2. 今月の有料の継続 1,000pt（暦月 JST ごとに 1 回・冪等キー paid:YYYY-MM）
@@ -34,15 +34,17 @@ async function paidEmails(nowMs) {
   return [...out];
 }
 
-export async function handler(event) {
+export const config = { schedule: '10 15 * * *' };
+
+export default async function pointsDaily() {
   const nowMs = Date.now();
   try {
-    const store = await openBlobPointsStore({ event });
+    const store = await openBlobPointsStore();
     const r = await runDaily({ store, membershipStore: resolveMembershipStore({ env: process.env }), paidEmails: await paidEmails(nowMs), nowMs });
     console.log(`points-daily released=${r.released} paid=${r.paid}`);
-    return { statusCode: 200, body: JSON.stringify(r) };
+    return new Response(JSON.stringify(r), { status: 200 });
   } catch (e) {
     console.error(`❌ points-daily failed: ${String(e?.message || e).slice(0, 80)}`);
-    return { statusCode: 500, body: JSON.stringify({ error: 'points_daily_failed' }) };
+    return new Response(JSON.stringify({ error: 'points_daily_failed' }), { status: 500 });
   }
 }

@@ -47,7 +47,7 @@ KIリワードのポイントは、2026-12-02 から AK と同じ規則で貯ま
 
 - ログイン＝ログイン状態でページを開くこと。ブラウザがその時間帯で未受取のときだけ `points-visit` を呼び、サーバーが**会員×日付×時間帯**で 1 回に限る（冪等キー `login:<日付>:<am|pm|ev>`）。
 - 連続の 1 日＝その日に 1 回以上受け取った日。前の日に受け取っていなければ 1 から数え直す。
-- 毎月の 1,000pt: その月に有料の契約が有効な会員（PlanType が有料・Status が active / payment_failed・期限内）へ、毎日 JST 0:10 の `points-daily` が付与（冪等キー `paid:<YYYY-MM>`）。月払い・年払い・銀行振込を問わない。
+- 毎月の 1,000pt: その月に有料の契約が有効な会員（PlanType が有料・Status が active / payment_failed・期限内）へ、毎日 JST 0:10 の `points-daily`（Functions v2 の `config.schedule`）が付与（冪等キー `paid:<YYYY-MM>`）。月払い・年払い・銀行振込を問わない。
 - 無料と有料の差は毎月の 1,000pt だけ。
 
 ### 0.3 台帳
