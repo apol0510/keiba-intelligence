@@ -1,5 +1,8 @@
 ---
-// AI Chat Widget Component
+// サポートチャット（AI＋よくある質問の即答＋担当者への送信）。答えの正本は src/lib/support/supportKnowledge.js
+import { intentById } from '../lib/support/supportKnowledge.js';
+// 🔒 既存のクイック質問（料金〜登録）の前に足すボタン。既存の 4 つの並びは trackRecordFreeze の保護対象なので変えない
+const leadQuick = ['today', 'login', 'cancel'].map(intentById).filter(Boolean);
 ---
 
 <div id="ai-chat-widget">
@@ -27,14 +30,16 @@
       <div class="message bot-message">
         <div class="message-avatar">🤖</div>
         <div class="message-content">
-          <p>こんにちは！KEIBA Intelligenceのサポート担当AIです。</p>
-          <p>サービスや料金プラン、予想・結果について、お気軽にご質問ください。</p>
+          <p>こんにちは！KEIBA Intelligenceのサポートです。</p>
+          <p>今日の予想の見方、料金、お申し込み・ログイン・退会まで、すぐにお答えします。下のボタンから選ぶか、そのまま質問を入力してください。</p>
+          <p>担当者に直接伝えたいことは、いちばん下の「担当者に送る」からどうぞ。</p>
         </div>
       </div>
     </div>
 
     <!-- クイック質問ボタン -->
     <div id="quick-questions" class="quick-questions">
+      {leadQuick.map((x) => <button class="quick-btn" data-intent={x.id} data-question={x.question}>{x.label}</button>)}
       <button class="quick-btn" data-question="料金プランを教えてください">料金プラン</button>
       <button class="quick-btn" data-question="無料会員でできることは？">無料会員の特典</button>
       <button class="quick-btn" data-question="的中率はどのくらいですか？">的中率について</button>
@@ -55,6 +60,28 @@
         </svg>
       </button>
     </div>
+
+    <!-- 担当者へ送る（チャットの中で完結・contact-form へ送る） -->
+    <div class="handoff-bar">
+      <button type="button" id="handoff-open-btn" class="handoff-open-btn">✉️ 担当者に送る</button>
+    </div>
+    <form id="handoff-form" class="handoff-form" hidden>
+      <div class="handoff-title">担当者へ送る</div>
+      <label>メールアドレス<span class="required">*</span>
+        <input type="email" id="handoff-email" required autocomplete="email" maxlength="254" placeholder="your-email@example.com" />
+      </label>
+      <label>お名前（任意）
+        <input type="text" id="handoff-name" autocomplete="name" maxlength="100" />
+      </label>
+      <label>ご用件<span class="required">*</span>
+        <textarea id="handoff-message" rows="4" required maxlength="5000"></textarea>
+      </label>
+      <div class="handoff-actions">
+        <button type="submit" id="handoff-submit" class="followup-btn yes">送信する</button>
+        <button type="button" id="handoff-cancel" class="followup-btn no">戻る</button>
+      </div>
+      <div id="handoff-status" class="handoff-status" role="status"></div>
+    </form>
   </div>
 </div>
 
@@ -94,7 +121,7 @@
     bottom: 100px;
     right: 24px;
     width: 380px;
-    height: 550px;
+    height: min(620px, calc(100vh - 140px));
     background: var(--bg-secondary);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-color);
@@ -449,6 +476,69 @@
     transform: none;
   }
 
+  /* 次によく聞かれる質問（返答の下） */
+  .suggestion-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 8px;
+  }
+
+  /* 担当者へ送る */
+  .handoff-bar {
+    padding: 0 var(--spacing-md) var(--spacing-sm);
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .handoff-open-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .handoff-open-btn:hover { color: var(--text-primary); }
+  .handoff-form {
+    flex-shrink: 0;
+    max-height: 55%;
+    overflow-y: auto;
+    padding: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .handoff-form[hidden] { display: none; }
+  .handoff-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+  }
+  .handoff-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .handoff-form .required { color: #f87171; margin-left: 2px; }
+  .handoff-form input,
+  .handoff-form textarea {
+    padding: 8px 10px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 16px; /* iOS で拡大されない */
+    font-family: inherit;
+  }
+  .handoff-actions { display: flex; gap: 8px; }
+  .handoff-status { font-size: 0.8rem; color: var(--text-secondary); }
+  .handoff-status.error { color: #f87171; }
+
   /* レスポンシブ */
   @media (max-width: 768px) {
     .chat-window {
@@ -493,7 +583,17 @@
 </style>
 
 <script is:inline>
+  /*
+   * サポートチャット。
+   *   - 返答は /.netlify/functions/gemini-chat（よくある質問は即答・それ以外は AI・AI が使えなくても候補を返す）
+   *   - 返答に付く links / suggestions をボタンで出す。担当者へはチャットの中から送る（contact-form・source=chat）
+   *   - 会話はタブを閉じるまで sessionStorage に残す（チャットのリンクでページを移っても続きから）
+   *   - GA4: ki_chat_open / ki_chat_question {intent, source} / ki_chat_handoff {result}（PII なし・固定の列挙値だけ）
+   */
+  const STORE_KEY = 'ki_support_chat_v1';
   let conversationHistory = [];
+  let transcript = []; // 画面に出した発言 { type, text }（復元用）
+  let lastCategory = 'その他';
   let isOpen = false;
   let isSending = false;
 
@@ -504,29 +604,56 @@
   const sendBtn = document.getElementById('chat-send-btn');
   const messagesContainer = document.getElementById('chat-messages');
   const quickQuestions = document.getElementById('quick-questions');
+  const handoffOpenBtn = document.getElementById('handoff-open-btn');
+  const handoffForm = document.getElementById('handoff-form');
+  const handoffEmail = document.getElementById('handoff-email');
+  const handoffName = document.getElementById('handoff-name');
+  const handoffMessage = document.getElementById('handoff-message');
+  const handoffSubmit = document.getElementById('handoff-submit');
+  const handoffCancel = document.getElementById('handoff-cancel');
+  const handoffStatus = document.getElementById('handoff-status');
+
+  const ALLOWED_INTENT = /^[a-z_]{1,20}$/;
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (_) { /* 計測の失敗で止めない */ }
+  }
+
+  function save() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({ conversationHistory: conversationHistory.slice(-20), transcript: transcript.slice(-40), lastCategory, isOpen }));
+    } catch (_) { /* 保存できなくても会話は続ける */ }
+  }
 
   // チャットウィンドウの開閉
-  function toggleChat() {
-    isOpen = !isOpen;
-    toggleBtn.classList.toggle('active');
-    chatWindow.classList.toggle('active');
-    if (isOpen) chatInput.focus();
+  function setOpen(open) {
+    isOpen = open;
+    toggleBtn.classList.toggle('active', open);
+    chatWindow.classList.toggle('active', open);
+    if (open) { chatInput.focus(); track('ki_chat_open', {}); }
+    save();
   }
+  function toggleChat() { setOpen(!isOpen); }
 
   toggleBtn.addEventListener('click', toggleChat);
   closeBtn.addEventListener('click', toggleChat);
 
+  // 他のページ（/contact 等）から開く: window.kiOpenChat('質問') / window.kiOpenChat(null, { handoff: true })
+  window.kiOpenChat = function (question, opts) {
+    if (!isOpen) setOpen(true);
+    if (opts && opts.handoff) { openHandoff(); return; }
+    if (question) { chatInput.value = question; sendMessage(); }
+  };
+
   // クイック質問ボタン
   document.querySelectorAll('.quick-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const question = btn.getAttribute('data-question');
-      chatInput.value = question;
-      sendMessage();
+      chatInput.value = btn.getAttribute('data-question');
+      sendMessage(btn.getAttribute('data-intent'));
     });
   });
 
-  // メッセージ送信
-  async function sendMessage() {
+  // メッセージ送信（intent はボタンから来たときだけ）
+  async function sendMessage(intent) {
     const message = chatInput.value.trim();
     if (!message || isSending) return;
 
@@ -534,45 +661,38 @@
     addMessage(message, 'user');
     chatInput.value = '';
     sendBtn.disabled = true;
-
-    // クイック質問を非表示
     quickQuestions.classList.add('hidden');
 
+    const history = conversationHistory.slice(-10);
     conversationHistory.push({ role: 'user', content: message });
-
-    // ローディング表示
     const loadingEl = showTypingIndicator();
 
     try {
       const response = await fetch('/.netlify/functions/gemini-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, conversationHistory })
+        body: JSON.stringify({ message, conversationHistory: history, intent: intent && ALLOWED_INTENT.test(intent) ? intent : undefined })
       });
-
       const data = await response.json();
-
-      // ローディング削除
       loadingEl.remove();
+      if (!data || !data.message) throw new Error('empty');
 
-      if (data.success && data.message) {
-        addMessage(data.message, 'bot');
-        conversationHistory.push({ role: 'assistant', content: data.message });
-        showFollowup(data.message);
-      } else if (data.message) {
-        // エラーだがメッセージがある場合（フォールバック）
-        addMessage(data.message, 'bot', true);
-      } else {
-        throw new Error(data.error || 'エラーが発生しました');
-      }
+      addMessage(data.message, 'bot');
+      conversationHistory.push({ role: 'assistant', content: data.message });
+      if (typeof data.category === 'string') lastCategory = data.category;
+      track('ki_chat_question', {
+        intent: typeof data.intent === 'string' && ALLOWED_INTENT.test(data.intent) ? data.intent : 'other',
+        source: ['faq', 'ai', 'fallback'].includes(data.source) ? data.source : 'other',
+      });
+      showFollowup(data);
     } catch (error) {
-      console.error('Chat Error:', error);
       if (loadingEl.parentNode) loadingEl.remove();
-      addMessage('申し訳ございません。一時的にエラーが発生しています。\nお手数ですが、お問い合わせフォームよりご連絡ください。', 'bot', true);
+      addMessage('うまく受け取れませんでした。お手数ですが、もう一度お送りいただくか、下の「担当者に送る」からお送りください。', 'bot');
+      showFollowup({ links: [], suggestions: [], handoff: true });
     } finally {
       isSending = false;
       sendBtn.disabled = false;
-      chatInput.focus();
+      save();
     }
   }
 
@@ -589,10 +709,10 @@
     return div;
   }
 
-  // メッセージを追加
-  function addMessage(text, type, isError) {
+  // メッセージを追加（textContent だけを使う）
+  function addMessage(text, type, restoring) {
     const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${type}-message${isError ? ' error-message' : ''}`;
+    messageDiv.className = `message ${type}-message`;
 
     const avatar = document.createElement('div');
     avatar.className = 'message-avatar';
@@ -600,27 +720,17 @@
 
     const content = document.createElement('div');
     content.className = 'message-content';
-
-    const paragraphs = text.split('\n').filter(p => p.trim());
-    paragraphs.forEach(p => {
+    String(text).split('\n').filter(p => p.trim()).forEach(p => {
       const pElement = document.createElement('p');
       pElement.textContent = p;
       content.appendChild(pElement);
     });
 
-    // エラー時はお問い合わせリンクを追加
-    if (isError) {
-      const link = document.createElement('a');
-      link.href = '/contact';
-      link.className = 'contact-link';
-      link.textContent = 'お問い合わせフォームへ';
-      content.appendChild(link);
-    }
-
     messageDiv.appendChild(avatar);
     messageDiv.appendChild(content);
     messagesContainer.appendChild(messageDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    if (!restoring) transcript.push({ type, text: String(text).slice(0, 2000) });
   }
 
   // 回答内容からページリンクを判定
@@ -645,21 +755,22 @@
     return links;
   }
 
-  // フォローアップUI表示
-  function showFollowup(aiMessage) {
-    // 既存のフォローアップを削除
-    const existing = messagesContainer.querySelectorAll('.followup-container');
-    existing.forEach(el => el.remove());
+  const isSitePath = (href) => typeof href === 'string' && /^\/(?!\/)[\w\-./?=&%#]*$/.test(href);
+
+  // 返答の下に出すもの: ページへのボタン・次の質問・解決したか
+  function showFollowup(data) {
+    messagesContainer.querySelectorAll('.followup-container').forEach(el => el.remove());
 
     const container = document.createElement('div');
     container.className = 'followup-container';
 
-    // 関連ページリンク
-    const links = getRelatedLinks(aiMessage);
+    // 関連ページ（返答に付いたもの。無ければ本文から判定）
+    const given = Array.isArray(data.links) ? data.links.filter(l => l && isSitePath(l.href) && typeof l.text === 'string') : [];
+    const links = given.length ? given : (data.message ? getRelatedLinks(data.message) : []);
     if (links.length > 0) {
       const linksDiv = document.createElement('div');
       linksDiv.className = 'page-links';
-      links.forEach(link => {
+      links.slice(0, 3).forEach(link => {
         const a = document.createElement('a');
         a.href = link.href;
         a.className = 'page-link-btn';
@@ -669,7 +780,22 @@
       container.appendChild(linksDiv);
     }
 
-    // 「解決しましたか？」
+    // 次によく聞かれる質問
+    const suggestions = Array.isArray(data.suggestions) ? data.suggestions.filter(x => x && x.label && x.question) : [];
+    if (suggestions.length > 0) {
+      const sDiv = document.createElement('div');
+      sDiv.className = 'suggestion-chips';
+      suggestions.slice(0, 6).forEach(sg => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quick-btn';
+        b.textContent = sg.label;
+        b.addEventListener('click', () => { chatInput.value = sg.question; sendMessage(); });
+        sDiv.appendChild(b);
+      });
+      container.appendChild(sDiv);
+    }
+
     const questionDiv = document.createElement('div');
     questionDiv.className = 'followup-question';
     questionDiv.textContent = 'この回答で解決しましたか？';
@@ -688,8 +814,8 @@
       resolved.textContent = 'ご利用ありがとうございます！他にご質問があればお気軽にどうぞ。';
       messagesContainer.appendChild(resolved);
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
-      // クイック質問を再表示
       quickQuestions.classList.remove('hidden');
+      track('ki_chat_resolved', {});
     });
 
     const moreBtn = document.createElement('button');
@@ -697,29 +823,95 @@
     moreBtn.textContent = '続けて質問する';
     moreBtn.addEventListener('click', () => {
       container.remove();
+      quickQuestions.classList.remove('hidden');
       chatInput.focus();
     });
 
-    const contactLink = document.createElement('a');
-    contactLink.href = '/contact';
-    contactLink.className = 'followup-btn contact';
-    contactLink.textContent = 'お問い合わせフォームへ';
+    const contactBtn = document.createElement('button');
+    contactBtn.type = 'button';
+    contactBtn.className = 'followup-btn contact';
+    contactBtn.textContent = '担当者に送る';
+    contactBtn.addEventListener('click', openHandoff);
 
     buttonsDiv.appendChild(yesBtn);
     buttonsDiv.appendChild(moreBtn);
-    buttonsDiv.appendChild(contactLink);
+    buttonsDiv.appendChild(contactBtn);
     container.appendChild(buttonsDiv);
 
     messagesContainer.appendChild(container);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
   }
 
+  // 担当者へ送る
+  function openHandoff() {
+    const asked = conversationHistory.filter(m => m.role === 'user').slice(-10).map(m => `・${m.content}`).join('\n');
+    if (!handoffMessage.value.trim() && asked) handoffMessage.value = `チャットでの質問:\n${asked}\n\n`;
+    handoffStatus.textContent = '';
+    handoffStatus.className = 'handoff-status';
+    handoffForm.hidden = false;
+    handoffOpenBtn.hidden = true;
+    (handoffEmail.value ? handoffMessage : handoffEmail).focus();
+    track('ki_chat_handoff', { result: 'open' });
+  }
+  function closeHandoff() {
+    handoffForm.hidden = true;
+    handoffOpenBtn.hidden = false;
+  }
+  handoffOpenBtn.addEventListener('click', openHandoff);
+  handoffCancel.addEventListener('click', closeHandoff);
+  handoffForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = handoffEmail.value.trim();
+    const message = handoffMessage.value.trim();
+    if (!email || !message) {
+      handoffStatus.textContent = 'メールアドレスとご用件を入力してください。';
+      handoffStatus.className = 'handoff-status error';
+      return;
+    }
+    handoffSubmit.disabled = true;
+    handoffSubmit.textContent = '送信中...';
+    try {
+      const res = await fetch('/.netlify/functions/contact-form', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'chat', name: handoffName.value.trim(), email, category: lastCategory, message }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || '送信できませんでした。');
+      closeHandoff();
+      handoffMessage.value = '';
+      addMessage('担当者へお送りしました。ご入力のメールアドレスに受付の控えをお送りしています。内容を確認して、メールでご連絡します。', 'bot');
+      track('ki_chat_handoff', { result: 'sent' });
+      save();
+    } catch (err) {
+      handoffStatus.textContent = (err && err.message) || '送信できませんでした。時間をおいてもう一度お試しください。';
+      handoffStatus.className = 'handoff-status error';
+      track('ki_chat_handoff', { result: 'error' });
+    } finally {
+      handoffSubmit.disabled = false;
+      handoffSubmit.textContent = '送信する';
+    }
+  });
+
   // イベントリスナー
-  sendBtn.addEventListener('click', sendMessage);
-  chatInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+  sendBtn.addEventListener('click', () => sendMessage());
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       sendMessage();
     }
   });
+
+  // 続きから（同じタブで開いたページ）
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
+    if (saved && Array.isArray(saved.transcript) && saved.transcript.length) {
+      conversationHistory = Array.isArray(saved.conversationHistory) ? saved.conversationHistory : [];
+      transcript = saved.transcript;
+      lastCategory = typeof saved.lastCategory === 'string' ? saved.lastCategory : lastCategory;
+      transcript.forEach(m => addMessage(m.text, m.type === 'user' ? 'user' : 'bot', true));
+      quickQuestions.classList.remove('hidden');
+      if (saved.isOpen) { isOpen = true; toggleBtn.classList.add('active'); chatWindow.classList.add('active'); }
+    }
+  } catch (_) { /* 復元できなければ新しい会話 */ }
 </script>
