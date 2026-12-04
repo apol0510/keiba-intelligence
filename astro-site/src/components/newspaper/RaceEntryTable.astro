@@ -35,6 +35,7 @@ import { applyMarkPolicy } from '../../utils/attentionMarkPolicy.js';
 const MARK_CLASS: Record<string, string> = { '◎': 'd', '○': 'c', '▲': 'f', '△': 't' };
 import { toComputerIndex } from '../../utils/computerIndexContract.js';
 import { resolveFrameNumber } from '../../utils/frameNumber.js';
+import { detailPanelSrc } from '../../lib/prediction/detailPanelDefer.js';
 
 interface Props {
   horses: any[];
@@ -80,6 +81,18 @@ const showScoreColumn = showAttention;
 const maskScore = showAttention && !showRanked;
 
 const fieldSize = horses.length;
+
+/**
+ * 詳細パネルを開いた時に読み込むか（中央の最新開催日の無料予想だけ・2026-12-05）。
+ * 取得先があるときは閉じたパネルを SSR せず、行を開いた時に静的フラグメントから差し込む。
+ * 説明と制約は src/lib/prediction/detailPanelDefer.js。
+ */
+const deferSrc = detailPanelSrc({
+  pathname: Astro.url.pathname,
+  search: Astro.url.search,
+  view,
+  raceInfo,
+});
 
 /**
  * 🔴 ツールバーは **有料 tier だけ**に描画する（R-9）。
@@ -164,7 +177,7 @@ const colCount = 3 // 枠 / 馬番 / 馬名
   + 1; // 詳細
 ---
 
-<div class="ret" data-race-key={raceKey}>
+<div class="ret" data-race-key={raceKey} data-detail-src={deferSrc || undefined}>
   {showTools && (
     <div class="ret-tools" role="group" aria-label="出馬表の並べ替え・抽出">
       <button
@@ -308,16 +321,22 @@ const colCount = 3 // 枠 / 馬番 / 馬名
               </td>
             </tr>
             <tr class="ret-detail" id={`detail-${rowId}`} data-detail={rowId} hidden>
-              <td colspan={colCount}>
-                <HorseDetailPanel
-                  horse={r.horse}
-                  view={view}
-                  narrative={r.narrative}
-                  features={featuresOf ? featuresOf(r.horse) : null}
-                  pastRaces={pastRacesOf ? pastRacesOf(r.horse) : []}
-                  stats={statsOf ? statsOf(r.horse) : null}
-                />
-              </td>
+              {deferSrc ? (
+                <td colspan={colCount} data-defer>
+                  <p class="ret-detail-loading">読み込み中…</p>
+                </td>
+              ) : (
+                <td colspan={colCount}>
+                  <HorseDetailPanel
+                    horse={r.horse}
+                    view={view}
+                    narrative={r.narrative}
+                    features={featuresOf ? featuresOf(r.horse) : null}
+                    pastRaces={pastRacesOf ? pastRacesOf(r.horse) : []}
+                    stats={statsOf ? statsOf(r.horse) : null}
+                  />
+                </td>
+              )}
             </tr>
           </>
         );
@@ -327,6 +346,67 @@ const colCount = 3 // 枠 / 馬番 / 馬名
 </div>
 
 <script>
+  /* ==========================================================
+     詳細パネルの遅延読み込み（中央の最新開催日の無料予想だけ・2026-12-05）
+
+     `.ret[data-detail-src]` の詳細行は空（td[data-defer]）で届く。
+     行を開く（または押し始める）と、そのレースのフラグメント（静的 HTML）を 1 回だけ取得し、
+     `data-panel` の中身を同じ id の詳細行へ差し込む。失敗したらパネルを SSR したページへ案内する。
+     ========================================================== */
+  const panelLoads = new Map<string, Promise<void>>();
+
+  function loadPanels(ret: HTMLElement): Promise<void> {
+    const src = ret.dataset.detailSrc;
+    if (!src) return Promise.resolve();
+    let p = panelLoads.get(src);
+    if (!p) {
+      p = fetch(src, { credentials: 'same-origin' })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.text();
+        })
+        .then((html) => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          for (const panel of Array.from(doc.querySelectorAll('[data-panel]'))) {
+            const id = panel.getAttribute('data-panel');
+            const td = ret.querySelector(`tr[data-detail="${CSS.escape(id || '')}"] > td[data-defer]`);
+            if (!td) continue;
+            td.replaceChildren(...Array.from(panel.childNodes).map((n) => document.importNode(n, true)));
+            td.removeAttribute('data-defer');
+          }
+          // フラグメントに無かった行（データ更新の途中など）は失敗と同じ扱い
+          if (ret.querySelector('td[data-defer]')) throw new Error('missing panel');
+        })
+        .catch((err) => {
+          panelLoads.delete(src);
+          for (const td of Array.from(ret.querySelectorAll('td[data-defer]'))) showPanelError(td as HTMLElement);
+          throw err;
+        });
+      panelLoads.set(src, p);
+    }
+    return p;
+  }
+
+  function showPanelError(td: HTMLElement) {
+    const panel = td.closest('.rdb-race-panel');
+    const url = new URL(window.location.href);
+    url.searchParams.set('full', '1');
+    url.hash = panel?.id ? panel.id : '';
+    const p = document.createElement('p');
+    p.className = 'ret-detail-loading';
+    p.append('詳細を読み込めませんでした。');
+    const a = document.createElement('a');
+    a.href = url.pathname + url.search + url.hash;
+    a.textContent = '詳細付きで開き直す';
+    p.append(a);
+    td.replaceChildren(p);
+  }
+
+  function prefetchPanels(row: HTMLElement) {
+    const ret = row.closest('.ret[data-detail-src]') as HTMLElement | null;
+    if (ret && ret.querySelector('td[data-defer]')) loadPanels(ret).catch(() => {});
+  }
+
   // 行クリックで直下の詳細を開閉する（表示のみ。認可には一切関与しない）
   function toggleRow(row: HTMLElement) {
     const key = row.getAttribute('data-row');
@@ -334,6 +414,7 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     const detail = document.querySelector(`tr[data-detail="${key}"]`) as HTMLElement | null;
     if (!detail) return;
     const open = !detail.hasAttribute('hidden');
+    if (!open && detail.querySelector('td[data-defer]')) prefetchPanels(row);
     if (open) {
       detail.setAttribute('hidden', '');
       row.setAttribute('aria-expanded', 'false');
@@ -350,6 +431,12 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     if (!row) return;
     toggleRow(row);
   });
+
+  // 押し始めた時点で取得を始める（開くまでの待ちを短くする）
+  document.addEventListener('pointerdown', (e) => {
+    const row = (e.target as HTMLElement)?.closest?.('.ret-row') as HTMLElement | null;
+    if (row) prefetchPanels(row);
+  }, { passive: true });
 
   /* ==========================================================
      並べ替え / 買い目の抽出（🔴 有料 tier のときだけ DOM に存在する）
@@ -902,6 +989,19 @@ const colCount = 3 // 枠 / 馬番 / 馬名
   .ret-detail > td {
     padding: 0 !important;
     border-bottom: 1px solid var(--border-color);
+  }
+
+  /* 詳細パネルの読み込み中・失敗（JS で作る要素にも効くよう :global） */
+  .ret-detail :global(.ret-detail-loading) {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary, #64748b);
+  }
+  .ret-detail :global(.ret-detail-loading a) {
+    margin-left: 0.4em;
+    color: inherit;
+    text-decoration: underline;
   }
 
   /* .ret の overflow を外したぶん、角丸はセルで作る */
