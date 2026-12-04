@@ -38,7 +38,7 @@ export const MEMBERSHIP_COPY = Object.freeze({
   monthsLabel: '継続月数',
   priceLockLabel: '継続価格ロック',
   contractPriceLabel: '現在の契約価格',
-  historyLabel: '過去に受け取った特典',
+  historyLabel: '獲得と利用の履歴',
   /** 🔴 未確定を出すときの唯一の表現 */
   pending: '準備中',
   /**
@@ -145,6 +145,8 @@ export function buildMembershipView({
   catalogSource = null,
   currentListPriceYen = null,
   nowMs = Date.now(),
+  /** KIポイント（§0・2026-12-02〜）の残高。整数なら残高・交換の判定はこちらを使う */
+  pointsBalance = null,
 } = {}) {
   // 解約日。契約中なら null（`rewards.js` が 90 日の失効判定に使う）
   const cancelledAtIso = profile?.cancelledAtIso || null;
@@ -165,13 +167,19 @@ export function buildMembershipView({
   const months = tenure.months;
   const rank = resolveRank(months, thresholds);
 
-  const rewards = summarizeRewards({
+  const legacyRewards = summarizeRewards({
     entries: ledger,
     accrual,
     ledgerKnown: Array.isArray(ledger),
     cancelledAtIso,
     nowMs,
   });
+  // KIポイント（§0）: 無料会員も貯まる。残高は新しい台帳（期限は付与ごと・解約で失効しない）
+  const pointsKnown = Number.isInteger(pointsBalance);
+  const rewards = pointsKnown
+    ? { ...legacyRewards, status: 'ready', reason: null, balancePoints: pointsBalance, monthAccrualPoints: null,
+      pointsStatus: { status: 'active', expiresAtMs: null, daysLeft: null } }
+    : legacyRewards;
 
   const exchange = exchangeView({
     catalog,
@@ -206,6 +214,9 @@ export function buildMembershipView({
     || (Array.isArray(ledger) && ledger.length > 0),
   );
   const notStarted = !isPaid && !hasMembershipHistory;
+  /** ポイント・プレゼントの表示を止めるか（KIポイントの残高が読めていれば無料会員も出す） */
+  const pointsHidden = notStarted && !pointsKnown;
+  const statusOfPoints = (computed) => (pointsHidden ? MEMBERSHIP_STATUS.NOT_STARTED : computed);
 
   /** 未開始なら `not_started`、それ以外は算出どおりの status を返す。 */
   const statusOf = (computed) => (notStarted ? MEMBERSHIP_STATUS.NOT_STARTED : computed);
@@ -243,11 +254,11 @@ export function buildMembershipView({
     }),
 
     rewards: Object.freeze({
-      status: statusOf(rewards.status),
+      status: statusOfPoints(rewards.status),
       reason: rewards.reason,
       /** 🔴 ポイント。円ではない。未開始なら数値を出さない（0 pt と言い切らない） */
-      balancePoints: notStarted ? null : rewards.balancePoints,
-      monthAccrualPoints: notStarted ? null : rewards.monthAccrualPoints,
+      balancePoints: pointsHidden ? null : rewards.balancePoints,
+      monthAccrualPoints: pointsHidden ? null : rewards.monthAccrualPoints,
       /** active / grace / expired（解約後 90 日） */
       pointsStatus: rewards.pointsStatus?.status || null,
       expiresAtMs: rewards.pointsStatus?.expiresAtMs || null,
@@ -255,15 +266,15 @@ export function buildMembershipView({
     }),
 
     gifts: Object.freeze({
-      status: statusOf(exchange.status),
-      available: notStarted ? [] : exchange.available,
+      status: statusOfPoints(exchange.status),
+      available: pointsHidden ? [] : exchange.available,
       /**
        * 交換ラインごとの選択候補 `[{ costPoints, choices }]`。
        * 🔴 同じラインの候補は **会員がどちらかを選ぶ**もの。画面で 1 つに絞らない。
        */
-      availableChoices: notStarted ? [] : exchange.availableChoices,
+      availableChoices: pointsHidden ? [] : exchange.availableChoices,
       /** 🔴 未開始なら「次のプレゼントまであと◯pt」を出さない */
-      next: notStarted ? null : exchange.next,
+      next: pointsHidden ? null : exchange.next,
       /** 🔴 記念品の月は通常交換を出さない（保守ライン S-2） */
       blockedByMilestone: !!exchange.blockedByMilestone,
       isMilestoneMonth: isMilestoneMonth(months),
@@ -315,8 +326,13 @@ export function buildMembershipView({
 export const PRICING_BENEFITS = Object.freeze([
   Object.freeze({
     id: 'reward',
-    title: 'KIリワードが毎月100ptずつ積み上がる',
-    body: 'プレミアムを続けている間、毎月100ptが自動で積み上がります。ログインや操作は必要ありません。',
+    title: 'KIリワードは毎日サイトを開くだけで貯まる',
+    body: '朝・昼・夜にそれぞれ10pt、3つそろえば10pt。7日続ければ100pt、30日続ければ500pt。プレミアム会員は毎月1,000ptが加わります。',
+  }),
+  Object.freeze({
+    id: 'owner',
+    title: '1pt＝1円で KEIBA OWNER の割引に',
+    body: 'KIリワードは、あなたの競馬予想サイトを持ち、会員・売上まで AI と自動で運営する「KEIBA OWNER」の買い切り代金の割引に、1pt＝1円で使えます。朝・昼・夜を毎日そろえ、プレミアムの毎月1,000ptと合わせると、1年で37,800円引きになります。',
   }),
   Object.freeze({
     id: 'rank',
@@ -336,6 +352,6 @@ export const PRICING_BENEFITS = Object.freeze([
   Object.freeze({
     id: 'pricelock',
     title: '継続価格ロック',
-    body: 'ご契約中は、加入されたときの価格のまま続けられます。新規の価格が変わっても、契約中の会員さまの金額は上がりません。解約後90日以内に再開された場合は、ポイントと以前の価格が戻ります。',
+    body: 'ご契約中は、加入されたときの価格のまま続けられます。新規の価格が変わっても、契約中の会員さまの金額は上がりません。解約後90日以内に再開された場合は、以前の価格が戻ります。',
   }),
 ]);

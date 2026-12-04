@@ -19,6 +19,9 @@ import { buildMembershipView, MEMBERSHIP_COPY } from '../lib/membership/membersh
 import { LOCK_STATUS } from '../lib/membership/priceLock.js';
 import { resolveMembershipStore, STORE_RESULT } from '../lib/membership/store.js';
 import { readRedeemContext } from '../lib/membership/redeemHandler.js';
+import { openBlobPointsStore } from '../lib/points/store.js';
+import { pointsSummary, activeCampaigns, OWNER_SITE, ownerUseUrl } from '../lib/points/service.js';
+import { POINT_RULES } from '../lib/points/ledger.js';
 import { MONTHLY_LIST_PRICE_YEN } from '../lib/billing/plans.js';
 import { readContractFields } from '../lib/billing/contractFields.js';
 import { contractState, contractEndedNotice } from '../lib/billing/contractState.js';
@@ -88,6 +91,20 @@ if (membershipStore.enabled && ent.authenticated && ent.email) {
 }
 
 /**
+ * KIポイント（MEMBERSHIP_REWARDS §0・2026-12-02〜）。無料会員も貯まる。
+ * 🔴 読めなければ null（0 pt と言い切らない）。
+ */
+let points = null;
+if (ent.authenticated && ent.email) {
+  try {
+    points = await pointsSummary({ store: await openBlobPointsStore(), membershipStore, email: ent.email });
+  } catch {
+    points = null;
+  }
+}
+const campaignsNow = activeCampaigns(Date.now());
+
+/**
  * 交換できるラインが 1 つでもあるか。
  * 🔴 カタログの開閉の**初期状態にだけ**使う。交換の可否判定には使わない。
  */
@@ -107,6 +124,7 @@ const club = buildMembershipView({
   config: runtimeEnv,
   catalogSource: rewardCatalogSource,
   currentListPriceYen: MONTHLY_LIST_PRICE_YEN,
+  pointsBalance: points ? points.balance : null,
 });
 
 const PENDING = MEMBERSHIP_COPY.pending;
@@ -133,6 +151,35 @@ function billingPeriodSuffix(periodMonths) {
 }
 const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 const pt = (n) => `${new Intl.NumberFormat('ja-JP').format(n)} pt`;
+const yenFmt = (n) => new Intl.NumberFormat('ja-JP').format(n);
+
+/**
+ * KEIBA OWNER の割引（§0.4・1pt＝1円・買い切りの代金まで）。
+ * 予約中のコードがあればそれを見せる（1 会員 1 つ・30 日）。
+ */
+const OWNER_PRICE = POINT_RULES.OWNER_MAX_POINTS;
+const ownerReserved = points?.reservation || null;
+const ownerDiscount = points ? Math.min(points.balance, OWNER_PRICE) : 0;
+const dateJa = (ms) => new Date(ms).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+const dateOf = (ymd) => ymd.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${y}/${Number(m)}/${Number(d)}`);
+
+/** 今日のログインポイント（朝・昼・夜・コンプリート）と連続日数 */
+const SLOT_LABELS = [['am', '朝'], ['pm', '昼'], ['ev', '夜']];
+const streakNow = points?.streak || 0;
+const nextStreak = streakNow % 7 === 0 && streakNow > 0 ? 7 : 7 - (streakNow % 7);
+const multiplierNow = Math.max(1, ...campaignsNow.filter((c) => c.type === 'login_multiplier').map((c) => Number(c.multiplier) || 1));
+
+/** 獲得・利用の履歴の表示名 */
+const HIST_NAMES = {
+  login_am: '朝のログイン', login_pm: '昼のログイン', login_ev: '夜のログイン', complete: '朝・昼・夜コンプリート',
+  streak7: '7日連続ログイン', streak30: '30日連続ログイン', paid_monthly: 'プレミアムの毎月の特典', campaign: 'キャンペーン',
+  opening: 'これまでのKIリワード', gift: 'プレゼントのお引き換え', order_canceled: 'KEIBA OWNER の割引の取消（ポイントを戻しました）',
+  code_expired: 'KEIBA OWNER の割引コードの期限切れ（ポイントを戻しました）',
+};
+const histName = (h) => h.t === 'reserve' ? 'KEIBA OWNER の割引コード'
+  : h.t === 'confirm' ? 'KEIBA OWNER の割引をご利用'
+    : h.t === 'expire' ? '有効期限' : HIST_NAMES[h.reason] || 'KIリワード';
+const pointsHistory = (points?.history || []).filter((h) => h.t !== 'confirm');
 
 /** 会員クラブの行。値が確定していないものは必ず「準備中」を出す。 */
 const CLUB_ROWS = [
@@ -168,8 +215,8 @@ const CLUB_ROWS = [
     value: club.rewards.status === 'ready' ? pt(club.rewards.balancePoints) : unset(),
   },
   {
-    label: MEMBERSHIP_COPY.monthLabel,
-    value: club.rewards.status === 'ready' ? pt(club.rewards.monthAccrualPoints) : unset(),
+    label: '連続ログイン',
+    value: points ? `${streakNow} 日` : unset(),
   },
 ];
 
@@ -222,8 +269,8 @@ const WITHDRAW_LOSES = FEATURES.filter((f) => f.open && ['AI指数の数値（�
  * 再開時に戻るもの（MEMBERSHIP_REWARDS §7.1 / decisions「90日以内なら元に戻る」）。
  * 🔴 値が確定しているときだけ出す。推測の数字を出さない。
  */
-const reentryNote = club.rewards.status === 'ready' && club.rewards.balancePoints > 0
-  ? `${MEMBERSHIP_COPY.balanceLabel}（${pt(club.rewards.balancePoints)}）とご契約価格は、退会後90日以内に再度お申し込みいただくとそのまま戻ります。`
+const reentryNote = club.priceLock.status === LOCK_STATUS.LOCKED
+  ? `ご契約価格は、退会後90日以内に再度お申し込みいただくとそのまま戻ります。${club.rewards.status === 'ready' && club.rewards.balancePoints > 0 ? `${MEMBERSHIP_COPY.balanceLabel}（${pt(club.rewards.balancePoints)}）は退会後もそのまま使えます。` : ''}`
   : null;
 
 /** 退会完了の案内（stripe-subscription の withdraw 成功後に ?withdrawn=1 で戻ってくる） */
@@ -341,6 +388,35 @@ const expiresLabel = ent.expiresAtMs
 
               {graceNotice && <p class="mp-club-grace">{graceNotice}</p>}
 
+              {points ? (
+                <div class="mp-club-sub mp-pts" id="ki-points">
+                  <h3>今日のログインポイント{multiplierNow > 1 ? <span class="mp-pts-camp">ただいま{multiplierNow}倍</span> : null}</h3>
+                  <ul class="mp-pts-slots">
+                    {SLOT_LABELS.map(([k, label]) => (
+                      <li class={points.today.slots.includes(k) ? 'is-got' : ''} data-slot={k}>
+                        <span class="mp-pts-slot">{label}</span>
+                        <b>{points.today.slots.includes(k) ? '受取済み' : `+${10 * multiplierNow}pt`}</b>
+                      </li>
+                    ))}
+                    <li class={points.today.complete ? 'is-got' : ''} data-slot="complete">
+                      <span class="mp-pts-slot">3つそろう</span>
+                      <b>{points.today.complete ? '受取済み' : `+${10 * multiplierNow}pt`}</b>
+                    </li>
+                  </ul>
+                  <p class="mp-club-note">
+                    朝（0時〜10時台）・昼（11時〜15時台）・夜（16時〜23時台）にサイトを開くと貯まります。
+                    {streakNow > 0 ? <>いま<b>{streakNow}日連続</b>。あと<b>{nextStreak}日</b>で<b>+100pt</b>です。</> : <>7日続けると<b>+100pt</b>、30日続けると<b>+500pt</b>です。</>}
+                    {isPaid ? <>プレミアム会員は毎月<b>1,000pt</b>が加わります。</> : null}
+                  </p>
+                  {campaignsNow.filter((c) => c.note).map((c) => <p class="mp-pts-campnote">{c.note}</p>)}
+                  {points.expiring.length ? (
+                    <p class="mp-club-note">
+                      {points.expiring.map((l) => `${pt(l.pts)}は${dateOf(l.exp)}まで`).join('・')}有効です。期限の近いポイントから使われます。
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
               {/*
                 🔴 未開始（無料会員）のときは**進捗を一切描かない**。
                    「次のランクまで」「次のプレゼントまで」は、制度が始まってから意味を持つ。
@@ -348,7 +424,7 @@ const expiresLabel = ent.expiresAtMs
               */}
               {notStarted ? (
                 <p class="mp-club-note mp-club-note-start">
-                  {MEMBERSHIP_COPY.clubName}は<b>プレミアムへのご加入後に開始</b>します。
+                  会員ランクと継続記念品は<b>プレミアムへのご加入後に開始</b>します。
                 </p>
               ) : (
                 <div class="mp-club-progress">
@@ -541,6 +617,34 @@ const expiresLabel = ent.expiresAtMs
                 ) : null}
               </div>
 
+              {points ? (
+                <div class="mp-club-sub mp-owner" id="keiba-owner">
+                  <h3>KEIBA OWNER の割引に使う</h3>
+                  <p class="mp-club-note">
+                    KIリワードは<b>1pt＝1円</b>で、<a href={OWNER_SITE} target="_blank" rel="noopener">KEIBA OWNER</a>（あなたの競馬予想サイトを持ち、会員・売上まで AI と自動で運営するサービス）の
+                    <b>買い切り代金（{yenFmt(OWNER_PRICE)}円）</b>から割り引けます。
+                  </p>
+                  {ownerReserved ? (
+                    <div class="mp-owner-code" id="mp-owner-code">
+                      <p class="mp-owner-code-v"><b>{ownerReserved.code}</b><span>{yenFmt(ownerReserved.pts)}円引き・{dateJa(ownerReserved.expiresAtMs)}まで</span></p>
+                      <a class="mp-redeem-btn mp-owner-use" href={ownerUseUrl(ownerReserved.code)} target="_blank" rel="noopener">KEIBA OWNER で使う</a>
+                    </div>
+                  ) : ownerDiscount > 0 ? (
+                    <div class="mp-owner-calc" id="mp-owner-box">
+                      <p class="mp-owner-big"><span>{yenFmt(ownerDiscount)}</span>円引き</p>
+                      <p class="mp-owner-after">KEIBA OWNER 買い切り {yenFmt(OWNER_PRICE)}円 → <b>{yenFmt(OWNER_PRICE - ownerDiscount)}円</b></p>
+                      <button type="button" class="mp-redeem-btn" id="mp-owner-issue">KEIBA OWNER で使う</button>
+                      <p class="mp-redeem-msg" id="mp-owner-msg" hidden></p>
+                    </div>
+                  ) : (
+                    <p class="mp-club-note">ポイントが貯まると、ここから割引を使えます。</p>
+                  )}
+                  {ownerReserved || ownerDiscount > 0 ? (
+                    <p class="mp-club-note">「KEIBA OWNER で使う」から無料でサイトを作ると、本契約のお申し込みのときに割引が自動で入ります。</p>
+                  ) : null}
+                </div>
+              ) : null}
+
               <div class="mp-club-sub">
                 <h3>{MEMBERSHIP_COPY.historyLabel}</h3>
                 {/*
@@ -549,25 +653,25 @@ const expiresLabel = ent.expiresAtMs
                      読めていないのに「まだありません」と言い切ると、
                      受け取り済みの特典を無いことにして伝えるおそれがある。
                 */}
-                {club.history.status !== 'ready' ? (
+                {!points ? (
                   <p class="mp-club-note">{unset()}</p>
-                ) : club.history.items.length ? (
-                  <ul class="mp-gift-list">
-                    {club.history.items.map((h) => (
+                ) : pointsHistory.length ? (
+                  <ul class="mp-gift-list mp-pts-hist">
+                    {pointsHistory.map((h) => (
                       <li>
-                        <span class="mp-gift-name">{h.ref}</span>
-                        <span class="mp-gift-cost">{new Date(h.occurredAtMs).toLocaleDateString('ja-JP')}</span>
+                        <span class="mp-gift-name">{histName(h)}</span>
+                        <span class={h.pts >= 0 ? 'mp-gift-cost is-plus' : 'mp-gift-cost'}>{h.pts >= 0 ? '+' : ''}{yenFmt(h.pts)}pt・{dateJa(h.at)}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p class="mp-club-note">まだ受け取られた特典はありません。</p>
+                  <p class="mp-club-note">サイトを開くと、ここにポイントが記録されます。</p>
                 )}
               </div>
 
               <p class="mp-club-legal">
-                KIリワードは会員特典のポイントです。毎月100ptが加算され、600pt・1,200ptでお引き換えいただけます。
-                ご契約中は失効しません（解約後は90日以内の再開でポイントが戻ります）。
+                KIリワードは会員特典のポイントです。KEIBA OWNER の割引（1pt＝1円）と、600pt・1,200ptでのプレゼントのお引き換えにお使いいただけます。
+                獲得した日から365日有効です。
                 現金・預金ではなく、換金・払い戻し・第三者への譲渡はできません。
               </p>
             </div>
@@ -681,6 +785,52 @@ const expiresLabel = ent.expiresAtMs
        同じ札が送られ、サーバー側が 2 回目を「already」として何も書かない。
     🔴 Email・ポイント数・資格は送らない（サーバーがセッションと台帳から決める）。
   */
+  // KIリワード → KEIBA OWNER の割引コード（§0.4）。保有ポイントを予約し、コードを出す（有効なコードがあればそれを返す）。
+  const ownerBtn = document.getElementById('mp-owner-issue');
+  if (ownerBtn) {
+    const oMsg = document.getElementById('mp-owner-msg');
+    const OWNER_ERR = {
+      login_required: 'ログインが切れています。再度ログインしてください。',
+      no_points: 'ポイントが貯まると使えます。',
+      points_unavailable: 'ただいま発行できません。しばらくしてからお試しください。',
+    };
+    ownerBtn.addEventListener('click', async () => {
+      ownerBtn.disabled = true;
+      try {
+        const res = await fetch('/.netlify/functions/redeem-owner', { method: 'POST', credentials: 'same-origin' });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.code && body.url) {
+          const box = document.createElement('div');
+          box.className = 'mp-owner-code';
+          const v = document.createElement('p');
+          v.className = 'mp-owner-code-v';
+          const bEl = document.createElement('b');
+          bEl.textContent = body.code;
+          const sEl = document.createElement('span');
+          sEl.textContent = `${Number(body.discount).toLocaleString('ja-JP')}円引き・${new Date(body.expiresAtMs).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' })}まで`;
+          v.append(bEl, sEl);
+          const a = document.createElement('a');
+          a.className = 'mp-redeem-btn mp-owner-use';
+          a.href = body.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = 'KEIBA OWNER で使う';
+          box.append(v, a);
+          document.getElementById('mp-owner-box')?.replaceWith(box);
+          window.gtag?.('event', 'ki_reward_owner_code', { points: Number(body.points) });
+        } else {
+          oMsg.hidden = false;
+          oMsg.textContent = OWNER_ERR[body.error] || '発行できませんでした。';
+          ownerBtn.disabled = false;
+        }
+      } catch {
+        oMsg.hidden = false;
+        oMsg.textContent = '通信に失敗しました。時間をおいてお試しください。';
+        ownerBtn.disabled = false;
+      }
+    });
+  }
+
   const form = document.getElementById('mp-redeem-form');
   if (form) {
     const msg = document.getElementById('mp-redeem-msg');
@@ -1467,6 +1617,25 @@ const expiresLabel = ent.expiresAtMs
   .mp-redeem-btn[disabled] { opacity: 0.6; cursor: default; }
   .mp-redeem-msg { margin: 10px 0 0; font-size: 0.85rem; }
   .mp-redeem-milestone { margin-top: 14px; }
+  .mp-owner-big { margin: 4px 0 12px; font-size: 1.05rem; }
+  .mp-owner-after { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-secondary); }
+  .mp-owner-after b { color: inherit; font-size: 1.05rem; }
+  .mp-pts h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mp-pts-camp { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+  .mp-pts-slots { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .mp-pts-slots li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.8rem; }
+  .mp-pts-slots li b { font-size: 0.85rem; color: var(--primary, #6366f1); }
+  .mp-pts-slots li.is-got { background: rgba(99, 102, 241, 0.08); border-color: var(--primary, #6366f1); }
+  .mp-pts-slots li.is-got b { color: var(--text-secondary); }
+  .mp-pts-slot { font-weight: 700; }
+  .mp-pts-campnote { margin: 6px 0; font-size: 0.9rem; font-weight: 700; }
+  .mp-gift-cost.is-plus { color: var(--primary, #6366f1); font-weight: 700; }
+  .mp-owner-big span { font-size: 1.5rem; font-weight: 800; color: var(--primary, #6366f1); }
+  .mp-owner-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--border-color); border-radius: 10px; }
+  .mp-owner-code-v { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mp-owner-code-v b { font-size: 1.15rem; letter-spacing: 0.06em; font-family: ui-monospace, Menlo, monospace; }
+  .mp-owner-code-v span { font-size: 0.85rem; color: var(--text-secondary); }
+  .mp-owner-use { display: inline-block; text-decoration: none; text-align: center; width: auto; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
 
   /* 同じラインの候補が「選べる」ことを示すラベル（自動割当ではない） */
   .mp-gift-choice {
