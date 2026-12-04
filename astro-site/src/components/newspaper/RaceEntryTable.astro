@@ -991,6 +991,20 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     border-bottom: 1px solid var(--border-color);
   }
 
+  /*
+   * 詳細パネルの中身が出馬表の幅を押し広げないようにする。
+   * 近走の表（.hdp-past-table・min-width 720px）は、自分の横スクロール枠（.hdp-past-scroll）の中で動かす。
+   * これが無いと、スマホで行を開いた瞬間に出馬表が約 2 倍幅になり、ページ全体が横スクロールになる
+   * （2026-12-05 本番で実測: iPhone 13 幅で scrollWidth 390 → 793・中央 / 南関 / ?full=1 とも）。
+   * width 0 で中身の最小幅を表の列幅計算から外し、min-width 100% で開いた行の幅いっぱいに戻す。
+   * 遅延読み込みで差し込まれる要素にも効くよう :global。
+   */
+  .ret-detail > td > :global(*) {
+    box-sizing: border-box;
+    width: 0;
+    min-width: 100%;
+  }
+
   /* 詳細パネルの読み込み中・失敗（JS で作る要素にも効くよう :global） */
   .ret-detail :global(.ret-detail-loading) {
     margin: 0;
