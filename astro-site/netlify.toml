@@ -38,12 +38,6 @@
     Referrer-Policy = "no-referrer-when-downgrade"
     Permissions-Policy = "geolocation=(), microphone=(), camera=()"
 
-# 中央の無料予想の詳細パネル（JS が取得する一時フラグメント）は検索に載せない
-[[headers]]
-  for = "/free-prediction/jra/detail/*"
-  [headers.values]
-    X-Robots-Tag = "noindex"
-
 # 静的アセットのキャッシュ
 [[headers]]
   for = "/assets/*"
