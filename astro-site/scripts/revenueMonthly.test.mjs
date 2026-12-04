@@ -56,6 +56,8 @@ function fakeStripe(pages) {
       calls.push({ url, auth: init.headers.Authorization });
       const path = new URL(url).pathname.split('/').pop();
       const after = new URL(url).searchParams.get('starting_after');
+      // 読み取り権限の無い resource（restricted key）は 403
+      if (!pages[path]) return { ok: false, status: 403, json: async () => ({}) };
       const body = pages[path][after ?? 'first'];
       return { ok: true, status: 200, json: async () => body };
     },
@@ -69,6 +71,9 @@ test('全 page を読み、集計値だけを出す', async () => {
       ch_1: { data: [{ id: 'ch_2', status: 'succeeded', paid: true, currency: 'jpy', amount_captured: 500000 }], has_more: false },
     },
     refunds: { first: { data: [], has_more: false } },
+    subscriptions: { first: { data: [{ id: 'sub_1', customer: 'cus_x', items: { data: [{ quantity: 1, price: { unit_amount: 3980, recurring: { interval: 'month', interval_count: 1 } } }] } }], has_more: false } },
+    invoices: { first: { data: [{ id: 'in_1', subscription: 'sub_1', amount_paid: 3980, currency: 'jpy', status_transitions: { paid_at: Date.parse('2026-09-10T00:00:00Z') / 1000 },
+      lines: { data: [{ period: { start: Date.parse('2026-09-10T00:00:00Z') / 1000, end: Date.parse('2026-10-10T00:00:00Z') / 1000 } }] } }], has_more: false } },
   });
   const doc = await buildRevenueMonth({ month: '2026-09', key: 'sk_test_dummy', fetchImpl: s.fetchImpl,
     previous: new Map([['2026-08', 1000000]]), nowMs: Date.parse('2026-10-01T00:00:00Z') });
@@ -76,10 +81,25 @@ test('全 page を読み、集計値だけを出す', async () => {
   assert.equal(doc.achieved, true);
   assert.equal(doc.sustained_months, 2);
   assert.equal(doc.by_channel.stripe.payments, 2);
-  assert.equal(s.calls.length, 3);
+  assert.equal(s.calls.length, 5);
   assert.ok(s.calls[0].url.includes('created%5Bgte%5D='));
+  assert.equal(doc.subscriptions.mrr_jpy, 3980);
+  assert.equal(doc.subscriptions.active_at_end, 1);
+  assert.equal(doc.subscriptions.new_subscriptions, 1);
+  assert.equal(doc.subscriptions.churned, 0);
   const text = JSON.stringify(doc);
-  for (const leak of ['ch_1', 'cus_x', 'example.com', 'sk_test_dummy']) assert.ok(!text.includes(leak), leak);
+  for (const leak of ['ch_1', 'cus_x', 'sub_1', 'in_1', 'example.com', 'sk_test_dummy']) assert.ok(!text.includes(leak), leak);
+});
+
+test('購読を読めない鍵では売上だけを書き、継続課金は 0 として書かない', async () => {
+  const s = fakeStripe({
+    charges: { first: { data: [{ id: 'ch_1', status: 'succeeded', paid: true, currency: 'jpy', amount_captured: 3980 }], has_more: false } },
+    refunds: { first: { data: [], has_more: false } },
+  });
+  const doc = await buildRevenueMonth({ month: '2026-09', key: 'k', fetchImpl: s.fetchImpl, nowMs: Date.parse('2026-10-01T00:00:00Z') });
+  assert.equal(doc.net_jpy, 3980);
+  assert.equal(doc.subscriptions, undefined);
+  assert.match(doc.data_quality.at(-1), /^継続課金（Stripe の購読）は未計上（stripe subscriptions failed: HTTP 403）/);
 });
 
 test('取得失敗は 0 円として書かない', async () => {
