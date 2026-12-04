@@ -138,7 +138,7 @@ describe('配信経路', () => {
     const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
     const toRoute = (f) => f.slice(pagesDir.length).replace(/\.astro$/, '').replace(/\/index$/, '').replace(/\[([a-z]+)\]/g, ':$1') || '/';
     // 対象外: / は Netlify が dist/index.html をそのまま返す。detail は最新日の一時ページ（JS が取得）。
-    const exempt = new Set(['/', '/free-prediction/jra/detail/:slug']);
+    const exempt = new Set(['/', '/free-prediction/jra/detail/:slug', '/free-prediction/jra/detail/panel/:slug']);
     for (const f of walk(pagesDir).filter((x) => x.endsWith('.astro'))) {
       if (!/^export const prerender = true;/m.test(readFileSync(f, 'utf8'))) continue;
       const route = toRoute(f);
