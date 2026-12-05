@@ -67,6 +67,14 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
         <b>続けていただくほど、会員としての価値も積み上がります。</b>
       </p>
       <div class="pr-hero-actions">
+        {/*
+          料金ページへ来た人の多くは購入を考えている。プランの箱は「どこまで見えるか」の表の下にあり、
+          スマホでは数画面ぶん下になるので、ヒーローから月額プランへ直接進める（2c6ba09f・料金→申込の通過率）。
+          契約中の人（showBetting）と、まだ購入できない状態（Price 未設定）には出さない。
+        */}
+        {!view.showBetting && plans.some((p) => p.purchasable) && (
+          <a class="pr-btn pr-btn-action pr-hero-plan" href="#pr-plans" data-hero-plan-cta>月額プレミアムを申し込む</a>
+        )}
         <a class="pr-btn pr-btn-ghost" href="/prediction/nankan">今日の予想を見る（無料）</a>
         {!view.authenticated && <a class="pr-btn pr-btn-primary" href="/register">無料会員に登録</a>}
       </div>
@@ -100,7 +108,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     </section>
 
     <!-- 月額プラン -->
-    <section class="pr-plans">
+    <section class="pr-plans" id="pr-plans">
       <h2 class="pr-h2">月額プラン</h2>
       <p class="pr-plans-note">退会はマイページからいつでも行えます。退会するとその時点で有料機能はご利用いただけなくなり、退会後も無料会員として印までご覧いただけます。</p>
 
@@ -665,7 +673,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   .pr-matrix tbody tr:last-child td { border-bottom: none; }
 
   /* プラン */
-  .pr-plans { margin-bottom: 40px; }
+  .pr-plans { margin-bottom: 40px; scroll-margin-top: calc(var(--nav-height, 64px) + 12px); }
 
   .pr-plans-note {
     text-align: center;
