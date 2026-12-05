@@ -1039,4 +1039,27 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     .c-more { width: 40px; }
     .more-btn { padding: 6px 8px; }
   }
+
+  /*
+   * 幅の狭いスマホ（iPhone SE 等 320px・360px）でも出馬表を枠内に収める。
+   * 2026-12-05 本番で実測: 320px 幅で表 324px が枠 284px からはみ出し、ページ全体が 343px の横スクロールになっていた
+   * （列: 枠 36・馬番 38・馬名 132・基礎指数 51・斤量 31・詳細 36）。360px 幅も表 324px が枠 324px ちょうどで余裕が無かった。
+   * セルの余白・枠チップ・馬番・指数の丸・詳細ボタンを詰め、320px 前後では馬名列の最小幅と馬名の字を少し小さくする
+   * （9 文字の馬名が 1 行に収まることを実測で確認）。
+   */
+  @media (max-width: 380px) {
+    .ret-row > td, .ret-table thead th { padding: 10px 3px; }
+    .ret-table thead th { letter-spacing: 0.04em; }
+    .c-waku { width: 26px; padding-left: 4px !important; padding-right: 0 !important; }
+    .waku-chip { width: 22px; height: 22px; border-radius: 7px; }
+    .uma-badge { min-width: 24px; height: 24px; padding: 0 3px; }
+    .c-more { width: 30px; padding-right: 4px !important; }
+    .more-btn { padding: 5px 6px; }
+    .num-pill { min-width: 2.3em; padding: 3px 5px; }
+  }
+
+  @media (max-width: 340px) {
+    .c-name { min-width: 9.6em; }
+    .horse-name { font-size: 0.86rem; letter-spacing: 0; }
+  }
 </style>
