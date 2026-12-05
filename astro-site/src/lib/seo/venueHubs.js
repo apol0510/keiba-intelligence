@@ -5,7 +5,7 @@
  *
  * 検索の受け皿: 「川崎競馬 ai予想 無料」「中央競馬 ai予想 無料」等。開催日ごとの URL（/free-prediction/nankan/<日付>-<場>）は
  * 毎日入れ替わり、Search Console で「クロール済み - インデックス未登録」が多い。そこで競馬場ごとに恒久 URL
- * （/free-prediction/<場>）を置き、build のたびに「次の開催（無ければ直近）の無料 AI 予想」へ中身を入れ替える。
+ * （/free-prediction/<場>）を置き、deploy と時刻に応じて「次の開催（無ければ直近）の無料 AI 予想」へ中身を入れ替える。
  *
  * 🔴 公開範囲は既存の無料予想（未登録）と同じ。レース展望の文章・レース条件・日付ページへのリンクだけを出す。
  *    印・AI指数・買い目は出さない（ここでは扱わない）。
@@ -222,4 +222,21 @@ export function faqPageLd(faq) {
     '@type': 'FAQPage',
     mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   };
+}
+
+/**
+ * 入口・有馬記念ページ（SSR）の CDN キャッシュ。
+ * 🔴 Netlify Functions の回数を増やさない: 応答は Netlify の durable キャッシュ（全 edge で共有）に 1 時間置き、deploy で自動的に破棄される。
+ *    1 ページあたりの関数実行は「1 時間に 1 回程度＋deploy ごとに 1 回」。
+ * 🔴 ナビの表示（ログイン中か）は ki_session で変わるため、キャッシュの鍵に ki_session を入れる（未ログインは全員で 1 つを共有）。
+ *    クエリは Deploy Preview の見え方プレビュー（view・key）だけを鍵にし、utm 等で分けない。
+ */
+export const HUB_CACHE_HEADERS = Object.freeze({
+  'Cache-Control': 'public, max-age=0, must-revalidate',
+  'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=3600, stale-while-revalidate=86400',
+  'Netlify-Vary': 'query=view|key,cookie=ki_session',
+});
+
+export function applyHubCacheHeaders(headers) {
+  for (const [k, v] of Object.entries(HUB_CACHE_HEADERS)) headers.set(k, v);
 }

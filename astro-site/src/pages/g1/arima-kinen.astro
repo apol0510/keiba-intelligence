@@ -4,7 +4,8 @@
  *
  * 正本: docs/measurements/SEARCH_HUBS_2026_12.md（MK 2026-12-05）・事実と検出は src/lib/seo/arimaKinen.js
  *
- * 🔴 prerender。JRA の予想 JSON に有馬記念のレースが入った build から、無料 AI 予想（レース展望・出走馬）を自動で出す。
+ * 🔴 SSR ＋ CDN の durable キャッシュ（1 時間・deploy で破棄。venueHubs.js の HUB_CACHE_HEADERS）。
+ *    JRA の予想 JSON に有馬記念のレースが入った deploy から、無料 AI 予想（レース展望・出走馬）を自動で出す。
  *    それまでは過去の結果（JRA 公式の競走成績から抜き出した src/data/g1/arimaKinenHistory.json）と傾向を出す。
  * 🔴 創作の予想・数字は書かない。傾向の文は JSON から数えたものだけ。印・AI指数・買い目は出さない。
  */
@@ -12,12 +13,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import history from '../../data/g1/arimaKinenHistory.json';
 import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
 import { ARIMA_KINEN, findArimaRace, summarizeArimaHistory } from '../../lib/seo/arimaKinen.js';
-import { hubPath, faqPageLd } from '../../lib/seo/venueHubs.js';
+import { hubPath, faqPageLd, applyHubCacheHeaders } from '../../lib/seo/venueHubs.js';
 import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
 import { listJraPredictionDates, jraDay, raceSummary } from '../../lib/seo/hubData.js';
 
-export const prerender = true;
+export const prerender = false;
+
+applyHubCacheHeaders(Astro.response.headers);
 
 const A = ARIMA_KINEN;
 const dateLabel = formatRaceDate(A.date);

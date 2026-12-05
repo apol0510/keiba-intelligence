@@ -4,35 +4,35 @@
  *
  * 正本: docs/measurements/SEARCH_HUBS_2026_12.md（MK 2026-12-05「訪問者を増やして」）・選定と文面は src/lib/seo/venueHubs.js
  *
- * 🔴 prerender（CDN 配信・Netlify Functions を使わない）。データの commit ごとの本番 build で、
- *    「次の開催（無ければ直近）」の無料 AI 予想へ中身が入れ替わる。末尾スラッシュなしの URL は netlify.toml の rewrite で配る。
+ * 🔴 SSR ＋ CDN の durable キャッシュ（1 時間・deploy で破棄。venueHubs.js の HUB_CACHE_HEADERS）。Netlify Functions の実行は
+ *    1 ページ 1 時間に 1 回程度＋deploy ごと。データの commit ごとの本番 deploy と時刻で「次の開催（無ければ直近）」の無料 AI 予想へ入れ替わる。
+ *    prerender にしないのは、末尾スラッシュなしの URL に netlify.toml の rewrite が要るため（/course と同じ）。
  * 🔴 出すのは未登録の無料予想と同じ範囲（レース条件・レース展望）。印・AI指数・買い目は出さない。
  * 🔴 的中は的中したレースだけ（不的中の行・分母・率は出さない。全件は /archive）。
  * 🔴 既存の /venues/<場>（実績ページ・2026-10-19 の固定対象）は変えない。ここからリンクするだけ。
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import archiveNankan from '../../data/archiveResults.json';
-import archiveJra from '../../data/archiveResultsJra.json';
 import courseData from '../../data/course/nankanCourseStats.json';
 import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
 import {
   VENUE_HUBS, hubBySlug, hubPath, categoryLabel, categoryPath, todayJst, HUB_CUTOVER_HOUR_JST, splitByToday, nankanDatesForSlug,
   dayPagePath, recentHitsForVenue, topHitWithin, hubTitle, hubDescription, hubFaq, hubJsonLd, hubsForVenueNames, yen,
+  applyHubCacheHeaders,
 } from '../../lib/seo/venueHubs.js';
 import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
 import {
-  listNankanPredictionFiles, listJraPredictionDates, jraDay, nankanDay, venueIndexOf, venueRaceSummaries, firstRaceHref,
+  listNankanPredictionFiles, listJraPredictionDates, jraDay, nankanDay, venueIndexOf, venueRaceSummaries, firstRaceHref, readArchive,
 } from '../../lib/seo/hubData.js';
 
-export const prerender = true;
-
-export function getStaticPaths() {
-  return VENUE_HUBS.map((h) => ({ params: { venue: h.slug } }));
-}
+export const prerender = false;
 
 const hub = hubBySlug(Astro.params.venue);
+if (!hub) {
+  return new Response('Not Found', { status: 404 });
+}
+applyHubCacheHeaders(Astro.response.headers);
 const isJra = hub.category === 'jra';
 const today = todayJst(Date.now(), HUB_CUTOVER_HOUR_JST[hub.category]);
 
@@ -55,7 +55,7 @@ if (isJra) {
     moreUpcoming = mine.slice(1).map((d) => ({ date: d, href: firstRaceHref(jraDay(d), venueIndexOf(jraDay(d), hub.name), 'jra') }));
   }
   const have = new Set(dates);
-  const pastDay = archiveJra
+  const pastDay = readArchive('jra')
     .filter((d) => d.date < today && have.has(d.date) && (Array.isArray(d.venues) ? d.venues : String(d.venue || '').split('・')).includes(hub.name))
     .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (pastDay) latestPast = { date: pastDay.date, href: dayPagePath('jra', { date: pastDay.date }) };
@@ -85,7 +85,7 @@ if (isJra) {
   }
 }
 
-const archive = isJra ? archiveJra : archiveNankan;
+const archive = readArchive(hub.category);
 const hits = recentHitsForVenue(archive, hub.name, { limit: 8 });
 const topHit = topHitWithin(archive, hub.name, { today, days: 90 });
 const courses = isJra ? [] : courseData.courses.filter((c) => c.venueSlug === hub.slug);

@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import {
   VENUE_HUBS, HUB_SLUGS, hubPath, hubByName, hubsForVenueNames, todayJst, HUB_CUTOVER_HOUR_JST, splitByToday, nankanDatesForSlug,
   raceDeepLink, recentHitsForVenue, topHitWithin, hubTitle, hubDescription, hubFaq, hubJsonLd,
+  HUB_CACHE_HEADERS, applyHubCacheHeaders,
 } from './venueHubs.js';
 import { ARIMA_KINEN, findArimaRace, extractArimaHistory, summarizeArimaHistory } from './arimaKinen.js';
 import { HUB_PATHS, STATS_VENUE_SLUGS, buildSitemapEntries, SITE_ORIGIN } from './sitemap.js';
@@ -173,17 +174,29 @@ describe('有馬記念', () => {
 });
 
 describe('配信経路（Functions を増やさない・末尾スラッシュなしで 200）', () => {
-  test('入口と有馬記念のページは prerender', () => {
-    assert.match(read('src/pages/free-prediction/[venue].astro'), /export const prerender = true;/);
-    assert.match(read('src/pages/free-prediction/[venue].astro'), /VENUE_HUBS\.map/);
-    assert.match(read('src/pages/g1/arima-kinen.astro'), /export const prerender = true;/);
-  });
-  test('netlify.toml に各パスの rewrite があり、/free-prediction/:venue のプレースホルダは無い', () => {
-    const toml = read('netlify.toml');
-    for (const p of HUB_PATHS) {
-      const re = new RegExp(`from = "${p}"\\s*\\n\\s*to = "${p}/index\\.html"\\s*\\n\\s*status = 200\\s*\\n\\s*force = true`);
-      assert.match(toml, re, `${p} の rewrite が無い`);
+  test('入口と有馬記念は SSR（rewrite 不要）で、応答を CDN の durable キャッシュに置く', () => {
+    for (const p of ['src/pages/free-prediction/[venue].astro', 'src/pages/g1/arima-kinen.astro']) {
+      const src = read(p);
+      assert.match(src, /export const prerender = false;/, p);
+      assert.match(src, /applyHubCacheHeaders\(Astro\.response\.headers\);/, p);
     }
+    assert.match(HUB_CACHE_HEADERS['Netlify-CDN-Cache-Control'], /\bdurable\b/);
+    assert.match(HUB_CACHE_HEADERS['Netlify-CDN-Cache-Control'], /s-maxage=\d+/);
+    assert.match(HUB_CACHE_HEADERS['Netlify-Vary'], /cookie=ki_session/, 'ログイン中のナビを未ログインへ出さない');
+    assert.doesNotMatch(HUB_CACHE_HEADERS['Cache-Control'], /s-maxage/, 'ブラウザには長く持たせない');
+    const h = new Map();
+    applyHubCacheHeaders({ set: (k, v) => h.set(k, v) });
+    assert.equal(h.size, 3);
+  });
+  test('入口が読むデータは SSR Function に同梱される（予想は includeFiles・archive は fs の依存トレース）', () => {
+    assert.match(read('astro.config.mjs'), /'\.\/src\/data\/predictions\/\*\*\/\*\.json',/);
+    const hubData = read('src/lib/seo/hubData.js');
+    assert.match(hubData, /'archiveResultsJra\.json' : 'archiveResults\.json'/);
+    assert.doesNotMatch(read('src/pages/free-prediction/[venue].astro'), /from '\.\.\/\.\.\/data\/archiveResults/, 'archive を import して JS に重複させない');
+  });
+  test('netlify.toml は変えない（/free-prediction/nankan・jra の SSR を奪う rewrite を作らない）', () => {
+    const toml = read('netlify.toml');
+    for (const p of HUB_PATHS) assert.ok(!toml.includes(`from = "${p}"`), p);
     assert.doesNotMatch(toml, /from = "\/free-prediction\/:/);
   });
   test('sitemap に入口と有馬記念が載る', () => {

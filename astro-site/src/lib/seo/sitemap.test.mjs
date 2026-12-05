@@ -124,7 +124,6 @@ describe('配信経路', () => {
     '/about', '/faq', '/terms', '/privacy', '/tokushoho', '/login', '/free-prediction',
     '/free-prediction/jra/archive', '/free-prediction/nankan/archive', '/archive', '/archive/jra', '/archive/nankan',
     '/lab/shutsuba', '/stats/:venue', '/results/:year/:month', '/results/:year/:month/:day',
-    '/g1/arima-kinen',
   ];
   test('netlify.toml: prerender ページの rewrite（200・force）がそろっている', () => {
     const toml = read('netlify.toml');
@@ -139,8 +138,7 @@ describe('配信経路', () => {
     const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
     const toRoute = (f) => f.slice(pagesDir.length).replace(/\.astro$/, '').replace(/\/index$/, '').replace(/\[([a-z]+)\]/g, ':$1') || '/';
     // 対象外: / は Netlify が dist/index.html をそのまま返す。detail は最新日の一時ページ（JS が取得）。
-    // /free-prediction/:venue は /free-prediction/nankan・jra（SSR）を奪わないよう 1 場ずつ rewrite する（venueHubs.test.mjs が HUB_PATHS で確かめる）。
-    const exempt = new Set(['/', '/free-prediction/jra/detail/:slug', '/free-prediction/jra/detail/panel/:slug', '/free-prediction/:venue']);
+    const exempt = new Set(['/', '/free-prediction/jra/detail/:slug', '/free-prediction/jra/detail/panel/:slug']);
     for (const f of walk(pagesDir).filter((x) => x.endsWith('.astro'))) {
       if (!/^export const prerender = true;/m.test(readFileSync(f, 'utf8'))) continue;
       const route = toRoute(f);

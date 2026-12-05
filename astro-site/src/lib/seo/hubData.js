@@ -1,11 +1,12 @@
 /**
- * hubData.js — 競馬場別入口・有馬記念ページの build 時データ読み込み（prerender 専用）
+ * hubData.js — 競馬場別入口・有馬記念ページのデータ読み込み（SSR・CDN キャッシュ）
  *
- * 🔴 prerender のページからだけ使う（Netlify Functions の回数を増やさない）。データの commit ごとに本番 build が走り、中身が入れ替わる。
+ * 🔴 ページは SSR だが応答は CDN に 1 時間置く（venueHubs.js の HUB_CACHE_HEADERS）。データの commit ごとの本番 deploy でキャッシュが破棄され、中身が入れ替わる。
+ * 🔴 読むのは SSR Function に同梱済みのファイルだけ（predictions は astro.config の includeFiles、archiveResults*.json は依存トレース）。
  * 🔴 読み込みは既存の無料予想と同じ loader（loadRaceDay.js）と同じ検証（raceDayContract.verifiedRaceDay）を通す。
  * 🔴 出すのは未登録の無料予想と同じ範囲（レース条件・レース展望の文章）。印・AI指数・買い目は読まない・出さない。
  */
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -39,6 +40,19 @@ export function listJraPredictionDates(cwd = process.cwd()) {
     }
   }
   return out.sort();
+}
+
+const archiveCache = new Map();
+
+/** archiveResults.json（南関）/ archiveResultsJra.json（中央）。import すると Function の JS に 2MB ずつ重複するので fs で読む。 */
+export function readArchive(category, cwd = process.cwd()) {
+  if (!archiveCache.has(category)) {
+    const file = category === 'jra' ? 'archiveResultsJra.json' : 'archiveResults.json';
+    let v = [];
+    try { v = JSON.parse(readFileSync(join(cwd, 'src', 'data', file), 'utf-8')); } catch { v = []; }
+    archiveCache.set(category, Array.isArray(v) ? v : []);
+  }
+  return archiveCache.get(category);
 }
 
 const jraCache = new Map();
