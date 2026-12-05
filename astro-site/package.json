@@ -16,7 +16,7 @@
     "test:archive-sync": "node --test scripts/syncArchiveResults.test.mjs",
     "test:shared-checkers": "node --test scripts/lib/sharedCheckerSupport.test.mjs scripts/checkShared.contract.test.mjs",
     "test:workflow-transient": "node --test scripts/lib/workflowTransientContract.test.mjs",
-    "test:revenue": "node --test scripts/revenueMonthly.test.mjs",
+    "test:revenue": "node --test scripts/revenueMonthly.test.mjs scripts/subscriptionMetrics.test.mjs",
     "test:withdrawal-audit": "node --test scripts/stripeWithdrawalAudit.test.mjs",
     "test:track-record-freeze": "node --test src/lib/stats/trackRecordFreeze.guard.test.mjs",
     "test:support": "node --test src/lib/support/support.test.mjs",
