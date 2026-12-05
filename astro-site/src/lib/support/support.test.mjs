@@ -196,8 +196,8 @@ async function sendContact(body) {
 test('お問い合わせ: 入力の HTML はエスケープして送る', async () => {
   const r = await sendContact({ name: '<b>山田</b>', email: 'user@example.test', category: 'その他', message: '<a href="https://evil.example">x</a>' });
   assert.equal(r.status, 200);
-  assert.equal(r.sent.length, 2);
-  for (const mail of r.sent) {
+  assert.equal(r.sent.length, 3, '運営・お客様・ASE の控え');
+  for (const mail of r.sent.slice(0, 2)) {
     const html = mail.content[0].value;
     assert.ok(!html.includes('<a href="https://evil.example">'), 'HTML がそのまま入っている');
     assert.ok(html.includes('&lt;a href=&quot;https://evil.example&quot;&gt;'));
@@ -205,6 +205,25 @@ test('お問い合わせ: 入力の HTML はエスケープして送る', async 
   }
   // 控えはサポートへ返信できる
   assert.equal(r.sent[1].reply_to.email, 'support@example.test');
+});
+
+test('お問い合わせ: ASE の受け口へ控え（件名・JSON v1・text/plain・計測なし）を 1 通送る', async () => {
+  const r = await sendContact({ name: '山田', email: 'user@example.test', category: 'その他', message: '<b>質問</b>です' });
+  assert.equal(r.status, 200);
+  const copy = r.sent[2];
+  assert.equal(copy.personalizations[0].to[0].email, 'inquiry@reply.ai-membership-cloud.com');
+  assert.equal(copy.personalizations[0].subject, '[ASE-INQUIRY] keiba-intelligence');
+  assert.equal(copy.from.email, 'support@example.test', 'contact-form と同じ差出人');
+  assert.equal(copy.content.length, 1);
+  assert.equal(copy.content[0].type, 'text/plain');
+  assert.deepEqual(copy.tracking_settings, { click_tracking: { enable: false }, open_tracking: { enable: false } });
+  const j = JSON.parse(copy.content[0].value);
+  assert.deepEqual({ ...j, at: undefined }, {
+    v: 1, business: 'keiba-intelligence', email: 'user@example.test', name: '山田', topic: 'その他', message: '<b>質問</b>です', form: 'contact', at: undefined,
+  });
+  assert.ok(Number.isFinite(Date.parse(j.at)));
+  const chat = await sendContact({ source: 'chat', email: 'user@example.test', category: 'アカウントについて', message: 'ログインできません' });
+  assert.equal(JSON.parse(chat.sent[2].content[0].value).form, 'chat');
 });
 
 test('お問い合わせ: チャットからはお名前なしで送れる・形式の違うメールアドレスは 400', async () => {
