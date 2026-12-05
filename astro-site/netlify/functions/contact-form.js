@@ -6,6 +6,8 @@
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 import maskEmailLib from '../../src/lib/log/maskEmail.cjs';
 const { maskEmail, redactEmails } = maskEmailLib;
+// AI SALES ENGINE（ASE）の受け口へ控えを 1 通（ASE-029・MK 2026-12-05）
+import { sendAseInquiryCopy } from '../../src/lib/support/aseInquiryCopy.js';
 
 export const handler = async (event, context) => {
   const allowedOrigins = [
@@ -223,6 +225,17 @@ export const handler = async (event, context) => {
       console.error('SendGrid user email error:', redactEmails(await userResponse.text()));
       // ユーザー控えメール失敗は致命的ではないので続行
     }
+
+    // ASE への控え（失敗してもお客様の送信は成功のまま・約 3 秒で打ち切る・例外は投げない）
+    await sendAseInquiryCopy({
+      apiKey: SENDGRID_API_KEY,
+      fromEmail: FROM_EMAIL,
+      email,
+      name,
+      topic: category,
+      message,
+      form: fromChat ? 'chat' : 'contact',
+    });
 
     // 🔴 氏名・アドレスは平文で出さない（アドレスはマスク、氏名は出さない）
     console.log('✅ Contact form submitted:', { email: maskEmail(email), category, via: fromChat ? 'chat' : 'form' });
