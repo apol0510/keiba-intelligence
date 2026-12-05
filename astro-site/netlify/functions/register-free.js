@@ -320,7 +320,7 @@ async function sendMagicLink(email, intent) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8fafc;">
-  <div style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
+  <div style="background-color: #1e40af; background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
     <h1 style="color: #ffffff; margin: 0; font-size: 28px;">KEIBA Intelligence</h1>
     <p style="color: rgba(255,255,255,0.95); margin: 10px 0 0 0; font-size: 16px;">AI競馬予想サービス</p>
   </div>

@@ -113,7 +113,7 @@ export const handler = async (event, context) => {
 <head><meta charset="UTF-8"></head>
 <body style="font-family: 'Hiragino Sans', sans-serif; line-height: 1.8; color: #333;">
   <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <div style="background-color: #2563eb; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
       <h2 style="margin: 0;">📩 お問い合わせ通知</h2>
     </div>
     <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6;">
@@ -176,7 +176,7 @@ export const handler = async (event, context) => {
 <head><meta charset="UTF-8"></head>
 <body style="font-family: 'Hiragino Sans', sans-serif; line-height: 1.8; color: #333;">
   <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+    <div style="background-color: #2563eb; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
       <h2 style="margin: 0;">お問い合わせを受け付けました</h2>
     </div>
     <p>${h.name} 様</p>
