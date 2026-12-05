@@ -228,26 +228,26 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
             <div class="footer-venue-group">
               <h5>南関東4場</h5>
               <ul class="footer-venue-list">
-                <li>大井競馬場</li>
-                <li>川崎競馬場</li>
-                <li>船橋競馬場</li>
-                <li>浦和競馬場</li>
+                <li><a href="/free-prediction/ooi">大井競馬場</a></li>
+                <li><a href="/free-prediction/kawasaki">川崎競馬場</a></li>
+                <li><a href="/free-prediction/funabashi">船橋競馬場</a></li>
+                <li><a href="/free-prediction/urawa">浦和競馬場</a></li>
               </ul>
               <a href="/course" class="footer-course-link">南関4場のコース別データ →</a>
             </div>
             <div class="footer-venue-group">
               <h5>中央競馬（JRA）全10場</h5>
               <ul class="footer-venue-list">
-                <li>東京競馬場</li>
-                <li>中山競馬場</li>
-                <li>京都競馬場</li>
-                <li>阪神競馬場</li>
-                <li>中京競馬場</li>
-                <li>小倉競馬場</li>
-                <li>新潟競馬場</li>
-                <li>福島競馬場</li>
-                <li>札幌競馬場</li>
-                <li>函館競馬場</li>
+                <li><a href="/free-prediction/tokyo">東京競馬場</a></li>
+                <li><a href="/free-prediction/nakayama">中山競馬場</a></li>
+                <li><a href="/free-prediction/kyoto">京都競馬場</a></li>
+                <li><a href="/free-prediction/hanshin">阪神競馬場</a></li>
+                <li><a href="/free-prediction/chukyo">中京競馬場</a></li>
+                <li><a href="/free-prediction/kokura">小倉競馬場</a></li>
+                <li><a href="/free-prediction/niigata">新潟競馬場</a></li>
+                <li><a href="/free-prediction/fukushima">福島競馬場</a></li>
+                <li><a href="/free-prediction/sapporo">札幌競馬場</a></li>
+                <li><a href="/free-prediction/hakodate">函館競馬場</a></li>
               </ul>
             </div>
           </div>
@@ -630,6 +630,14 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
       color: var(--text-secondary);
       font-size: 0.82rem;
       white-space: nowrap;
+    }
+    .footer-venue-list a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .footer-venue-list a:hover {
+      color: var(--primary-start);
+      text-decoration: underline;
     }
     .footer-course-link {
       display: inline-block;

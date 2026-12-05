@@ -68,7 +68,7 @@ const jsonLd = {
             </tbody>
           </table>
         </div>
-        <p class="venue-link"><a href={`/venues/${g.slug}`}>{g.name}競馬の予想結果を見る →</a></p>
+        <p class="venue-link"><a href={`/free-prediction/${g.slug}`}>{g.name}競馬のAI予想（無料）→</a>　<a href={`/venues/${g.slug}`}>{g.name}競馬の予想結果を見る →</a></p>
       </section>
     ))}
 
@@ -84,20 +84,20 @@ const jsonLd = {
 
 <style>
 .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
-.breadcrumb { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-muted); }
-.breadcrumb a { color: var(--primary-blue); text-decoration: none; }
-.page-header h1 { font-size: 1.8rem; margin: 0 0 0.5rem; color: var(--primary-blue); }
-.subtitle { color: var(--text-muted); margin: 0 0 1rem; }
-h2 { font-size: 1.25rem; margin: 0 0 0.75rem; color: var(--heading-color); }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-tertiary); }
+.breadcrumb a { color: var(--primary-start); text-decoration: none; }
+.page-header h1 { font-size: 1.8rem; margin: 0 0 0.5rem; color: var(--primary-start); }
+.subtitle { color: var(--text-tertiary); margin: 0 0 1rem; }
+h2 { font-size: 1.25rem; margin: 0 0 0.75rem; color: var(--text-primary); }
 section { margin-bottom: 2rem; }
 .table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; background: var(--card-bg); }
+table { width: 100%; border-collapse: collapse; background: var(--bg-card); }
 th, td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border-color); text-align: right; white-space: nowrap; }
 thead th, tbody th { text-align: left; }
-a { color: var(--primary-blue); }
+a { color: var(--primary-start); }
 .venue-link { margin: 0.5rem 0 0; font-size: 0.9rem; }
-.cta { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; text-align: center; }
+.cta { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; text-align: center; }
 .btn { display: inline-block; margin-top: 0.75rem; padding: 0.75rem 1.25rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
-.btn.primary { background: var(--primary-blue); color: #fff; }
-.source { font-size: 0.85rem; color: var(--text-muted); }
+.btn.primary { background: var(--primary-start); color: #fff; }
+.source { font-size: 0.85rem; color: var(--text-tertiary); }
 </style>

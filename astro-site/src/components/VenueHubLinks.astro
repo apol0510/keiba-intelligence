@@ -1,0 +1,44 @@
+---
+/**
+ * VenueHubLinks.astro — 開催日の無料予想から、競馬場別の AI 予想（恒久 URL）への内部リンク
+ *
+ * 正本: docs/measurements/SEARCH_HUBS_2026_12.md
+ * 🔴 リンクを出すだけ。予想・実績の表示には触れない。
+ */
+import { VENUE_HUBS, hubPath, hubsForVenueNames } from '../lib/seo/venueHubs.js';
+import { ARIMA_KINEN } from '../lib/seo/arimaKinen.js';
+
+interface Props {
+  category: 'nankan' | 'jra';
+  /** その日の会場名（「大井」等）。先頭に強調して出す */
+  venueNames?: string[];
+}
+
+const { category, venueNames = [] } = Astro.props;
+const current = hubsForVenueNames(venueNames).filter((h) => h.category === category);
+const rest = VENUE_HUBS.filter((h) => h.category === category && !current.includes(h));
+---
+
+<nav class="vhl" aria-label="競馬場別のAI予想">
+  {current.length > 0 && (
+    <p class="vhl-main">
+      {current.map((h) => (
+        <a class="vhl-cur" href={hubPath(h.slug)}>{h.name}競馬 AI予想（無料）の入口へ →</a>
+      ))}
+    </p>
+  )}
+  <p class="vhl-label">競馬場別の AI 予想</p>
+  <ul>
+    {rest.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬</a></li>)}
+    {category === 'jra' && <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想</a></li>}
+  </ul>
+</nav>
+
+<style>
+  .vhl { margin: 28px 0 8px; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); }
+  .vhl-main { margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  .vhl-cur { font-weight: 800; color: var(--primary-start); text-decoration: none; }
+  .vhl-label { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary); }
+  .vhl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .vhl li a { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color); font-size: 0.85rem; text-decoration: none; color: var(--primary-start); }
+</style>

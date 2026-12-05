@@ -1,0 +1,224 @@
+---
+/**
+ * /g1/arima-kinen — 有馬記念の AI 予想（無料）特設ページ（恒久 URL）
+ *
+ * 正本: docs/measurements/SEARCH_HUBS_2026_12.md（MK 2026-12-05）・事実と検出は src/lib/seo/arimaKinen.js
+ *
+ * 🔴 SSR ＋ CDN の durable キャッシュ（1 時間・deploy で破棄。venueHubs.js の HUB_CACHE_HEADERS）。
+ *    JRA の予想 JSON に有馬記念のレースが入った deploy から、無料 AI 予想（レース展望・出走馬）を自動で出す。
+ *    それまでは過去の結果（JRA 公式の競走成績から抜き出した src/data/g1/arimaKinenHistory.json）と傾向を出す。
+ * 🔴 創作の予想・数字は書かない。傾向の文は JSON から数えたものだけ。印・AI指数・買い目は出さない。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import history from '../../data/g1/arimaKinenHistory.json';
+import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
+import { ARIMA_KINEN, findArimaRace, summarizeArimaHistory } from '../../lib/seo/arimaKinen.js';
+import { hubPath, faqPageLd, applyHubCacheHeaders } from '../../lib/seo/venueHubs.js';
+import { renderJsonLd } from '../../lib/seo/serviceScope.js';
+import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
+import { listJraPredictionDates, jraDay, raceSummary } from '../../lib/seo/hubData.js';
+
+export const prerender = false;
+
+applyHubCacheHeaders(Astro.response.headers);
+
+const A = ARIMA_KINEN;
+const dateLabel = formatRaceDate(A.date);
+const rows = Array.isArray(history?.rows) ? history.rows : [];
+const sum = summarizeArimaHistory(rows);
+
+let ai = null;
+if (listJraPredictionDates().includes(A.date)) {
+  const day = jraDay(A.date);
+  const found = findArimaRace(day, A);
+  if (found) {
+    const v = day.venues[found.venueIndex];
+    ai = raceSummary(found.race, { category: 'jra', date: A.date, venueIndex: found.venueIndex, featureScores: v?.featureScores });
+  }
+}
+
+const popText = sum.popularity.map((p) => `${p.popularity}番人気${p.count}回`).join('・');
+const trend = [];
+if (sum.years > 0) {
+  trend.push(`過去${sum.years}年（${sum.from}〜${sum.to}年）の勝ち馬の人気は、${popText}。`);
+  if (sum.allKnown && sum.maxPopularity) trend.push(`${sum.years}年すべて${sum.maxPopularity}番人気以内の馬が勝っています。`);
+  if (sum.fastest) trend.push(`この${sum.years}年で最も速い勝ちタイムは${sum.fastest.year}年${sum.fastest.winner}の${sum.fastest.time}。`);
+}
+
+const title = `${A.name} ${A.year} AI予想【無料】過去の結果と傾向`;
+const description = `${A.year}年${dateLabel}、${A.venue}${A.surface}${A.distance}mの${A.name}。無料AI予想（馬柱・過去走・AI短評・展開予想）を開催前日の夜に公開。過去${sum.years}年の勝ち馬・人気・タイムと傾向も掲載。`;
+
+const faq = [
+  { q: `${A.year}年の${A.name}はいつ？`, a: `${A.year}年${dateLabel}、${A.venue}競馬場の${A.surface}${A.distance}mで行われます。` },
+  { q: `${A.name}のAI予想は無料で見られますか？`, a: `はい。${A.name}を含む全レースの馬柱・過去走・AI短評・展開予想を登録なしで無料公開しています。無料会員に登録すると印（◎○▲△）も見られます。AI指数の数値と馬単の買い目は月額プレミアムでご利用いただけます。` },
+];
+if (rows.length) {
+  faq.push({
+    q: `過去の${A.name}の勝ち馬は？`,
+    a: rows.slice(0, 3).map((r) => `${r.year}年 ${r.winner}（${r.winnerPopularity ? `${r.winnerPopularity}番人気` : ''}${r.jockey ? `・${r.jockey}` : ''}）`).join('、') + `。${trend[0] || ''}`,
+  });
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: '無料AI予想', item: `${SITE_ORIGIN}/free-prediction` },
+        { '@type': 'ListItem', position: 3, name: '中央競馬', item: `${SITE_ORIGIN}/free-prediction/jra` },
+        { '@type': 'ListItem', position: 4, name: `${A.name} AI予想`, item: `${SITE_ORIGIN}${A.path}` },
+      ],
+    },
+    faqPageLd(faq),
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} canonicalPath={A.path}>
+  <script type="application/ld+json" set:html={renderJsonLd(jsonLd)} />
+  <div class="g1">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <a href="/">ホーム</a><span>›</span>
+      <a href="/free-prediction">無料AI予想</a><span>›</span>
+      <a href="/free-prediction/jra">中央競馬</a><span>›</span>
+      <span>{A.name} AI予想</span>
+    </nav>
+
+    <header class="g1-head">
+      <p class="g1-kicker">G1 特集</p>
+      <h1>{A.name} {A.year} AI予想（無料）</h1>
+      <dl class="facts">
+        <div><dt>開催日</dt><dd>{A.year}年{dateLabel}</dd></div>
+        <div><dt>競馬場</dt><dd>{A.venue}競馬場</dd></div>
+        <div><dt>コース</dt><dd>{A.surface}{A.distance}m</dd></div>
+      </dl>
+    </header>
+
+    {ai ? (
+      <section class="ai" aria-labelledby="ai-h">
+        <h2 id="ai-h">{A.name}の AI 予想</h2>
+        <div class="race-card">
+          <p class="race-title">{dateLabel} {A.venue}{ai.raceNumber}R {ai.raceName}{ai.startTime && <span> {ai.startTime}発走</span>}</p>
+          {ai.outlook && <p class="outlook"><b>AI展望</b>{ai.outlook}</p>}
+          {ai.horses.length > 0 && (
+            <ol class="entries">
+              {ai.horses.map((h) => (
+                <li><span class="num">{h.horseNumber}</span><span class="horse">{h.horseName}</span><span class="jockey">{h.jockey}</span></li>
+              ))}
+            </ol>
+          )}
+          <a class="btn primary" href={ai.href} data-cta="arima_ai">全頭の AI 短評・展開予想を見る</a>
+        </div>
+      </section>
+    ) : (
+      <section class="ai" aria-labelledby="ai-h">
+        <h2 id="ai-h">{A.name}の AI 予想</h2>
+        <div class="race-card">
+          <p>{A.name}の無料 AI 予想（全頭の馬柱・過去走・AI短評・展開予想）は、開催前日の夜にこのページで公開します。</p>
+          <a class="btn primary" href="/free-prediction/jra" data-cta="arima_jra_latest">いま公開中の中央競馬 AI 予想を見る</a>
+        </div>
+      </section>
+    )}
+
+    {rows.length > 0 && (
+      <section class="history" aria-labelledby="hist-h">
+        <h2 id="hist-h">過去の{A.name}の結果</h2>
+        {trend.length > 0 && (
+          <ul class="trend">
+            {trend.map((t) => <li>{t}</li>)}
+          </ul>
+        )}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>年</th><th>勝ち馬</th><th>人気</th><th>騎手</th><th>タイム</th><th>2着</th><th>馬場</th><th>頭数</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.year}</th>
+                  <td class="winner">{r.winner}</td>
+                  <td>{r.winnerPopularity ? `${r.winnerPopularity}番人気` : '—'}</td>
+                  <td>{r.jockey || '—'}</td>
+                  <td>{r.time || '—'}</td>
+                  <td>{r.second || '—'}</td>
+                  <td>{r.trackCondition || '—'}</td>
+                  <td>{r.entryCount ? `${r.entryCount}頭` : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="source">出典: JRA 公式の競走成績（{A.venue}{A.surface}{A.distance}m・{sum.from}〜{sum.to}年）</p>
+      </section>
+    )}
+
+    <section class="links" aria-labelledby="links-h">
+      <h2 id="links-h">{A.venue}{A.distance}m と{A.venue}競馬のデータ</h2>
+      <ul>
+        <li><a href={hubPath(A.venueSlug)}>{A.venue}競馬 AI予想（無料）— 開催日の全レース</a></li>
+        <li><a href={`/stats/${A.venueSlug}`}>{A.venue}競馬場の統計データ</a></li>
+        <li><a href="/free-prediction/jra">中央競馬の最新の無料 AI 予想</a></li>
+        <li><a href="/archive/jra">中央競馬の的中実績</a></li>
+      </ul>
+    </section>
+
+    <section class="join">
+      <p>無料会員に登録すると、{A.name}を含む全レースの印（◎○▲△）も見られます。</p>
+      <div class="join-btns">
+        <a class="btn primary" href="/register" data-cta="arima_register">無料会員に登録する</a>
+        <a class="btn" href="/pricing" data-cta="arima_pricing">AI指数と馬単の買い目（月額プレミアム）</a>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">よくある質問</h2>
+      {faq.map((f) => (
+        <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+      ))}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .g1 { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--text-primary); }
+  .breadcrumb { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--text-tertiary); }
+  .breadcrumb a { color: var(--primary-start); text-decoration: none; }
+  .g1-kicker { margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 800; color: #d97706; letter-spacing: 0.06em; }
+  .g1-head h1 { font-size: 2rem; line-height: 1.3; margin: 0 0 1rem; color: var(--primary-start); }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0 0 2rem; }
+  .facts div { padding: 0.75rem 0.9rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); }
+  .facts dt { font-size: 0.75rem; color: var(--text-tertiary); }
+  .facts dd { margin: 0.15rem 0 0; font-weight: 800; }
+  section { margin-bottom: 2.25rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 0.9rem; color: var(--text-primary); }
+  a { color: var(--primary-start); }
+  .btn { display: inline-block; padding: 0.75rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 1px solid var(--border-color); background: var(--bg-card); text-align: center; }
+  .btn.primary { background: var(--primary-start); border-color: var(--primary-start); color: #fff; }
+  .race-card { padding: 1.1rem; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.45); background: var(--bg-card); }
+  .race-card p { margin: 0 0 0.9rem; line-height: 1.8; }
+  .race-title { font-weight: 800; }
+  .outlook b { display: inline-block; margin-right: 0.4rem; padding: 0 0.4rem; border-radius: 4px; font-size: 0.75rem; background: var(--primary-start); color: #fff; }
+  .entries { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.35rem 1rem; }
+  .entries li { display: grid; grid-template-columns: 2em 1fr auto; gap: 0.4rem; font-size: 0.9rem; padding: 0.25rem 0; border-bottom: 1px dashed var(--border-color); }
+  .num { font-weight: 800; color: var(--primary-start); }
+  .jockey { font-size: 0.8rem; color: var(--text-tertiary); }
+  .trend { margin: 0 0 1rem; padding-left: 1.2rem; line-height: 1.9; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--bg-card); }
+  th, td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border-color); text-align: left; white-space: nowrap; font-size: 0.9rem; }
+  .winner { font-weight: 800; }
+  .source { font-size: 0.8rem; color: var(--text-tertiary); }
+  .links ul { margin: 0; padding-left: 1.2rem; line-height: 2; }
+  .join { padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); text-align: center; }
+  .join p { margin: 0 0 0.8rem; }
+  .join-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+  .faq-item { padding: 0.9rem 0; border-bottom: 1px solid var(--border-color); }
+  .faq-item h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .faq-item p { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  @media (max-width: 640px) {
+    .g1-head h1 { font-size: 1.55rem; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .join-btns .btn, .race-card .btn { width: 100%; }
+  }
+</style>

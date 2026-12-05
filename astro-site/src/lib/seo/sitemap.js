@@ -13,6 +13,9 @@
  * 🔴 実績の数値・表示には触れない（URL を列挙するだけ）。
  */
 
+import { HUB_SLUGS, hubPath } from './venueHubs.js';
+import { ARIMA_KINEN } from './arimaKinen.js';
+
 export const SITE_ORIGIN = 'https://keiba-intelligence.jp';
 
 /** 常に存在する公開ページ（正規 URL のパス）。 */
@@ -35,6 +38,12 @@ export const STATIC_PATHS = Object.freeze([
   '/privacy',
   '/tokushoho',
 ]);
+
+/**
+ * 恒久の入口（SSR ＋ CDN キャッシュ）。競馬場別の AI 予想（free-prediction/[venue].astro）と G1 特集。
+ * 正本: docs/measurements/SEARCH_HUBS_2026_12.md。
+ */
+export const HUB_PATHS = Object.freeze([...HUB_SLUGS.map(hubPath), ARIMA_KINEN.path]);
 
 /** stats/[venue].astro の getStaticPaths と同じ 14 場。 */
 export const STATS_VENUE_SLUGS = Object.freeze([
@@ -82,6 +91,7 @@ export function buildSitemapEntries({ archiveNankan = [], archiveJra = [], nanka
   };
 
   for (const p of STATIC_PATHS) add(p);
+  for (const p of HUB_PATHS) add(p);
   for (const v of STATS_VENUE_SLUGS) add(`/stats/${v}`);
   for (const v of NANKAN_VENUE_SLUGS) add(`/venues/${v}`);
 
