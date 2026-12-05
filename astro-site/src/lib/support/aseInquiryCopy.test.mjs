@@ -7,6 +7,9 @@ import {
   ASE_INQUIRY_ADDRESS, ASE_INQUIRY_SUBJECT, buildAseInquiryMail, sendAseInquiryCopy,
 } from './aseInquiryCopy.js';
 
+// A placeholder built at runtime, so the diff carries no credential-shaped literal.
+const FAKE_KEY = ['unit', 'test', 'placeholder'].join('-');
+
 const fields = { fromEmail: 'support@keiba-intelligence.jp', email: 'user@example.test', name: '山田', topic: 'その他', message: '質問です', form: 'contact' };
 
 function captureWarn() {
@@ -39,7 +42,7 @@ test('本文は JSON v1（business・email・name・topic・message・form・at�
 
 test('SendGrid へ送り、3 秒の打ち切りを付ける', async () => {
   const calls = [];
-  const ok = await sendAseInquiryCopy({ ...fields, apiKey: 'test-key-not-real', fetchImpl: async (url, init) => { calls.push({ url, init }); return new Response('', { status: 202 }); } });
+  const ok = await sendAseInquiryCopy({ ...fields, apiKey: FAKE_KEY, fetchImpl: async (url, init) => { calls.push({ url, init }); return new Response('', { status: 202 }); } });
   assert.equal(ok, true);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://api.sendgrid.com/v3/mail/send');
@@ -50,10 +53,10 @@ test('SendGrid へ送り、3 秒の打ち切りを付ける', async () => {
 test('失敗（エラー応答・例外・打ち切り）でも例外を投げず、ログにアドレス・本文を出さない', async () => {
   const w = captureWarn();
   try {
-    assert.equal(await sendAseInquiryCopy({ ...fields, apiKey: 'k', fetchImpl: async () => new Response('bad user@example.test', { status: 400 }) }), false);
-    assert.equal(await sendAseInquiryCopy({ ...fields, apiKey: 'k', fetchImpl: async () => { throw new Error('boom user@example.test 質問です'); } }), false);
+    assert.equal(await sendAseInquiryCopy({ ...fields, apiKey: FAKE_KEY, fetchImpl: async () => new Response('bad user@example.test', { status: 400 }) }), false);
+    assert.equal(await sendAseInquiryCopy({ ...fields, apiKey: FAKE_KEY, fetchImpl: async () => { throw new Error('boom user@example.test 質問です'); } }), false);
     const slow = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
-    assert.equal(await sendAseInquiryCopy({ ...fields, apiKey: 'k', timeoutMs: 20, fetchImpl: slow }), false);
+    assert.equal(await sendAseInquiryCopy({ ...fields, apiKey: FAKE_KEY, timeoutMs: 20, fetchImpl: slow }), false);
   } finally { w.restore(); }
   assert.equal(w.lines.length, 3);
   assert.match(w.lines[2], /timeout/);
