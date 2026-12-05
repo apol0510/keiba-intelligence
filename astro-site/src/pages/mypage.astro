@@ -366,6 +366,19 @@ const expiresLabel = ent.expiresAtMs
                 <p class="mp-sub-cancel-body" id="mp-sub-cancel-body"></p>
               </div>
             )}
+            {/*
+              カード決済の失敗で請求が再試行中（stripe-subscription の state=payment_failed）。
+              利用は止めない（TBD-10）。カードを更新すれば、そのまま使い続けられることを伝える。
+              ボタンはお支払い管理ページ（Portal・カード変更だけ。WITHDRAWAL_2026_10.md §1-9）を開く。
+            */}
+            {isPaid && (
+              <div class="mp-pay-failed" id="mp-pay-failed" hidden>
+                <p class="mp-pay-failed-title">カード情報の更新をお願いします</p>
+                <p class="mp-pay-failed-body">ご登録のカードで前回のお支払いが完了していません。カード情報を更新すると、これまでどおり買い目までご覧いただけます。</p>
+                <button class="mp-btn mp-btn-primary" type="button" id="mp-pay-failed-update">カードを更新する</button>
+                <p class="mp-billing-msg" id="mp-pay-failed-msg" hidden></p>
+              </div>
+            )}
             {!isPaid && (
               <button class="mp-refresh" id="mp-refresh" type="button">
                 お支払い済みなのに反映されていない場合はこちら
@@ -1012,8 +1025,10 @@ const expiresLabel = ent.expiresAtMs
     const renderSubscription = (s) => {
       const renew = document.getElementById('mp-sub-renew');
       const cancel = document.getElementById('mp-sub-cancel');
+      const payFailed = document.getElementById('mp-pay-failed');
       if (renew) renew.hidden = true;
       if (cancel) cancel.hidden = true;
+      if (payFailed) payFailed.hidden = s?.state !== 'payment_failed';
       if (s?.state === 'active' && s.renewsAt && renew) {
         document.getElementById('mp-sub-renew-date').textContent = fmtDate(s.renewsAt);
         renew.hidden = false;
@@ -1116,34 +1131,36 @@ const expiresLabel = ent.expiresAtMs
       wSubmit.textContent = '退会を確定する';
     });
 
-    const btn = document.getElementById('mp-portal');
-    if (!btn) return;
-    const msg = document.getElementById('mp-portal-msg');
-
-    btn.addEventListener('click', async () => {
-      track('ki_portal_open');
-      btn.disabled = true;
-      if (msg) msg.hidden = true;
-      try {
-        const res = await fetch('/.netlify/functions/stripe-portal', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.url) {
-          window.location.href = data.url;
-          return;
+    /** お支払い管理ページ（Portal）を開く。お支払い節のボタンと「カードを更新する」で共用。 */
+    const bindPortal = (btn, msg, source) => {
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        track('ki_portal_open', { source });
+        btn.disabled = true;
+        if (msg) msg.hidden = true;
+        try {
+          const res = await fetch('/.netlify/functions/stripe-portal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.url) {
+            window.location.href = data.url;
+            return;
+          }
+          throw new Error('unavailable');
+        } catch {
+          if (msg) {
+            msg.hidden = false;
+            msg.textContent = 'お支払い管理ページを開けませんでした。銀行振込でお申し込みの場合はこちらからは操作できません。お問い合わせください。';
+          }
+          btn.disabled = false;
         }
-        throw new Error('unavailable');
-      } catch {
-        if (msg) {
-          msg.hidden = false;
-          msg.textContent = 'お支払い管理ページを開けませんでした。銀行振込でお申し込みの場合はこちらからは操作できません。お問い合わせください。';
-        }
-        btn.disabled = false;
-      }
-    });
+      });
+    };
+    bindPortal(document.getElementById('mp-portal'), document.getElementById('mp-portal-msg'), 'billing');
+    bindPortal(document.getElementById('mp-pay-failed-update'), document.getElementById('mp-pay-failed-msg'), 'payment_failed');
   });
 </script>
 
@@ -1680,6 +1697,16 @@ const expiresLabel = ent.expiresAtMs
     border-radius: var(--radius-md);
     background: var(--bg-primary);
   }
+  .mp-pay-failed {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+  }
+  .mp-pay-failed-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 6px; }
+  .mp-pay-failed-body { font-size: 0.86rem; line-height: 1.7; margin: 0 0 12px; }
+  .mp-pay-failed .mp-billing-msg { margin-top: 10px; }
   .mp-sub-cancel-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 6px; }
   .mp-sub-cancel-body { font-size: 0.86rem; line-height: 1.7; margin: 0 0 10px; }
   .mp-sub-cancel-sub { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.7; margin: 0 0 6px; }
