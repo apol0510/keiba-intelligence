@@ -16,6 +16,8 @@ import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
 import { loadJraRaceDay } from '../../../lib/prediction/loadRaceDay.js';
 import { checkedEntitlementFromAstro, freePageViewFlags } from '../../../lib/auth/entitlement.js';
+import VenueHubLinks from '../../../components/VenueHubLinks.astro';
+import { formatRaceDate } from '../../../lib/prediction/raceDayDate.js';
 
 export const prerender = false;
 
@@ -25,16 +27,18 @@ const view = freePageViewFlags(entitlement);
 const day = loadJraRaceDay(process.cwd());
 
 const venueNames = day.venues.map((v) => v.venueName).join('・');
+// 🔴 2026-12-05 CTR（docs/measurements/SEARCH_HUBS_2026_12.md）: 「中央競馬 AI予想 無料」に合わせる。有料は前に出さない（spec §10.6）。
 const title = day.date
-  ? `${venueNames || '中央競馬'}の無料予想（${day.date}）`
-  : '中央競馬 無料予想';
-const description = '中央競馬（JRA）の全レース馬柱・過去走・AI短評・展開予想を登録不要で公開。印（◎○▲△）は無料会員、AI指数の数値と馬単買い目は有料プランです。';
+  ? `中央競馬 AI予想【無料】${venueNames || 'JRA'} ${formatRaceDate(day.date)} 全レース`
+  : '中央競馬 AI予想【無料】';
+const description = `中央競馬（JRA）の今日の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで無料公開。無料会員は印（◎○▲△）も、月額プレミアムはAI指数と馬単の買い目も見られます。`;
 ---
 
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
     <RaceDayBoard day={day} view={view} category="jra" />
+    <VenueHubLinks category="jra" venueNames={day.venues.map((v) => v.venueName)} />
   </div>
 </BaseLayout>
 

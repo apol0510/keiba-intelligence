@@ -7,6 +7,13 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-12-05 検索からの訪問: 競馬場別 AI 予想の入口・有馬記念・CTR（MK 指示・正本: `docs/measurements/SEARCH_HUBS_2026_12.md`）
+
+- **問題**: 検索からの訪問が週 116。日付ごとの無料予想 URL は「クロール済み - インデックス未登録」が多く、「川崎競馬 ai予想 無料」は 8.8 位で CTR 0.8%。
+- **実装**: 恒久 URL の入口 `/free-prediction/<場>`（14 場・prerender）と `/g1/arima-kinen`、title / description の修正、日付ページ・トップ・フッター・`/course` からの内部リンク、sitemap 15 URL 追加、test `venueHubs.test.mjs`（test:seo）。
+- **不変**: 的中率・回収率・実績表示（`trackRecordFreeze` green）・価格・会員権利・無料登録導線。`/venues/<場>` と結果ページは固定対象のため変えていない。
+- **評価**: 有馬記念は 2026-12-28、入口は 2027-01-02 に GSC で baseline と比べる。
+
 ### 2026-11-07 BlastMail の記述を削除（MK 確定）
 
 - BlastMail は解約済みで今後使わない。現行文書の記述を削除し、本番 Netlify の `BLASTMAIL_*` 3 件を削除した。KI のコードに参照は無い。登録者の連携先は SendGrid Marketing Campaigns。

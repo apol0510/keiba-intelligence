@@ -1,0 +1,39 @@
+# SEARCH_HUBS_2026_12 — 競馬場別 AI 予想の入口・有馬記念・CTR（検索からの訪問を増やす）
+
+MK 2026-12-05「訪問者を増やして。検索からの訪問は KI が週 116 と小さい。検索に出るページづくりを進めて」の実装と効果測定。
+
+## baseline（Search Console・2026-11-06〜12-03・28 日）
+
+- ページ別: `/free-prediction` 2,043 表示 190 クリック・`/` 733 表示 70 クリック・`/free-prediction/jra/<日付>` 8 ページ計 265 表示・
+  `/free-prediction/nankan/<日付>` 8 ページ計 208 表示・`/venues/*`・`/stats/*`・`/course/*` はほぼ 0〜19 表示。
+- インデックス: 登録 349・未登録 2,370。うち「クロール済み - インデックス未登録」579（`/free-prediction/jra/<日付>` 121・`/free-prediction/nankan/<日付>-<場>` 約 290・
+  `/results/<y>/<m>/<d>` 54・`/prediction/<日付>-<場>` 48）。→ 毎日入れ替わる日付 URL は index されにくい。
+- 語: 川崎競馬ai予想無料（243 表示・8.8 位・CTR 0.8%）・中央競馬ai予想 無料（105 表示・22.5 位）・ai競馬予想 無料（26.9 位）・中央競馬無料予想（26.4 位）・
+  競馬ai指数（7 位・0%）・南関東ai / 南関ai（6.5〜8.6 位・0〜2%）・南関競馬ai予想（14 位）。
+
+## 何を作ったか
+
+1. **競馬場別の AI 予想（恒久 URL）** `/free-prediction/<場>`（南関 4 場＋中央 10 場）。`src/pages/free-prediction/[venue].astro`・選定と文面 `src/lib/seo/venueHubs.js`・読込 `src/lib/seo/hubData.js`。
+   - 中身: 次の開催（無ければ直近）の全レース（レース条件・AI 展望。日付ページの該当レースへ直接開くリンク）・その場で的中したレース（的中だけ・分母や率なし）・
+     コース別データ / 統計 / 予想結果へのリンク・FAQ・ほかの場への導線。JSON-LD は BreadcrumbList と FAQPage。
+   - 公開範囲は未登録の無料予想と同じ（印・AI指数・買い目は出さない）。
+   - 既存の `/venues/<場>` は実績ページで 2026-10-19 の固定対象のため変えない（入口からリンクする）。
+2. **有馬記念** `/g1/arima-kinen`。2026-12-27（日）中山芝2500m。過去の結果は `scripts/buildArimaKinenHistory.mjs` が JRA 公式由来の horseHistories から
+   `src/data/g1/arimaKinenHistory.json` を作る（2020〜2025 の 6 年）。JRA の予想 JSON に有馬記念が入った build から AI 予想（展望・出走馬・日付ページへのリンク）を自動で出す。
+3. **CTR**: `/`・`/free-prediction`・`/free-prediction/{nankan,jra}`・開催日ページの title / description を「場名・AI予想・無料・全レース」の語に合わせた。
+4. **内部リンク**: 開催日の無料予想（4 ページ）・`/free-prediction`・トップの対応競馬場・フッターの対象競馬場・`/course` から入口へ。sitemap に 15 URL を追加。
+   結果ページ（`results/[year]/[month]/[day].astro`）は実績固定の対象のため、そこからのリンクは足していない。
+
+## 配信と更新
+
+- 入口と有馬記念は prerender（Netlify Functions を使わない）。末尾スラッシュなしの URL は netlify.toml の rewrite（1 場ずつ）で配る。
+- 予想・結果のデータ commit ごとに本番 build が走り、中身が入れ替わる（2026-12-05 の Netlify deploy 一覧で Auto-import / Auto-verify が production build になっていることを確認）。
+- build の時刻で中身が決まるため、日本時間で中央 17 時・南関 21 時以降の build は翌日を基準日にする（`HUB_CUTOVER_HOUR_JST`）。
+  夕方〜夜の取込（中央は土曜 18 時台の翌日予想・南関は 23 時の翌日予想）の build で翌日へ切り替わる。
+
+## 効果測定
+
+- 仮説: 恒久 URL の入口が「<場>競馬 AI予想 無料」で index・上位表示され、日付 URL が拾えなかった検索を受ける。title の変更で `/free-prediction` と入口の CTR が上がる。
+- 指標: GSC の `/free-prediction/<場>`・`/g1/arima-kinen` の表示回数・クリック・掲載順位・index 状況。上の語の CTR と順位。GA4（529387840）の landing セッション。
+- 評価: 有馬記念は 2026-12-28（レース翌日）に GSC の表示回数とクリックを見る。入口は反映 +28 日（2027-01-02）に baseline と比べる。
+  表示が出ていなければ URL 検査で index 状況を先に確かめる。

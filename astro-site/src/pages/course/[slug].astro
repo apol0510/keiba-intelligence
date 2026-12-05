@@ -142,7 +142,7 @@ const jsonLd = [
       <h2>{course.venue}競馬の予想はAIで</h2>
       <p>全レースの馬柱・過去走・AI短評・展開予想を、登録なしで無料公開しています。</p>
       <div class="cta-buttons">
-        <a class="btn primary" href="/free-prediction/nankan" data-cta="course_free_prediction">南関の無料AI予想を見る</a>
+        <a class="btn primary" href={`/free-prediction/${course.venueSlug}`} data-cta="course_venue_hub">{course.venue}競馬のAI予想（無料）を見る</a>
         <a class="btn" href="/register" data-cta="course_register">無料会員登録で印も見る</a>
       </div>
     </section>
@@ -151,6 +151,7 @@ const jsonLd = [
       <h2 id="related-h">{course.venue}競馬のほかの距離</h2>
       <ul>
         {siblings.map((c) => <li><a href={`/course/${c.slug}`}>{c.venue} {c.surface}{c.distance}m</a></li>)}
+        <li><a href={`/free-prediction/${course.venueSlug}`}>{course.venue}競馬 AI予想（無料）</a></li>
         <li><a href={`/venues/${course.venueSlug}`}>{course.venue}競馬の予想結果</a></li>
         <li><a href="/course">南関4場のコース一覧</a></li>
       </ul>

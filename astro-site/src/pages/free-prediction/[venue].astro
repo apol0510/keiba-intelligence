@@ -1,0 +1,298 @@
+---
+/**
+ * /free-prediction/<競馬場> — 競馬場別の AI 予想（無料）の入口（恒久 URL）
+ *
+ * 正本: docs/measurements/SEARCH_HUBS_2026_12.md（MK 2026-12-05「訪問者を増やして」）・選定と文面は src/lib/seo/venueHubs.js
+ *
+ * 🔴 prerender（CDN 配信・Netlify Functions を使わない）。データの commit ごとの本番 build で、
+ *    「次の開催（無ければ直近）」の無料 AI 予想へ中身が入れ替わる。末尾スラッシュなしの URL は netlify.toml の rewrite で配る。
+ * 🔴 出すのは未登録の無料予想と同じ範囲（レース条件・レース展望）。印・AI指数・買い目は出さない。
+ * 🔴 的中は的中したレースだけ（不的中の行・分母・率は出さない。全件は /archive）。
+ * 🔴 既存の /venues/<場>（実績ページ・2026-10-19 の固定対象）は変えない。ここからリンクするだけ。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import archiveNankan from '../../data/archiveResults.json';
+import archiveJra from '../../data/archiveResultsJra.json';
+import courseData from '../../data/course/nankanCourseStats.json';
+import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
+import {
+  VENUE_HUBS, hubBySlug, hubPath, categoryLabel, categoryPath, todayJst, HUB_CUTOVER_HOUR_JST, splitByToday, nankanDatesForSlug,
+  dayPagePath, recentHitsForVenue, topHitWithin, hubTitle, hubDescription, hubFaq, hubJsonLd, hubsForVenueNames, yen,
+} from '../../lib/seo/venueHubs.js';
+import { renderJsonLd } from '../../lib/seo/serviceScope.js';
+import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
+import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
+import {
+  listNankanPredictionFiles, listJraPredictionDates, jraDay, nankanDay, venueIndexOf, venueRaceSummaries, firstRaceHref,
+} from '../../lib/seo/hubData.js';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return VENUE_HUBS.map((h) => ({ params: { venue: h.slug } }));
+}
+
+const hub = hubBySlug(Astro.params.venue);
+const isJra = hub.category === 'jra';
+const today = todayJst(Date.now(), HUB_CUTOVER_HOUR_JST[hub.category]);
+
+/** 次の開催（今日以降）の予想と、無い場合の案内先 */
+let featured = null; // { date, races, dayHref }
+let moreUpcoming = []; // [{ date, href }]
+let latestPast = null; // { date, href }
+let nextElsewhere = null; // { date, label, href }
+
+if (isJra) {
+  const dates = listJraPredictionDates();
+  const { upcoming } = splitByToday(dates, today);
+  const mine = upcoming.filter((d) => venueIndexOf(jraDay(d), hub.name) >= 0);
+  if (mine.length) {
+    const date = mine[0];
+    const day = jraDay(date);
+    const vi = venueIndexOf(day, hub.name);
+    const races = venueRaceSummaries(day, vi, { category: 'jra' });
+    if (races.length) featured = { date, races, dayHref: `${dayPagePath('jra', { date })}#race-${vi}-${races[0].raceNumber}` };
+    moreUpcoming = mine.slice(1).map((d) => ({ date: d, href: firstRaceHref(jraDay(d), venueIndexOf(jraDay(d), hub.name), 'jra') }));
+  }
+  const have = new Set(dates);
+  const pastDay = archiveJra
+    .filter((d) => d.date < today && have.has(d.date) && (Array.isArray(d.venues) ? d.venues : String(d.venue || '').split('・')).includes(hub.name))
+    .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  if (pastDay) latestPast = { date: pastDay.date, href: dayPagePath('jra', { date: pastDay.date }) };
+  if (!featured && upcoming.length) {
+    const d = upcoming[0];
+    const names = jraDay(d).venues.map((v) => v.venueName).filter(Boolean);
+    nextElsewhere = { date: d, label: `${names.join('・')}（中央競馬）`, href: dayPagePath('jra', { date: d }), hubs: hubsForVenueNames(names) };
+  }
+} else {
+  const files = listNankanPredictionFiles();
+  const { upcoming, latestPast: past } = splitByToday(nankanDatesForSlug(files, hub.slug), today);
+  if (upcoming.length) {
+    const date = upcoming[0];
+    const day = nankanDay(`${date}-${hub.slug}`);
+    const vi = Math.max(0, venueIndexOf(day, hub.name));
+    const races = venueRaceSummaries(day, vi, { category: 'nankan', venueSlug: hub.slug });
+    if (races.length) featured = { date, races, dayHref: dayPagePath('nankan', { date, venueSlug: hub.slug }) };
+    moreUpcoming = upcoming.slice(1).map((d) => ({ date: d, href: dayPagePath('nankan', { date: d, venueSlug: hub.slug }) }));
+  }
+  if (past) latestPast = { date: past, href: dayPagePath('nankan', { date: past, venueSlug: hub.slug }) };
+  if (!featured) {
+    const next = files
+      .map((f) => f.match(/^(\d{4}-\d{2}-\d{2})-([a-z]+)\.json$/))
+      .filter((m) => m && m[1] >= today && m[2] !== hub.slug && hubBySlug(m[2]))
+      .sort((a, b) => (a[1] < b[1] ? -1 : 1))[0];
+    if (next) nextElsewhere = { date: next[1], label: `${hubBySlug(next[2]).name}競馬`, href: hubPath(next[2]), hubs: [hubBySlug(next[2])] };
+  }
+}
+
+const archive = isJra ? archiveJra : archiveNankan;
+const hits = recentHitsForVenue(archive, hub.name, { limit: 8 });
+const topHit = topHitWithin(archive, hub.name, { today, days: 90 });
+const courses = isJra ? [] : courseData.courses.filter((c) => c.venueSlug === hub.slug);
+
+const featuredLabel = featured ? formatRaceDate(featured.date) : null;
+const raceCount = featured ? featured.races.length : 0;
+
+const title = hubTitle(hub);
+const description = hubDescription(hub, { featuredDateLabel: featuredLabel, raceCount });
+const faq = hubFaq(hub, { featuredDateLabel: featuredLabel, raceCount, hits, hitDateLabel: formatRaceDate });
+const jsonLd = hubJsonLd(hub, faq, SITE_ORIGIN);
+
+const sameCategory = VENUE_HUBS.filter((h) => h.category === hub.category && h.slug !== hub.slug);
+const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
+---
+
+<BaseLayout title={title} description={description} canonicalPath={hubPath(hub.slug)}>
+  <script type="application/ld+json" set:html={renderJsonLd(jsonLd)} />
+  <div class="hub">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <a href="/">ホーム</a><span>›</span>
+      <a href="/free-prediction">無料AI予想</a><span>›</span>
+      <a href={categoryPath(hub.category)}>{categoryLabel(hub.category)}</a><span>›</span>
+      <span>{hub.name}競馬 AI予想</span>
+    </nav>
+
+    <header class="hub-head">
+      <p class="hub-kicker">{isJra ? `中央競馬・${hub.name}競馬場` : `南関東・${hub.name}競馬場`}</p>
+      <h1>{hub.name}競馬 AI予想（無料）</h1>
+      <p class="hub-lead">
+        {hub.name}競馬の全レースを AI が予想。馬柱・過去走・AI短評・展開予想を<b>登録なし</b>で見られます。開催前日の夜に更新します。
+      </p>
+    </header>
+
+    {featured ? (
+      <section class="today" aria-labelledby="today-h">
+        <div class="today-head">
+          <h2 id="today-h">{featuredLabel} {hub.name}競馬の AI 予想<span class="count">全{raceCount}レース</span></h2>
+          <a class="btn primary" href={featured.dayHref} data-cta="venue_hub_day">全レースの出馬表と AI 短評を見る</a>
+        </div>
+        <ol class="races">
+          {featured.races.map((r) => (
+            <li>
+              <a class="race" href={r.href} data-cta="venue_hub_race">
+                <span class="race-top">
+                  <span class="rn">{r.raceNumber}R</span>
+                  {r.startTime && <span class="time">{r.startTime}</span>}
+                  <span class="name">{r.raceName}</span>
+                </span>
+                <span class="cond">
+                  {r.distance && <span>{r.distance}m</span>}
+                  {r.headCount && <span>{r.headCount}頭</span>}
+                </span>
+                {r.outlook && <span class="outlook"><b>AI展望</b>{r.outlook}</span>}
+                <span class="more">AI短評・展開予想を見る →</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        {moreUpcoming.map((u) => (
+          <p class="also"><a href={u.href}>{formatRaceDate(u.date)}の{hub.name}競馬の AI 予想も公開中 →</a></p>
+        ))}
+      </section>
+    ) : (
+      <section class="today waiting" aria-labelledby="today-h">
+        <h2 id="today-h">{hub.name}競馬の AI 予想</h2>
+        <p>次の{hub.name}開催の AI 予想は、開催前日の夜にこのページで公開します。</p>
+        <ul class="links">
+          {nextElsewhere && (
+            <li><a class="btn primary" href={nextElsewhere.hubs.length === 1 ? hubPath(nextElsewhere.hubs[0].slug) : nextElsewhere.href} data-cta="venue_hub_next">{formatRaceDate(nextElsewhere.date)} {nextElsewhere.label}の AI 予想を見る</a></li>
+          )}
+          {latestPast && (
+            <li><a href={latestPast.href}>前回 {formatRaceDate(latestPast.date)}の{hub.name}競馬の AI 予想 →</a></li>
+          )}
+        </ul>
+      </section>
+    )}
+
+    {hits.length > 0 && (
+      <section class="hits" aria-labelledby="hits-h">
+        <h2 id="hits-h">{hub.name}競馬で的中したレース</h2>
+        {topHit && (
+          <div class="top-hit">
+            <span class="top-label">直近 90 日の最高配当</span>
+            <span class="top-main">{formatRaceDate(topHit.date)} {topHit.raceNumber}R {topHit.raceName}</span>
+            <span class="top-pay">馬単 {topHit.combination} <b>{yen(topHit.payout)}</b></span>
+          </div>
+        )}
+        <ul class="hit-list">
+          {hits.map((h) => (
+            <li>
+              <span class="hit-date">{formatRaceDate(h.date)} {h.raceNumber}R</span>
+              <span class="hit-race">{h.raceName}{h.first && h.second && <small>{h.first} → {h.second}</small>}</span>
+              <span class="hit-pay">馬単 {h.combination}<b>{yen(h.payout)}</b></span>
+            </li>
+          ))}
+        </ul>
+        <p class="more-link"><a href={isJra ? '/archive/jra' : '/archive/nankan'}>{categoryLabel(hub.category)}の的中をもっと見る →</a></p>
+      </section>
+    )}
+
+    <section class="data" aria-labelledby="data-h">
+      <h2 id="data-h">{hub.name}競馬のデータ</h2>
+      <ul class="data-links">
+        {courses.map((c) => (
+          <li><a href={`/course/${c.slug}`}>{hub.name} {c.surface}{c.distance}m のコース傾向</a></li>
+        ))}
+        {hub.slug === ARIMA_KINEN.venueSlug && (
+          <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想（{formatRaceDate(ARIMA_KINEN.date)} 中山芝2500m）</a></li>
+        )}
+        <li><a href={`/stats/${hub.statsSlug}`}>{hub.name}競馬場の統計データ</a></li>
+        {!isJra && <li><a href={`/venues/${hub.slug}`}>{hub.name}競馬の予想結果</a></li>}
+        {!isJra && <li><a href="/course">南関4場のコース別データ</a></li>}
+      </ul>
+    </section>
+
+    <section class="join">
+      <p>無料会員に登録すると、全レースの印（◎○▲△）も見られます。</p>
+      <div class="join-btns">
+        <a class="btn primary" href="/register" data-cta="venue_hub_register">無料会員に登録する</a>
+        <a class="btn" href="/pricing" data-cta="venue_hub_pricing">AI指数と馬単の買い目（月額プレミアム）</a>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">よくある質問</h2>
+      {faq.map((f) => (
+        <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+      ))}
+    </section>
+
+    <nav class="others" aria-labelledby="others-h">
+      <h2 id="others-h">ほかの競馬場の AI 予想</h2>
+      <ul>
+        {sameCategory.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬</a></li>)}
+      </ul>
+      <ul class="sub">
+        {otherCategory.map((h) => <li><a href={hubPath(h.slug)}>{h.name}</a></li>)}
+      </ul>
+      <p class="more-link"><a href={categoryPath(hub.category)}>{categoryLabel(hub.category)}の最新の無料 AI 予想 →</a></p>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .hub { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--text-primary); }
+  .breadcrumb { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--text-muted); }
+  .breadcrumb a { color: var(--primary-blue); text-decoration: none; }
+  .hub-head { margin-bottom: 1.75rem; }
+  .hub-kicker { margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.04em; }
+  .hub-head h1 { font-size: 2rem; line-height: 1.3; margin: 0 0 0.6rem; color: var(--primary-blue); }
+  .hub-lead { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  section, nav.others { margin-bottom: 2.25rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 0.9rem; color: var(--heading-color); }
+  a { color: var(--primary-blue); }
+  .btn { display: inline-block; padding: 0.75rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 1px solid var(--border-color); background: var(--card-bg); text-align: center; }
+  .btn.primary { background: var(--primary-blue); border-color: var(--primary-blue); color: #fff; }
+
+  .today-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+  .today-head h2 { margin: 0; }
+  .count { display: inline-block; margin-left: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+  .races { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .race { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); text-decoration: none; color: var(--text-primary); }
+  .race:hover { border-color: var(--primary-blue); }
+  .race-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+  .rn { font-weight: 800; color: var(--primary-blue); min-width: 2.2em; }
+  .time { font-size: 0.85rem; color: var(--text-muted); }
+  .name { font-weight: 700; }
+  .cond { display: flex; gap: 0.6rem; font-size: 0.8rem; color: var(--text-muted); }
+  .outlook { font-size: 0.9rem; line-height: 1.7; color: var(--text-secondary); }
+  .outlook b { display: inline-block; margin-right: 0.4rem; padding: 0 0.4rem; border-radius: 4px; font-size: 0.75rem; background: var(--primary-blue); color: #fff; }
+  .more { font-size: 0.85rem; font-weight: 700; color: var(--primary-blue); }
+  .also { margin: 0.75rem 0 0; font-weight: 700; }
+  .waiting p { margin: 0 0 0.9rem; line-height: 1.8; }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; justify-items: start; }
+
+  .top-hit { display: grid; gap: 0.2rem; padding: 1rem 1.1rem; margin-bottom: 0.9rem; border-radius: 12px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.12)); border: 1px solid rgba(245, 158, 11, 0.45); }
+  .top-label { font-size: 0.8rem; font-weight: 700; color: #d97706; }
+  .top-main { font-weight: 700; }
+  .top-pay b { font-size: 1.35rem; margin-left: 0.4rem; color: #059669; }
+  .hit-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); }
+  .hit-list li { display: grid; grid-template-columns: 8.5em 1fr auto; gap: 0.6rem; align-items: center; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border-color); }
+  .hit-list li:last-child { border-bottom: none; }
+  .hit-date { font-size: 0.85rem; color: var(--text-muted); }
+  .hit-race { font-weight: 700; display: grid; }
+  .hit-race small { font-weight: 400; font-size: 0.8rem; color: var(--text-muted); }
+  .hit-pay { text-align: right; font-size: 0.85rem; white-space: nowrap; }
+  .hit-pay b { display: block; font-size: 1.05rem; color: #059669; }
+  .more-link { margin: 0.75rem 0 0; font-weight: 700; }
+
+  .data-links { margin: 0; padding-left: 1.2rem; line-height: 2; }
+  .join { padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); text-align: center; }
+  .join p { margin: 0 0 0.8rem; }
+  .join-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+  .faq-item { padding: 0.9rem 0; border-bottom: 1px solid var(--border-color); }
+  .faq-item h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .faq-item p { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  .others ul { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .others li a { display: inline-block; padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--card-bg); text-decoration: none; font-weight: 700; }
+  .others ul.sub li a { font-weight: 400; font-size: 0.85rem; }
+
+  @media (max-width: 640px) {
+    .hub { padding-top: 1rem; }
+    .hub-head h1 { font-size: 1.55rem; }
+    .today-head .btn { width: 100%; }
+    .hit-list li { grid-template-columns: 1fr auto; }
+    .hit-date { grid-column: 1 / -1; }
+    .join-btns .btn { width: 100%; }
+  }
+</style>

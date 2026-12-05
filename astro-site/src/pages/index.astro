@@ -24,8 +24,8 @@ const totals = combinedTotals(archiveNankan, archiveJra);
 ---
 
 <BaseLayout
-  title="ホーム"
-  description="南関東4場と中央競馬（JRA全10場）の全レース馬柱・過去走・AI短評・展開予想を登録不要で無料公開。印は無料会員、馬単の買い目は月額プランで提供します。"
+  title="競馬AI予想【無料】中央競馬・南関競馬の全レース"
+  description="中央競馬（JRA全10場）と南関東4場の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで毎日無料公開。無料会員は印も、月額プレミアムはAI指数と馬単の買い目も見られます。"
 >
   <!-- 運営者・サイトの構造化データ（/about と同じ単一源・lib/seo/serviceScope.js） -->
   <script type="application/ld+json" set:html={renderJsonLd(buildAboutJsonLd())} />
@@ -190,10 +190,10 @@ const totals = combinedTotals(archiveNankan, archiveJra);
             大井・川崎・船橋・浦和の南関東4競馬場に完全対応。地方競馬の特性を熟知したAIが毎日予想を提供します。
           </p>
           <ul class="venue-tracks">
-            <li>🏟️ 大井競馬場（東京）</li>
-            <li>🏟️ 川崎競馬場（神奈川）</li>
-            <li>🏟️ 船橋競馬場（千葉）</li>
-            <li>🏟️ 浦和競馬場（埼玉）</li>
+            <li>🏟️ <a href="/free-prediction/ooi">大井競馬場（東京）</a></li>
+            <li>🏟️ <a href="/free-prediction/kawasaki">川崎競馬場（神奈川）</a></li>
+            <li>🏟️ <a href="/free-prediction/funabashi">船橋競馬場（千葉）</a></li>
+            <li>🏟️ <a href="/free-prediction/urawa">浦和競馬場（埼玉）</a></li>
           </ul>
           <div class="venue-cta">
             <a href="/prediction/nankan" class="btn btn-primary w-full">南関の予想を見る（無料）</a>
@@ -212,9 +212,9 @@ const totals = combinedTotals(archiveNankan, archiveJra);
             東京・中山・京都・阪神など全国10場のJRA競馬場に対応。G1レースから一般レースまで、全レースAI予想を提供します。
           </p>
           <ul class="venue-tracks">
-            <li>🏟️ 東京・中山（関東）</li>
-            <li>🏟️ 京都・阪神（関西）</li>
-            <li>🏟️ 中京・小倉・新潟・福島・札幌・函館</li>
+            <li>🏟️ <a href="/free-prediction/tokyo">東京</a>・<a href="/free-prediction/nakayama">中山</a>（関東）</li>
+            <li>🏟️ <a href="/free-prediction/kyoto">京都</a>・<a href="/free-prediction/hanshin">阪神</a>（関西）</li>
+            <li>🏟️ <a href="/free-prediction/chukyo">中京</a>・<a href="/free-prediction/kokura">小倉</a>・<a href="/free-prediction/niigata">新潟</a>・<a href="/free-prediction/fukushima">福島</a>・<a href="/free-prediction/sapporo">札幌</a>・<a href="/free-prediction/hakodate">函館</a></li>
           </ul>
           <div class="venue-cta">
             <a href="/prediction/jra" class="btn btn-primary w-full">中央の予想を見る（無料）</a>
@@ -615,6 +615,12 @@ const totals = combinedTotals(archiveNankan, archiveJra);
       padding: var(--spacing-xs) 0;
       color: var(--text-secondary);
       font-size: 0.875rem;
+    }
+
+    .venue-tracks a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     .venue-cta {
