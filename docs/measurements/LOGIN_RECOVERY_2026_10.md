@@ -128,3 +128,31 @@ Airtable REST API の GET だけで、`Status`・`PlanType`・`CancelledAt` の�
 
 **有料権限の確認**: inactive / payment_failed で PlanType が有料のまま残っている記録は 0 件。§3 の「退会記録が不完全で有料が復活する」組み合わせは現在のデータには無い。
 PlanType の値（free-registered / free / light / premium / pro）は `planTypeToTier` がすべて既知の値として扱う。
+
+## 5. 評価（2026-12-06 実測・判断: 維持）
+
+読み方: GA4（529387840）は service account の Data API（analytics.readonly）で、イベント件数とページ遷移の集計値だけを読んだ。
+`ki_*` の `result` は custom dimension に未登録（KAO registry e3b353db）のため、`signed_in` と `relogin` は**次に開いたページ**（`pageReferrer` が `/auth/verify` の page_view）で分けた。
+Airtable は GET だけで件数を数えた（個人情報は表示・記録していない）。
+
+### 5.1 リンクが使えなかった人がどう進んだか
+
+| 期間 | `ki_login_verify_result` | `ki_verify_fallback`（使用済み・期限切れ） | `/auth/verify` の次に開いたページ |
+|---|---:|---:|---|
+| 2026-10-20〜11-16（評価期間 28 日） | 186 回・70 人 | 86 回・23 人 | マイページ・予想・料金へ 212 回／`/login` へ 18 回（9 人） |
+| 2026-11-17〜12-05（19 日） | 150 回・49 人 | 89 回・19 人 | マイページ・予想へ 231 回／`/login` へ 14 回（8 人） |
+
+- リンクが使えなかった 86 回のうち、`/login` へ進んだのは最大 18 回。残りの**約 68 回は「ログイン済み」としてそのままマイページ・予想へ進んだ**。§2 の前は、この全部が失敗の画面で止まっていた。11-17 以降も約 75 回が同じように進んでいる。
+- `/login` へ戻った人は、そこで新しいリンクを受け取っている（`/auth/verify` から来た `/login` での `ki_login_link_result` が 11 回・8 人、11-17 以降 7 回・6 人）。
+- 同じ人が古いメールのリンクを何度も開いている（`ki_verify_fallback` は 1 人あたり 4〜5 回）。この使い方でも止まらずに進めることが、§2 の効果の中心である。
+
+### 5.2 `send-magic-link` の 403
+
+- Netlify の関数ログは評価期間を遡れないため、403 になる記録の件数で確かめた。2026-12-06 の Customers 250 件: active 200・pending 37・inactive 12・payment_failed 1・**cancelled 0・suspended 0**。
+  §2 の後に 403 になるのは cancelled / suspended だけなので、**403 になる会員は 0 人**（期待結果どおり）。
+
+### 5.3 有害の有無
+
+- 誤ログイン・権限の誤付与: inactive 12 件と payment_failed 1 件はすべて PlanType=free。有料の権限が戻る組み合わせは 0 件（11-24 の §4.2 と同じ）。
+
+**判断: 維持。** リンクが使えなかった人の大半が、そのまま目的のページへ進めている。
