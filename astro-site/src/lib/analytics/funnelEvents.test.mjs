@@ -14,7 +14,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import {
-  FUNNEL_EVENTS, sanitizeFunnelParams, trackFunnel, placementOf, isPricingHref, verifyResultOf, checkoutErrorResultOf,
+  FUNNEL_EVENTS, sanitizeFunnelParams, trackFunnel, placementOf, isPricingHref, isRegisterHref, registerPlacementOf, verifyResultOf, checkoutErrorResultOf,
 } from './funnelEvents.js';
 import { sanitizeAnalyticsUrl, ga4BootstrapScript } from './pageLocation.js';
 
@@ -87,6 +87,7 @@ test('🔴 BaseLayout は浄化済みの初期化だけを使う（素の gtag c
   assert.match(src, /set:html=\{ga4BootstrapScript\('G-LRX40ZYJB6'\)\}/);
   assert.equal(/gtag\(\s*'config'/.test(src), false, '素の gtag config が残っている');
   assert.match(src, /FUNNEL_EVENTS\.PRICING_LINK_CLICK/);
+  assert.match(src, /FUNNEL_EVENTS\.REGISTER_LINK_CLICK/);
 });
 
 // ---------------------------------------------------------------- イベント
@@ -139,6 +140,19 @@ test('isPricingHref: 同一サイトの /pricing だけ', () => {
   assert.equal(isPricingHref(null, o), false);
 });
 
+test('isRegisterHref: 同一サイトの /register だけ（フォームへの # 付きを含む）', () => {
+  const o = 'https://keiba-intelligence.jp';
+  assert.equal(isRegisterHref('/register', o), true);
+  assert.equal(isRegisterHref('/register#registerForm', o), true);
+  assert.equal(isRegisterHref('/register/?from=free', o), true);
+  assert.equal(isRegisterHref('https://keiba-intelligence.jp/register', o), true);
+  assert.equal(isRegisterHref('https://other.example/register', o), false);
+  assert.equal(isRegisterHref('/register-old', o), false);
+  assert.equal(isRegisterHref('/pricing', o), false);
+  assert.equal(isRegisterHref('', o), false);
+  assert.equal(isRegisterHref(undefined, o), false);
+});
+
 test('placementOf: 明示 → nav → footer → body', () => {
   const el = (map) => ({ closest: (sel) => map[sel] || null });
   const explicit = { getAttribute: () => 'free_lock' };
@@ -147,6 +161,20 @@ test('placementOf: 明示 → nav → footer → body', () => {
   assert.equal(placementOf(el({ footer: {} })), 'footer');
   assert.equal(placementOf(el({})), 'body');
   assert.equal(placementOf({}), 'body');
+});
+
+test('registerPlacementOf: 帯・ナビ・フッター・レース下の案内・AI チャット・data-cta を見分ける', () => {
+  const el = (map) => ({ closest: (sel) => map[sel] || null });
+  assert.equal(registerPlacementOf(el({ '[data-ki-placement]': { getAttribute: () => 'tier_ribbon_free' } })), 'tier_ribbon_free');
+  assert.equal(registerPlacementOf(el({ 'nav, .main-nav': {} })), 'nav');
+  assert.equal(registerPlacementOf(el({ footer: {} })), 'footer');
+  assert.equal(registerPlacementOf(el({ '.rp-upsell-free': {} })), 'race_upsell');
+  assert.equal(registerPlacementOf(el({ '#ai-chat-widget': {} })), 'ai_chat');
+  assert.equal(registerPlacementOf(el({ '[data-cta]': { getAttribute: () => 'venue_hub_register' } })), 'venue_hub_register');
+  // 🔴 data-cta に列挙値以外（email 等）が入っていても送らない
+  assert.equal(registerPlacementOf(el({ '[data-cta]': { getAttribute: () => EMAIL } })), 'body');
+  assert.equal(registerPlacementOf(el({})), 'body');
+  assert.equal(registerPlacementOf({}), 'body');
 });
 
 test('verifyResultOf: 応答を列挙値にする（文言・token を使わない）', () => {
@@ -164,7 +192,7 @@ const WIRING = {
   'src/pages/register.astro': ['SIGNUP_RESULT', 'SIGNUP_RESEND_RESULT'],
   'src/pages/auth/verify.astro': ['LOGIN_VERIFY_RESULT', 'VERIFY_FALLBACK'],
   'src/pages/mypage.astro': ['CHECKOUT_RETURN', 'CHECKOUT_SYNCED'],
-  'src/layouts/BaseLayout.astro': ['PRICING_LINK_CLICK'],
+  'src/layouts/BaseLayout.astro': ['PRICING_LINK_CLICK', 'REGISTER_LINK_CLICK'],
   'src/pages/login.astro': ['LOGIN_LINK_RESULT'],
 };
 

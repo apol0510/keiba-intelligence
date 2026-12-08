@@ -955,13 +955,18 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
   </script>
 
   <script>
-    // 料金ページへのリンクのクリック（GA4・PII なし。docs/measurements/FUNNEL_2026_10.md）
-    import { trackFunnel, FUNNEL_EVENTS, isPricingHref, placementOf } from '../lib/analytics/funnelEvents.js';
+    // 料金ページ・無料会員登録へのリンクのクリック（GA4・PII なし。docs/measurements/FUNNEL_2026_10.md）
+    import { trackFunnel, FUNNEL_EVENTS, isPricingHref, placementOf, isRegisterHref, registerPlacementOf } from '../lib/analytics/funnelEvents.js';
     document.addEventListener('click', (e) => {
       const t = e.target;
       const link = t && typeof t.closest === 'function' ? t.closest('a[href]') : null;
-      if (!link || !isPricingHref(link.getAttribute('href'), window.location.origin)) return;
-      trackFunnel(FUNNEL_EVENTS.PRICING_LINK_CLICK, { placement: placementOf(link) });
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (isPricingHref(href, window.location.origin)) {
+        trackFunnel(FUNNEL_EVENTS.PRICING_LINK_CLICK, { placement: placementOf(link) });
+      } else if (isRegisterHref(href, window.location.origin)) {
+        trackFunnel(FUNNEL_EVENTS.REGISTER_LINK_CLICK, { placement: registerPlacementOf(link) });
+      }
     }, { capture: true });
   </script>
 

@@ -20,6 +20,8 @@
 export const FUNNEL_EVENTS = Object.freeze({
   /** 料金ページへのリンクを押した `{placement}` */
   PRICING_LINK_CLICK: 'ki_pricing_link_click',
+  /** 無料会員登録（/register）へのリンクを押した `{placement}`（2026-12-08・KAO 31f6ba2d） */
+  REGISTER_LINK_CLICK: 'ki_register_link_click',
   /** 無料登録フォームの結果 `{result: sent|resent|already|mismatch|error}` */
   SIGNUP_RESULT: 'ki_signup_result',
   /** 登録後の画面で「確認メールを再送」を押した結果 `{result: sent|error}`（SIGNUP_COMPLETION_2026_10.md） */
@@ -113,6 +115,38 @@ export function isPricingHref(href, origin) {
   try {
     const u = new URL(href, origin);
     return u.origin === origin && /^\/pricing\/?$/.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 無料会員登録へのリンクがどこにあったか（固定の列挙値・2026-12-08・KAO 31f6ba2d）。
+ * それまでは「無料予想 → /register」を page_referrer でしか数えられず、どの導線が押されたか分からなかった。
+ * placementOf（明示 → nav → footer）に加え、予想ページの各レース下の登録案内・AI チャットを見分ける。
+ * @param {Element} link
+ */
+export function registerPlacementOf(link) {
+  const base = placementOf(link);
+  if (base !== 'body') return base;
+  try {
+    if (link.closest('.rp-upsell-free')) return 'race_upsell';
+    if (link.closest('#ai-chat-widget')) return 'ai_chat';
+    const cta = link.closest('[data-cta]');
+    if (cta) {
+      const v = cta.getAttribute('data-cta') || '';
+      if (VALUE_RE.test(v)) return v;
+    }
+  } catch { /* 古いブラウザ */ }
+  return 'body';
+}
+
+/** `/register` 宛ての同一サイト内リンクか（クエリ・ハッシュ付きを含む）。 */
+export function isRegisterHref(href, origin) {
+  if (typeof href !== 'string' || !href) return false;
+  try {
+    const u = new URL(href, origin);
+    return u.origin === origin && /^\/register\/?$/.test(u.pathname);
   } catch {
     return false;
   }
