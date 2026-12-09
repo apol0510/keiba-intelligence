@@ -117,32 +117,32 @@ const description = `${monthName}の競馬予想的中実績。${combinedStats ?
         <!-- 月間統計サマリー -->
         <section class="monthly-summary">
           <h2>🎯 月間統計</h2>
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-label">開催日数</div>
-              <div class="stat-value">{combinedStats.days}日</div>
-              <div class="stat-detail">
+          <div class="rs-hero rs-hero__grid">
+            <div class="rs-hero__tile">
+              <div class="rs-hero__label">開催日数</div>
+              <div class="rs-hero__value">{combinedStats.days}日</div>
+              <div class="rs-hero__sub">
                 {nankanStats && `南関${nankanStats.days}日`}
                 {nankanStats && jraStats && ' + '}
                 {jraStats && `中央${jraStats.days}日`}
               </div>
             </div>
-            <div class="stat-card">
-              <div class="stat-label">的中率</div>
-              <div class="stat-value">{combinedStats.hitRate}%</div>
-              <div class="stat-detail">{combinedStats.hitRaces}/{combinedStats.totalRaces}R</div>
+            <div class="rs-hero__tile">
+              <div class="rs-hero__label">的中率</div>
+              <div class="rs-hero__value">{combinedStats.hitRate}%</div>
+              <div class="rs-hero__sub">{combinedStats.hitRaces}/{combinedStats.totalRaces}R</div>
             </div>
-            <div class="stat-card">
-              <div class="stat-label">回収率</div>
-              <div class="stat-value">{combinedStats.returnRate}%</div>
-              <div class="stat-detail">
+            <div class="rs-hero__tile">
+              <div class="rs-hero__label">回収率</div>
+              <div class="rs-hero__value rs-hero__value--rate">{combinedStats.returnRate}%</div>
+              <div class="rs-hero__sub">
                 {combinedStats.profit >= 0 ? '+' : ''}¥{combinedStats.profit.toLocaleString()}
               </div>
             </div>
-            <div class="stat-card">
-              <div class="stat-label">投資額</div>
-              <div class="stat-value">¥{combinedStats.betAmount.toLocaleString()}</div>
-              <div class="stat-detail">払戻 ¥{combinedStats.totalPayout.toLocaleString()}</div>
+            <div class="rs-hero__tile">
+              <div class="rs-hero__label">投資額</div>
+              <div class="rs-hero__value">¥{combinedStats.betAmount.toLocaleString()}</div>
+              <div class="rs-hero__sub">払戻 ¥{combinedStats.totalPayout.toLocaleString()}</div>
             </div>
           </div>
         </section>

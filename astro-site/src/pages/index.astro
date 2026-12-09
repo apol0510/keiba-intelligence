@@ -27,6 +27,7 @@ const totals = combinedTotals(archiveNankan, archiveJra);
 // 最新の的中結果（南関・中央）。回収率は月間累積回収率（月初からその開催日まで・MK 2026-12-09・AK と同じ仕様）。
 // 表示の丸めは実績の月ページ上部の「月間回収率」と同じ（南関 Number(toFixed(1))・中央 toFixed(1)）＝最新の日の値はそれと一致する。
 // 的中レースだけを並べる（的中 0 の日は出さない）。
+const TOP_HITS_SHOWN = 8; // 多い日はカードの高さを揃えるため 8 レースまで並べ、残りは件数で実績の月ページへ案内する
 function latestShowcase(archive, category) {
   const entry = latestEntry(archive);
   if (!entry) return null;
@@ -49,7 +50,8 @@ function latestShowcase(archive, category) {
     hitRate: Number(entry.hitRate) || 0,
     recoveryRate: raw == null ? null : category === 'jra' ? raw.toFixed(1) : Number(raw.toFixed(1)),
     totalPayout: Number(entry.totalPayout) || 0,
-    hits,
+    hits: hits.slice(0, TOP_HITS_SHOWN),
+    moreHits: Math.max(0, hits.length - TOP_HITS_SHOWN),
     archiveHref: `/archive/${category}/${year}/${month}`,
   };
 }
@@ -135,36 +137,37 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
         <h2 class="section-title text-center">🏆 最新の的中結果</h2>
         <div class="latest-hits-grid">
           {latestShowcases.map((s) => (
-            <article class={`latest-hits-card card latest-hits-card--${s.category}`}>
-              <header class="latest-hits-head">
-                <span class="latest-hits-cat">{s.categoryLabel}</span>
-                <span class="latest-hits-date">{s.dateLabel} {s.venueLabel}</span>
-              </header>
-              <div class="latest-hits-stats">
-                <div class="lh-stat">
-                  <span class="lh-label">🎯 的中率</span>
-                  <span class="lh-value">{s.hitRate}%</span>
-                </div>
-                {s.recoveryRate != null && (
-                  <div class="lh-stat">
-                    <span class="lh-label">📈 月間累積回収率</span>
-                    <span class="lh-value lh-rate">{s.recoveryRate}%</span>
+            <article class={`latest-hits-card latest-hits-card--${s.category}`}>
+              <div class="rs-hero latest-hits-hero">
+                <div class="rs-hero__kicker">🏆 {s.categoryLabel}　{s.dateLabel} {s.venueLabel}</div>
+                <div class="latest-hits-hero__grid">
+                  {s.recoveryRate != null && (
+                    <div class="rs-hero__tile">
+                      <div class="rs-hero__label">📈 月間累積回収率</div>
+                      <div class="rs-hero__value rs-hero__value--rate">{s.recoveryRate}%</div>
+                    </div>
+                  )}
+                  <div class="rs-hero__tile">
+                    <div class="rs-hero__label">💰 合計配当</div>
+                    <div class="rs-hero__value rs-hero__value--gold">¥{s.totalPayout.toLocaleString()}</div>
                   </div>
-                )}
-                <div class="lh-stat">
-                  <span class="lh-label">💰 合計配当</span>
-                  <span class="lh-value lh-yen">¥{s.totalPayout.toLocaleString()}</span>
+                  <div class="rs-hero__tile">
+                    <div class="rs-hero__label">🎯 的中率</div>
+                    <div class="rs-hero__value">{s.hitRate}%</div>
+                  </div>
                 </div>
               </div>
-              <ul class="latest-hits-list">
+              <ul class="rs-races latest-hits-list">
                 {s.hits.map((h) => (
-                  <li class="lh-race">
-                    <span class="lh-race-no">{h.label}</span>
-                    <span class="lh-race-name">{h.name}</span>
-                    <span class="lh-badge">✅ 的中</span>
-                    {h.payout > 0 && <span class="lh-payout">¥{h.payout.toLocaleString()}</span>}
+                  <li class="rs-race">
+                    <span class="rs-race-badge">{h.label}</span>
+                    <span class="rs-race__name">{h.name}</span>
+                    {h.payout > 0 && <span class="rs-gold rs-race__payout">¥{h.payout.toLocaleString()}</span>}
                   </li>
                 ))}
+                {s.moreHits > 0 && (
+                  <li class="latest-hits-extra"><a href={s.archiveHref}>＋ほか {s.moreHits} レースも的中</a></li>
+                )}
               </ul>
               <a class="latest-hits-more" href={s.archiveHref}>{s.categoryLabel}の的中実績を見る →</a>
             </article>
@@ -485,7 +488,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
       font-size: 0.875rem;
     }
 
-    /* 最新の的中結果 */
+    /* 最新の的中結果（共通デザインは styles/results-theme.scss） */
     .latest-hits {
       padding: var(--spacing-2xl) 0 0;
     }
@@ -494,6 +497,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: var(--spacing-lg);
+      align-items: start;
     }
 
     .latest-hits-card {
@@ -501,119 +505,56 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
       flex-direction: column;
       gap: var(--spacing-md);
       min-width: 0;
-    }
-
-    .latest-hits-head {
-      display: flex;
-      align-items: baseline;
-      gap: var(--spacing-sm);
-      flex-wrap: wrap;
-    }
-
-    .latest-hits-cat {
-      font-weight: 800;
-      font-size: 1.25rem;
-      color: var(--text-primary);
-    }
-
-    .latest-hits-date {
-      font-weight: 700;
-      color: #b45309;
-    }
-
-    .latest-hits-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--spacing-sm);
-    }
-
-    .lh-stat {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: var(--spacing-sm) var(--spacing-md);
+      padding: 14px;
+      background: #ffffff;
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      flex: 1 1 120px;
+      border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
     }
 
-    .lh-label {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
+    .latest-hits-hero {
+      padding: 18px;
     }
 
-    .lh-value {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #2563eb;
+    .latest-hits-extra {
+      text-align: center;
+      padding: 8px;
+
+      a {
+        font-weight: 700;
+        color: #166534;
+        text-decoration: none;
+      }
     }
 
-    .lh-rate {
-      color: #7c3aed;
+    .latest-hits-hero__grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
     }
 
-    .lh-yen {
-      color: #b45309;
-    }
-
-    .latest-hits-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .lh-race {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-sm);
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      min-width: 0;
-    }
-
-    .lh-race-no {
-      font-weight: 800;
-      white-space: nowrap;
-      color: var(--text-primary);
-    }
-
-    .lh-race-name {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    .lh-badge {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #059669;
-      white-space: nowrap;
-    }
-
-    .lh-payout {
-      font-weight: 800;
-      color: #b45309;
-      white-space: nowrap;
+    .latest-hits-hero__grid .rs-hero__value {
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
     }
 
     .latest-hits-more {
       margin-top: auto;
+      align-self: flex-end;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1e3a8a;
       font-weight: 700;
-      text-align: right;
+      text-decoration: none;
     }
 
     @media (max-width: 640px) {
       .latest-hits-grid {
         grid-template-columns: 1fr;
+      }
+
+      .latest-hits-hero__grid .rs-hero__value {
+        font-size: 1.15rem;
       }
     }
 

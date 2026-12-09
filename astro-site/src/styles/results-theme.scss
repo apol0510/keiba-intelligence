@@ -1,0 +1,342 @@
+/*
+ * 実績ページ共通のデザイン（MK 2026-12-09「配色が見ずらい 特に黄色 全体を改善して」）
+ *
+ * - 月間 / 通算のサマリーは濃紺→紫の帯に白い数字。回収率はミント、配当は金色（暗い背景で黄色を映えさせる）。
+ * - 白い背景の上の配当は「金色のバッジ＋濃い茶の文字」（黄色の文字を白背景に直接置かない）。
+ * - 的中率・月間累積回収率はチップで並べる。
+ * 色の正本はこのファイル。ページ側で同じ色を書き足さない。
+ */
+
+:root {
+  --rs-hero-bg: linear-gradient(135deg, #0b1533 0%, #1e3a8a 55%, #5b21b6 100%);
+  --rs-hero-glow: radial-gradient(120% 140% at 100% 0%, rgba(250, 204, 21, 0.18) 0%, rgba(250, 204, 21, 0) 55%);
+  --rs-mint: #6ee7b7;
+  --rs-gold-text: linear-gradient(180deg, #fef3c7 0%, #fcd34d 45%, #f59e0b 100%);
+  --rs-gold-pill: linear-gradient(135deg, #fef3c7 0%, #fde68a 45%, #fbbf24 100%);
+  --rs-gold-ink: #78350f;
+  --rs-gold-border: #f59e0b;
+  --rs-navy: #0f2a5f;
+  --rs-hit-bg: #dcfce7;
+  --rs-hit-ink: #166534;
+  --rs-rate-bg: #ede9fe;
+  --rs-rate-ink: #5b21b6;
+}
+
+/* ── サマリーの帯 ───────────────────────────── */
+.rs-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--rs-hero-glow), var(--rs-hero-bg);
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+}
+
+.rs-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 14px;
+}
+
+.rs-hero__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rs-hero__tile {
+  min-width: 0;
+  padding: 16px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: center;
+}
+
+.rs-hero__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 6px;
+}
+
+.rs-hero__value {
+  font-family: var(--font-num);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.rs-hero__value--rate {
+  color: var(--rs-mint);
+}
+
+.rs-hero__value--gold {
+  background: var(--rs-gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(251, 191, 36, 0.35));
+}
+
+.rs-hero__foot {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .rs-hero__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── 金色の配当バッジ（白背景の上） ───────────────── */
+.rs-gold {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--rs-gold-pill);
+  border: 1px solid var(--rs-gold-border);
+  color: var(--rs-gold-ink);
+  font-family: var(--font-num);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
+}
+
+.rs-gold--lg {
+  padding: 6px 16px;
+  font-size: 1.15rem;
+}
+
+/* ── チップ ─────────────────────────────── */
+.rs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rs-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  b {
+    font-family: var(--font-num);
+    font-size: 1rem;
+    font-weight: 800;
+  }
+}
+
+.rs-chip--hit {
+  background: var(--rs-hit-bg);
+  color: var(--rs-hit-ink);
+}
+
+.rs-chip--rate {
+  background: var(--rs-rate-bg);
+  color: var(--rs-rate-ink);
+}
+
+/* ── レース番号のバッジ ─────────────────────────── */
+.rs-race-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5em;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--rs-navy);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.rs-hit-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--rs-hit-bg);
+  color: var(--rs-hit-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ── 日別カード（実績の月ページ） ───────────────────── */
+.rs-day {
+  margin-bottom: var(--spacing-lg);
+  padding: clamp(16px, 2.4vw, 24px);
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.rs-day__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  margin-bottom: 12px;
+
+  &:hover .rs-day__more {
+    background: #1e3a8a;
+    color: #ffffff;
+  }
+}
+
+.rs-day__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rs-day__date {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--rs-navy);
+}
+
+.rs-day__venue {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.rs-day__more {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #1e3a8a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rs-day__chips {
+  margin-bottom: 14px;
+}
+
+.rs-races {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rs-race {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #22c55e;
+}
+
+.rs-race__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-race__payout {
+  font-size: 1.05rem;
+  min-width: 6.2em;
+  justify-content: flex-end;
+}
+
+.rs-races__empty {
+  padding: var(--spacing-md);
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .rs-day__date {
+    font-size: 1.25rem;
+  }
+
+  .rs-race {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .rs-race__name {
+    order: 3;
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  .rs-race__payout {
+    margin-left: auto;
+  }
+}
+
+/* ── 月ページの見出し ─────────────────────────── */
+.rs-page-head {
+  margin-bottom: var(--spacing-lg);
+
+  .rs-page-head__crumb {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary-start);
+    text-decoration: none;
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 3.2vw, 2rem);
+    font-weight: 800;
+    color: var(--rs-navy);
+  }
+}
+
+.rs-hero__sub {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* グリッドそのものを帯にするとき（class="rs-hero rs-hero__grid"） */
+.rs-hero.rs-hero__grid {
+  margin-bottom: var(--spacing-xl);
+}
