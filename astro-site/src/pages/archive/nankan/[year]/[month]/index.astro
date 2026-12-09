@@ -246,7 +246,7 @@ const pageDescription = monthData.length > 0
   .summary-card {
     text-align: center;
     padding: var(--spacing-lg);
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--bg-muted);
     border-radius: var(--radius-md);
 
     .summary-label {
@@ -262,21 +262,21 @@ const pageDescription = monthData.length > 0
       color: var(--text-primary);
 
       &.highlight {
-        color: #60a5fa;
+        color: #1d4ed8;
       }
 
       &.profit {
-        color: #10b981;
+        color: #047857;
       }
 
       &.loss {
-        color: #ef4444;
+        color: #b91c1c;
       }
 
-      /* 配当（黄色強調・収益訴求） */
+      /* 配当（濃い琥珀で強調・白背景で読める濃さ） */
       &.payout-yen {
-        color: #fbbf24;
-        text-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+        color: #b45309;
+        text-shadow: none;
       }
     }
   }
@@ -315,7 +315,7 @@ const pageDescription = monthData.length > 0
 
   .day-header {
     padding: var(--spacing-lg);
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--bg-muted);
     border-bottom: 1px solid var(--border-color);
 
     h2 {
@@ -328,7 +328,7 @@ const pageDescription = monthData.length > 0
 
       .day-date {
         font-weight: 800;
-        color: #60a5fa;
+        color: #1d4ed8;
       }
 
       .day-venue {
@@ -340,9 +340,9 @@ const pageDescription = monthData.length > 0
       .day-detail-link {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #60a5fa;
+        color: #1d4ed8;
         margin-left: auto;
-        opacity: 0.6;
+        opacity: 0.85;
         transition: opacity 0.2s ease;
       }
     }
@@ -358,23 +358,23 @@ const pageDescription = monthData.length > 0
       color: var(--text-secondary);
 
       &.hit-rate {
-        color: #10b981;
+        color: #047857;
         font-weight: 700;
       }
 
       &.profit {
-        color: #10b981;
+        color: #047857;
         font-weight: 700;
       }
 
       &.loss {
-        color: #ef4444;
+        color: #b91c1c;
         font-weight: 600;
       }
 
-      /* 配当（黄色強調・収益訴求） */
+      /* 配当（濃い琥珀で強調・白背景で読める濃さ） */
       &.payout-yen {
-        color: #fbbf24;
+        color: #b45309;
         font-weight: 800;
       }
     }
@@ -393,19 +393,19 @@ const pageDescription = monthData.length > 0
     align-items: center;
     gap: var(--spacing-md);
     padding: var(--spacing-md) var(--spacing-lg);
-    background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(15, 23, 42, 0.6) 100%);
-    border: 1px solid rgba(100, 116, 139, 0.3);
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
     border-radius: var(--radius-md);
     transition: all var(--transition-normal);
 
     &:hover {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(15, 23, 42, 0.75) 100%);
+      background: #d1fae5;
       border-color: rgba(16, 185, 129, 0.5);
     }
 
     .race-number {
       font-weight: 800;
-      color: #fbbf24;
+      color: var(--text-primary);
       min-width: 50px;
     }
 
@@ -421,24 +421,24 @@ const pageDescription = monthData.length > 0
       align-items: center;
       gap: 6px;
       padding: 0.6rem 1.3rem;
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: #ffffff;
+      border: 1px solid #6ee7b7;
       border-radius: 999px;
-      color: #6ee7b7;
+      color: #047857;
       font-weight: 700;
       font-size: 0.85rem;
       backdrop-filter: blur(8px) saturate(160%);
       -webkit-backdrop-filter: blur(8px) saturate(160%);
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: none;
       white-space: nowrap;
     }
 
-    /* 配当（黄色強調・収益訴求） */
+    /* 配当（濃い琥珀で強調・白背景で読める濃さ） */
     .payout {
       font-weight: 800;
-      color: #fbbf24;
+      color: #b45309;
       font-size: 1.2rem;
-      text-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+      text-shadow: none;
       margin-left: var(--spacing-sm);
     }
   }

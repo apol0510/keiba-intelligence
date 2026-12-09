@@ -287,14 +287,15 @@ const pageDescription = `中央競馬（JRA）の的中実績アーカイブ。�
 
   .month-stats {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-md);
     margin-bottom: var(--spacing-lg);
   }
 
   .stat-item {
     text-align: center;
-    background: rgba(0, 0, 0, 0.2);
+    min-width: 0;
+    background: var(--bg-muted);
     padding: var(--spacing-md);
     border-radius: var(--radius-md);
 
@@ -308,20 +309,21 @@ const pageDescription = `中央競馬（JRA）の的中実績アーカイブ。�
     }
 
     .stat-value {
-      font-size: 1.5rem;
+      font-size: clamp(1.15rem, 1.6vw + 0.5rem, 1.5rem);
       font-weight: 800;
+      white-space: nowrap;
       color: var(--text-primary);
 
       &.highlight {
-        color: #60a5fa;
+        color: #1d4ed8;
       }
 
       &.profit {
-        color: #10b981;
+        color: #047857;
       }
 
       &.loss {
-        color: #ef4444;
+        color: #b91c1c;
       }
     }
   }
@@ -403,11 +405,11 @@ const pageDescription = `中央競馬（JRA）の的中実績アーカイブ。�
   .results-notice {
     margin-top: 2rem;
     padding: 1rem 1.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--border-color);
 
     p {
       font-size: 0.75rem;
-      color: rgba(148, 163, 184, 0.6);
+      color: var(--text-tertiary);
       line-height: 1.7;
       margin: 0;
     }
