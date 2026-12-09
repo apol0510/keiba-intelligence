@@ -16,16 +16,51 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import archiveNankan from '../data/archiveResults.json';
 import archiveJra from '../data/archiveResultsJra.json';
 import { combinedTotals, formatPercent, formatCount } from '../lib/stats/archiveTotals.js';
+import { monthToDateRate, latestEntry } from '../lib/stats/monthToDateRecovery.js';
+import { sortRacesByVenueAndNumber } from '../utils/sortRaces.js';
 
 export const prerender = true;
 
 // ⚠️ archive の蓄積に依存する時点値。恒久的な保証値ではない。
 const totals = combinedTotals(archiveNankan, archiveJra);
+
+// 最新の的中結果（南関・中央）。回収率は月間累積回収率（月初からその開催日まで・MK 2026-12-09・AK と同じ仕様）。
+// 表示の丸めは実績の月ページ上部の「月間回収率」と同じ（南関 Number(toFixed(1))・中央 toFixed(1)）＝最新の日の値はそれと一致する。
+// 的中レースだけを並べる（的中 0 の日は出さない）。
+const TOP_HITS_SHOWN = 8; // 多い日はカードの高さを揃えるため 8 レースまで並べ、残りは件数で実績の月ページへ案内する
+function latestShowcase(archive, category) {
+  const entry = latestEntry(archive);
+  if (!entry) return null;
+  const races = (entry.races || []).filter((race) => race.isHit);
+  if (races.length === 0) return null;
+  const sorted = category === 'jra' ? sortRacesByVenueAndNumber(races, entry.venues) : races;
+  const hits = sorted.map((race) => {
+    const label = race.venue ? `${race.venue}${race.raceNumber}R` : `${race.raceNumber}R`;
+    const name = String(race.displayName || race.raceName || '').trim();
+    const payout = Number(race.payouts?.umatan?.[0]?.payout || race.umatan?.payout) || 0;
+    return { label, name: name && name !== label ? name : '', payout };
+  });
+  const raw = monthToDateRate(archive, entry.date);
+  const [year, month, day] = entry.date.split('-');
+  return {
+    category,
+    categoryLabel: category === 'jra' ? '中央競馬' : '南関競馬',
+    dateLabel: `${Number(month)}月${Number(day)}日`,
+    venueLabel: category === 'jra' ? entry.venue : `${entry.venue}競馬`,
+    hitRate: Number(entry.hitRate) || 0,
+    recoveryRate: raw == null ? null : category === 'jra' ? raw.toFixed(1) : Number(raw.toFixed(1)),
+    totalPayout: Number(entry.totalPayout) || 0,
+    hits: hits.slice(0, TOP_HITS_SHOWN),
+    moreHits: Math.max(0, hits.length - TOP_HITS_SHOWN),
+    archiveHref: `/archive/${category}/${year}/${month}`,
+  };
+}
+const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase(archiveJra, 'jra')].filter(Boolean);
 ---
 
 <BaseLayout
-  title="ホーム"
-  description="南関東4場と中央競馬（JRA全10場）の全レース馬柱・過去走・AI短評・展開予想を登録不要で無料公開。印は無料会員、馬単の買い目は月額プランで提供します。"
+  title="競馬AI予想【無料】中央競馬・南関競馬の全レース"
+  description="中央競馬（JRA全10場）と南関東4場の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで毎日無料公開。無料会員は印も、月額プレミアムはAI指数と馬単の買い目も見られます。"
 >
   <!-- 運営者・サイトの構造化データ（/about と同じ単一源・lib/seo/serviceScope.js） -->
   <script type="application/ld+json" set:html={renderJsonLd(buildAboutJsonLd())} />
@@ -94,6 +129,53 @@ const totals = combinedTotals(archiveNankan, archiveJra);
       </div>
     </div>
   </section>
+
+  <!-- 最新の的中結果（南関・中央）。回収率は月間累積回収率（MK 2026-12-09） -->
+  {latestShowcases.length > 0 && (
+    <section class="latest-hits">
+      <div class="container">
+        <h2 class="section-title text-center">🏆 最新の的中結果</h2>
+        <div class="latest-hits-grid">
+          {latestShowcases.map((s) => (
+            <article class={`latest-hits-card latest-hits-card--${s.category}`}>
+              <div class="rs-hero latest-hits-hero">
+                <div class="rs-hero__kicker">🏆 {s.categoryLabel}　{s.dateLabel} {s.venueLabel}</div>
+                <div class="latest-hits-hero__grid">
+                  {s.recoveryRate != null && (
+                    <div class="rs-hero__tile">
+                      <div class="rs-hero__label">📈 月間累積回収率</div>
+                      <div class="rs-hero__value rs-hero__value--rate">{s.recoveryRate}%</div>
+                    </div>
+                  )}
+                  <div class="rs-hero__tile">
+                    <div class="rs-hero__label">💰 合計配当</div>
+                    <div class="rs-hero__value rs-hero__value--pay">¥{s.totalPayout.toLocaleString()}</div>
+                  </div>
+                  <div class="rs-hero__tile">
+                    <div class="rs-hero__label">🎯 的中率</div>
+                    <div class="rs-hero__value">{s.hitRate}%</div>
+                  </div>
+                </div>
+              </div>
+              <ul class="rs-races latest-hits-list">
+                {s.hits.map((h) => (
+                  <li class="rs-race">
+                    <span class="rs-race-badge">{h.label}</span>
+                    <span class="rs-race__name">{h.name}</span>
+                    {h.payout > 0 && <span class="rs-pay rs-race__payout">¥{h.payout.toLocaleString()}</span>}
+                  </li>
+                ))}
+                {s.moreHits > 0 && (
+                  <li class="latest-hits-extra"><a href={s.archiveHref}>＋ほか {s.moreHits} レースも的中</a></li>
+                )}
+              </ul>
+              <a class="latest-hits-more" href={s.archiveHref}>{s.categoryLabel}の的中実績を見る →</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- 特徴セクション -->
   <section class="features">
@@ -190,10 +272,10 @@ const totals = combinedTotals(archiveNankan, archiveJra);
             大井・川崎・船橋・浦和の南関東4競馬場に完全対応。地方競馬の特性を熟知したAIが毎日予想を提供します。
           </p>
           <ul class="venue-tracks">
-            <li>🏟️ 大井競馬場（東京）</li>
-            <li>🏟️ 川崎競馬場（神奈川）</li>
-            <li>🏟️ 船橋競馬場（千葉）</li>
-            <li>🏟️ 浦和競馬場（埼玉）</li>
+            <li>🏟️ <a href="/free-prediction/ooi">大井競馬場（東京）</a></li>
+            <li>🏟️ <a href="/free-prediction/kawasaki">川崎競馬場（神奈川）</a></li>
+            <li>🏟️ <a href="/free-prediction/funabashi">船橋競馬場（千葉）</a></li>
+            <li>🏟️ <a href="/free-prediction/urawa">浦和競馬場（埼玉）</a></li>
           </ul>
           <div class="venue-cta">
             <a href="/prediction/nankan" class="btn btn-primary w-full">南関の予想を見る（無料）</a>
@@ -212,9 +294,9 @@ const totals = combinedTotals(archiveNankan, archiveJra);
             東京・中山・京都・阪神など全国10場のJRA競馬場に対応。G1レースから一般レースまで、全レースAI予想を提供します。
           </p>
           <ul class="venue-tracks">
-            <li>🏟️ 東京・中山（関東）</li>
-            <li>🏟️ 京都・阪神（関西）</li>
-            <li>🏟️ 中京・小倉・新潟・福島・札幌・函館</li>
+            <li>🏟️ <a href="/free-prediction/tokyo">東京</a>・<a href="/free-prediction/nakayama">中山</a>（関東）</li>
+            <li>🏟️ <a href="/free-prediction/kyoto">京都</a>・<a href="/free-prediction/hanshin">阪神</a>（関西）</li>
+            <li>🏟️ <a href="/free-prediction/chukyo">中京</a>・<a href="/free-prediction/kokura">小倉</a>・<a href="/free-prediction/niigata">新潟</a>・<a href="/free-prediction/fukushima">福島</a>・<a href="/free-prediction/sapporo">札幌</a>・<a href="/free-prediction/hakodate">函館</a></li>
           </ul>
           <div class="venue-cta">
             <a href="/prediction/jra" class="btn btn-primary w-full">中央の予想を見る（無料）</a>
@@ -404,6 +486,76 @@ const totals = combinedTotals(archiveNankan, archiveJra);
     .stat-label {
       color: var(--text-secondary);
       font-size: 0.875rem;
+    }
+
+    /* 最新の的中結果（共通デザインは styles/results-theme.scss） */
+    .latest-hits {
+      padding: var(--spacing-2xl) 0 0;
+    }
+
+    .latest-hits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: var(--spacing-lg);
+      align-items: start;
+    }
+
+    .latest-hits-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+      min-width: 0;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .latest-hits-hero {
+      padding: 18px;
+    }
+
+    .latest-hits-extra {
+      text-align: center;
+      padding: 8px;
+
+      a {
+        font-weight: 700;
+        color: #166534;
+        text-decoration: none;
+      }
+    }
+
+    .latest-hits-hero__grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .latest-hits-hero__grid .rs-hero__value {
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+    }
+
+    .latest-hits-more {
+      margin-top: auto;
+      align-self: flex-end;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 640px) {
+      .latest-hits-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .latest-hits-hero__grid .rs-hero__value {
+        font-size: 1.15rem;
+      }
     }
 
     /* 特徴セクション */
@@ -615,6 +767,12 @@ const totals = combinedTotals(archiveNankan, archiveJra);
       padding: var(--spacing-xs) 0;
       color: var(--text-secondary);
       font-size: 0.875rem;
+    }
+
+    .venue-tracks a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     .venue-cta {

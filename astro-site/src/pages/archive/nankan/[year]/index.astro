@@ -127,25 +127,25 @@ const pageDescription = yearData.length > 0
           {/* 年間サマリー統計 */}
           <section class="summary-section">
             <h2>年間サマリー</h2>
-            <div class="summary-grid">
-              <div class="summary-card">
-                <div class="summary-label">開催日数</div>
-                <div class="summary-value">{yearStats.totalDays}日</div>
+            <div class="rs-hero rs-hero__grid">
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">開催日数</div>
+                <div class="rs-hero__value">{yearStats.totalDays}日</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">年間的中率</div>
-                <div class="summary-value highlight">{yearStats.hitRate}%</div>
-                <div class="summary-detail">{yearStats.totalHitRaces}/{yearStats.totalRaces}R</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">年間的中率</div>
+                <div class="rs-hero__value">{yearStats.hitRate}%</div>
+                <div class="rs-hero__sub">{yearStats.totalHitRaces}/{yearStats.totalRaces}R</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">年間回収率</div>
-                <div class={`summary-value ${parseFloat(yearStats.returnRate) >= 100 ? 'profit' : 'loss'}`}>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">年間回収率</div>
+                <div class="rs-hero__value rs-hero__value--rate">
                   {yearStats.returnRate}%
                 </div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">年間合計配当</div>
-                <div class="summary-value profit">¥{(Number(yearStats.totalPayout) || 0).toLocaleString()}</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">年間合計配当</div>
+                <div class="rs-hero__value rs-hero__value--pay">¥{(Number(yearStats.totalPayout) || 0).toLocaleString()}</div>
               </div>
             </div>
           </section>
@@ -271,12 +271,12 @@ const pageDescription = yearData.length > 0
       color: var(--text-secondary);
 
       a {
-        color: #60a5fa;
+        color: #1d4ed8;
         text-decoration: none;
         transition: color var(--transition-fast);
 
         &:hover {
-          color: #93c5fd;
+          color: #1e40af;
         }
       }
 
@@ -323,7 +323,7 @@ const pageDescription = yearData.length > 0
 
     &:hover {
       transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
     }
 
     .summary-label {
@@ -340,15 +340,15 @@ const pageDescription = yearData.length > 0
       margin-bottom: var(--spacing-xs);
 
       &.highlight {
-        color: #60a5fa;
+        color: #1d4ed8;
       }
 
       &.profit {
-        color: #10b981;
+        color: #047857;
       }
 
       &.loss {
-        color: #ef4444;
+        color: #b91c1c;
       }
     }
 
@@ -396,7 +396,7 @@ const pageDescription = yearData.length > 0
 
     &:hover {
       transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
     }
 
     .highlight-icon {
@@ -422,12 +422,12 @@ const pageDescription = yearData.length > 0
       font-size: 0.875rem;
 
       a {
-        color: #60a5fa;
+        color: #1d4ed8;
         text-decoration: none;
         transition: color var(--transition-fast);
 
         &:hover {
-          color: #93c5fd;
+          color: #1e40af;
         }
       }
     }
@@ -464,7 +464,7 @@ const pageDescription = yearData.length > 0
     &:hover {
       background: var(--bg-tertiary);
       transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
       border-color: rgba(96, 165, 250, 0.4);
     }
 
@@ -479,7 +479,7 @@ const pageDescription = yearData.length > 0
       .month-label {
         font-size: 1.5rem;
         font-weight: 700;
-        color: #60a5fa;
+        color: #1d4ed8;
       }
 
       .month-days {
@@ -510,15 +510,15 @@ const pageDescription = yearData.length > 0
           color: var(--text-primary);
 
           &.highlight {
-            color: #60a5fa;
+            color: #1d4ed8;
           }
 
           &.profit {
-            color: #10b981;
+            color: #047857;
           }
 
           &.loss {
-            color: #ef4444;
+            color: #b91c1c;
           }
         }
       }

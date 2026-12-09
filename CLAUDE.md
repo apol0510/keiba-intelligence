@@ -18,7 +18,9 @@
   `index.astro`・`layouts/BaseLayout.astro`・`pricing.astro`・`mypage.astro`・`register.astro`・`faq.astro`・`terms.astro`・`tokushoho.astro`・`contact.astro`・
   `prediction/*/index.astro`・`free-prediction/index.astro`・`components/newspaper/RaceDayBoard.astro`・`RaceNewspaper.astro`・`components/AIBettingSection.astro`・
   `AIChat.astro`・`netlify/functions/gemini-chat.js`（実績の語を含む行とその前後）。
-- 保護対象（計算）: `astro-site/src/lib/stats/archiveTotals.js`・`scripts/importResults.js`・`scripts/importResultsJra.js`・`scripts/rebuildArchive.js`・
+- 日別・最新の開催日の回収率は **月間累積回収率**（月初からその開催日までの払戻合計 ÷ 投資合計・MK 2026-12-09・decisions「2026-12-09 — 日別・最新の開催日の回収率を月間累積回収率にする…」）。
+  実績の月ページの日別カード・結果の月 / 日ページ・トップの「最新の的中結果」（南関・中央）が `src/lib/stats/monthToDateRecovery.js` を使う。日別の配当は日別カードに出さない。
+- 保護対象（計算）: `astro-site/src/lib/stats/archiveTotals.js`・`astro-site/src/lib/stats/monthToDateRecovery.js`・`scripts/importResults.js`・`scripts/importResultsJra.js`・`scripts/rebuildArchive.js`・
   `scripts/recalc-bet-points.mjs`・`src/utils/umatanHit.js`・`src/utils/mainRaceBetting.js`・`BET_POINT_LOGIC.md`。
 - 機械的保護: `astro-site/src/lib/stats/trackRecordFreeze.guard.test.mjs`（`npm run build` 内）が sha256 manifest と照合して不一致なら落ちる。
   🛑 manifest の更新は MK の明示指示を decisions.md に記録したときだけ（`approvals` に見出しを追記）。test を緩める・外す・manifest を AI の判断で書き換えることを禁止。

@@ -172,3 +172,29 @@ describe('無料予想ページの canonical とタイトル', () => {
     }
   });
 });
+
+describe('競馬AI指数とは（/ai-index・SEARCH_HUBS_2026_12.md §5）', () => {
+  const page = read('src/pages/ai-index.astro');
+
+  test('sitemap に載り、入口と同じ SSR ＋ CDN キャッシュで配信し、canonical は自分自身', () => {
+    assert.ok(STATIC_PATHS.includes('/ai-index'));
+    assert.match(page, /export const prerender = false;/);
+    assert.match(page, /applyHubCacheHeaders\(Astro\.response\.headers\)/);
+    assert.match(page, /canonicalPath=\{AI_INDEX_PATH\}/);
+  });
+
+  test('説明は ownIndexKi.js の項目どおり（近5走・上がり・同じ競馬場）で、FAQPage を出す', () => {
+    for (const w of ['近5走', '上がり', '同じ競馬場', '開催日より前に確定した情報だけ']) assert.ok(page.includes(w), w);
+    assert.match(page, /faqPageLd\(faq\)/);
+  });
+
+  test('実績の数値・指数の値・外部指数の名前を出さない', () => {
+    assert.doesNotMatch(page, /的中率|回収率|収支|払戻|コンピ/);
+  });
+
+  test('無料予想の一覧・競馬場別入口・有馬記念から内部リンクがある', () => {
+    for (const p of ['src/pages/free-prediction/index.astro', 'src/pages/free-prediction/[venue].astro', 'src/pages/g1/arima-kinen.astro']) {
+      assert.match(read(p), /href=\{AI_INDEX_PATH\}/, p);
+    }
+  });
+});

@@ -114,25 +114,25 @@ const pageDescription = venueData.length > 0
           {/* 通算統計 */}
           <section class="summary-section">
             <h2>通算統計</h2>
-            <div class="summary-grid">
-              <div class="summary-card">
-                <div class="summary-label">開催日数</div>
-                <div class="summary-value">{venueStats.totalDays}日</div>
+            <div class="rs-hero rs-hero__grid">
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">開催日数</div>
+                <div class="rs-hero__value">{venueStats.totalDays}日</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">通算的中率</div>
-                <div class="summary-value highlight">{venueStats.hitRate}%</div>
-                <div class="summary-detail">{venueStats.totalHitRaces}/{venueStats.totalRaces}R</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">通算的中率</div>
+                <div class="rs-hero__value">{venueStats.hitRate}%</div>
+                <div class="rs-hero__sub">{venueStats.totalHitRaces}/{venueStats.totalRaces}R</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">通算回収率</div>
-                <div class={`summary-value ${parseFloat(venueStats.returnRate) >= 100 ? 'profit' : 'loss'}`}>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">通算回収率</div>
+                <div class="rs-hero__value rs-hero__value--rate">
                   {venueStats.returnRate}%
                 </div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">通算合計配当</div>
-                <div class="summary-value profit">¥{venueStats.totalPayout.toLocaleString()}</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">通算合計配当</div>
+                <div class="rs-hero__value rs-hero__value--pay">¥{venueStats.totalPayout.toLocaleString()}</div>
               </div>
             </div>
           </section>
@@ -266,12 +266,12 @@ const pageDescription = venueData.length > 0
       color: var(--text-secondary);
 
       a {
-        color: #60a5fa;
+        color: #1d4ed8;
         text-decoration: none;
         transition: color var(--transition-fast);
 
         &:hover {
-          color: #93c5fd;
+          color: #1e40af;
         }
       }
 
@@ -303,7 +303,7 @@ const pageDescription = venueData.length > 0
         border-radius: var(--radius-sm);
         font-size: 0.875rem;
         font-weight: 600;
-        color: #60a5fa;
+        color: #1d4ed8;
       }
     }
   }
@@ -336,7 +336,7 @@ const pageDescription = venueData.length > 0
 
     &:hover {
       transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
     }
 
     .summary-label {
@@ -353,15 +353,15 @@ const pageDescription = venueData.length > 0
       margin-bottom: var(--spacing-xs);
 
       &.highlight {
-        color: #60a5fa;
+        color: #1d4ed8;
       }
 
       &.profit {
-        color: #10b981;
+        color: #047857;
       }
 
       &.loss {
-        color: #ef4444;
+        color: #b91c1c;
       }
     }
 
@@ -409,7 +409,7 @@ const pageDescription = venueData.length > 0
 
     &:hover {
       transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
     }
 
     .highlight-icon {
@@ -435,12 +435,12 @@ const pageDescription = venueData.length > 0
       font-size: 0.875rem;
 
       a {
-        color: #60a5fa;
+        color: #1d4ed8;
         text-decoration: none;
         transition: color var(--transition-fast);
 
         &:hover {
-          color: #93c5fd;
+          color: #1e40af;
         }
       }
     }
@@ -486,14 +486,14 @@ const pageDescription = venueData.length > 0
       flex-direction: column;
       align-items: center;
       padding: var(--spacing-md);
-      background: rgba(0, 0, 0, 0.2);
+      background: var(--bg-muted);
       border-radius: var(--radius-md);
       min-width: 80px;
 
       .date-day {
         font-size: 1.25rem;
         font-weight: 700;
-        color: #60a5fa;
+        color: #1d4ed8;
       }
 
       .date-year {
@@ -522,15 +522,15 @@ const pageDescription = venueData.length > 0
           color: var(--text-primary);
 
           &.highlight {
-            color: #60a5fa;
+            color: #1d4ed8;
           }
 
           &.profit {
-            color: #10b981;
+            color: #047857;
           }
 
           &.loss {
-            color: #ef4444;
+            color: #b91c1c;
           }
         }
       }

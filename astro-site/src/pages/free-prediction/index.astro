@@ -2,6 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { readdirSync, existsSync, statSync } from 'fs';
 import { join } from 'path';
+import { VENUE_HUBS, hubPath } from '../../lib/seo/venueHubs.js';
+import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
+import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 
 // 静的化（CDN即時配信）。データはbuild時に確定し、日次データpushの再ビルドで更新される。リクエスト依存なし。
 export const prerender = true;
@@ -61,8 +64,11 @@ const formatDate = (date: string | null): string => {
   return `${parseInt(m, 10)}月${parseInt(d, 10)}日`;
 };
 
-const pageTitle = '無料AI予想';
-const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想。XGBoost・LSTMによる高精度予想を毎日無料公開。';
+// 🔴 2026-12-05 CTR（docs/measurements/SEARCH_HUBS_2026_12.md）: 検索語「競馬 AI予想 無料」「中央競馬 AI予想 無料」「<場>競馬 AI予想 無料」に合わせる。
+const pageTitle = '競馬AI予想【無料】中央競馬・南関競馬 今日の全レース';
+const pageDescription = '中央競馬（JRA）と南関競馬（大井・川崎・船橋・浦和）の今日の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで無料公開。競馬場別のAI予想ページから最新の開催へ。';
+const nankanHubs = VENUE_HUBS.filter((h) => h.category === 'nankan');
+const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription}>
@@ -122,6 +128,24 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
         </div>
       </div>
     </div>
+
+    <section class="venue-hubs" aria-labelledby="venue-hubs-h">
+      <h2 id="venue-hubs-h" class="venue-hubs-title">競馬場別の AI 予想（無料）</h2>
+      <p class="venue-hubs-note">どの競馬場も、全レースを<a href={AI_INDEX_PATH}>近走重視の AI 指数</a>で評価しています。</p>
+      <p class="venue-hubs-group">南関競馬</p>
+      <ul class="venue-hubs-list">
+        {nankanHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+      </ul>
+      <p class="venue-hubs-group">中央競馬</p>
+      <ul class="venue-hubs-list">
+        {jraHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+      </ul>
+      <a class="g1-card" href={ARIMA_KINEN.path}>
+        <span class="g1-card-tag">G1 特集</span>
+        <span class="g1-card-title">{ARIMA_KINEN.name} {ARIMA_KINEN.year} AI予想</span>
+        <span class="g1-card-sub">{formatDate(ARIMA_KINEN.date)} 中山 芝{ARIMA_KINEN.distance}m・過去の結果と傾向</span>
+      </a>
+    </section>
 
     <div class="back-link">
       <a href="/">← トップページ</a>
@@ -224,6 +248,18 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
   .category-card.jra .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4); }
   .category-card.nankan .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
   .category-card.nankan .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4); }
+
+  .venue-hubs { margin-bottom: 3rem; padding: 2rem; background: var(--bg-secondary); border-radius: 16px; border: 1px solid rgba(100, 116, 139, 0.3); }
+  .venue-hubs-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 1rem; }
+  .venue-hubs-note { margin: -0.4rem 0 1rem; color: var(--text-secondary); }
+  .venue-hubs-group { margin: 1rem 0 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); }
+  .venue-hubs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .venue-hubs-list a { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid rgba(100, 116, 139, 0.4); background: var(--bg-muted); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+  .venue-hubs-list a:hover { border-color: #60a5fa; color: #60a5fa; }
+  .g1-card { display: grid; gap: 0.2rem; margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 12px; text-decoration: none; color: var(--text-primary); border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
+  .g1-card-tag { font-size: 0.75rem; font-weight: 800; color: #f59e0b; }
+  .g1-card-title { font-size: 1.15rem; font-weight: 800; }
+  .g1-card-sub { font-size: 0.85rem; color: var(--text-secondary); }
 
   .back-link { text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(100, 116, 139, 0.3); }
   .back-link a { color: #60a5fa; text-decoration: none; font-size: 1rem; margin: 0 0.5rem; }

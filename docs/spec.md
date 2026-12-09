@@ -203,6 +203,8 @@ devDependency: `netlify-cli ^23.5.0`。Node は `netlify.toml` で `NODE_VERSION
 3. **買い目・回収率フィールド契約**
    `betPointsPerRace` / `betAmount` / `totalPayout` / `returnRate` / `race.betType` / `race.betPoints`。
    恒等式 `returnRate = totalPayout / betAmount × 100` は `scripts/umatanHit.test.mjs` が検証する。
+   日別・最新の開催日に表示する回収率は **月間累積回収率**（月初からその開催日までの `totalPayout` 合計 ÷ `betAmount` 合計 × 100。最新の日＝月間回収率。
+   `src/lib/stats/monthToDateRecovery.js`・MK 2026-12-09・`docs/decisions.md` 同日）。日別カードに日別の配当は出さない。
 4. **的中判定の単一源**
    `checkUmatanHit` は `importResults.js` と `importResultsJra.js` の両方から共通利用する。判定ロジックを複製・分岐しない。
 5. **URL 契約**
