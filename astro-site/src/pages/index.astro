@@ -149,7 +149,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
                   )}
                   <div class="rs-hero__tile">
                     <div class="rs-hero__label">💰 合計配当</div>
-                    <div class="rs-hero__value rs-hero__value--gold">¥{s.totalPayout.toLocaleString()}</div>
+                    <div class="rs-hero__value rs-hero__value--pay">¥{s.totalPayout.toLocaleString()}</div>
                   </div>
                   <div class="rs-hero__tile">
                     <div class="rs-hero__label">🎯 的中率</div>
@@ -162,7 +162,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
                   <li class="rs-race">
                     <span class="rs-race-badge">{h.label}</span>
                     <span class="rs-race__name">{h.name}</span>
-                    {h.payout > 0 && <span class="rs-gold rs-race__payout">¥{h.payout.toLocaleString()}</span>}
+                    {h.payout > 0 && <span class="rs-pay rs-race__payout">¥{h.payout.toLocaleString()}</span>}
                   </li>
                 ))}
                 {s.moreHits > 0 && (

@@ -91,7 +91,7 @@ const pageDescription = monthData.length > 0
               </div>
               <div class="rs-hero__tile">
                 <div class="rs-hero__label">月間合計配当</div>
-                <div class="rs-hero__value rs-hero__value--gold">¥{monthStats.totalPayout.toLocaleString()}</div>
+                <div class="rs-hero__value rs-hero__value--pay">¥{monthStats.totalPayout.toLocaleString()}</div>
               </div>
               <div class="rs-hero__tile">
                 <div class="rs-hero__label">月間的中率</div>
@@ -147,7 +147,7 @@ const pageDescription = monthData.length > 0
                         <span class="rs-race-badge">{raceLabel}</span>
                         <span class="rs-race__name">{subName}</span>
                         <span class="rs-hit-mark">✓ 的中</span>
-                        {payout > 0 && <span class="rs-gold rs-race__payout">¥{payout.toLocaleString()}</span>}
+                        {payout > 0 && <span class="rs-pay rs-race__payout">¥{payout.toLocaleString()}</span>}
                       </li>
                     );
                   })}

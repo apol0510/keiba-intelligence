@@ -228,7 +228,7 @@ const jsonLd = {
       </div>
       <div class="rs-hero__tile">
         <div class="rs-hero__label">払戻額</div>
-        <div class="rs-hero__value rs-hero__value--gold">¥{(entry.totalPayout || 0).toLocaleString()}</div>
+        <div class="rs-hero__value rs-hero__value--pay">¥{(entry.totalPayout || 0).toLocaleString()}</div>
         <div class="rs-hero__sub">{(entry.totalPayout || 0) - (entry.betAmount || 0) >= 0 ? '+' : ''}¥{((entry.totalPayout || 0) - (entry.betAmount || 0)).toLocaleString()}</div>
       </div>
     </section>
