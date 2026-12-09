@@ -116,25 +116,22 @@ const pageDescription = `中央競馬（JRA）の的中実績アーカイブ。�
                 <div class="month-badge">{monthData.daysCount}日開催</div>
               </div>
 
-              <div class="month-stats">
-                <div class="stat-item">
-                  <div class="stat-label">的中率</div>
-                  <div class="stat-value highlight">{monthData.hitRate}%</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-label">回収率</div>
-                  <div class={`stat-value ${parseFloat(monthData.returnRate) >= 100 ? 'profit' : 'loss'}`}>
-                    {monthData.returnRate}%
+              <div class="rs-hero month-hero">
+                <div class="month-hero__grid">
+                  <div class="rs-hero__tile">
+                    <div class="rs-hero__label">回収率</div>
+                    <div class="rs-hero__value rs-hero__value--rate">{monthData.returnRate}%</div>
+                  </div>
+                  <div class="rs-hero__tile">
+                    <div class="rs-hero__label">合計配当</div>
+                    <div class="rs-hero__value rs-hero__value--pay">¥{monthData.totalPayout.toLocaleString()}</div>
                   </div>
                 </div>
-                <div class="stat-item">
-                  <div class="stat-label">的中レース</div>
-                  <div class="stat-value">{monthData.totalHitRaces}/{monthData.totalRaces}レース</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-label">合計配当</div>
-                  <div class="stat-value profit">¥{monthData.totalPayout.toLocaleString()}</div>
-                </div>
+              </div>
+
+              <div class="month-chips rs-chips">
+                <span class="rs-chip rs-chip--hit">的中率 <b>{monthData.hitRate}%</b></span>
+                <span class="rs-chip">的中 <b>{monthData.totalHitRaces}/{monthData.totalRaces}レース</b></span>
               </div>
 
               <div class="view-button">
@@ -285,47 +282,25 @@ const pageDescription = `中央競馬（JRA）の的中実績アーカイブ。�
     }
   }
 
-  .month-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-md);
-    margin-bottom: var(--spacing-lg);
+  .month-hero {
+    padding: 14px;
+    margin-bottom: var(--spacing-md);
+    border-radius: 16px;
+    box-shadow: none;
   }
 
-  .stat-item {
-    text-align: center;
-    min-width: 0;
-    background: var(--bg-muted);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-md);
+  .month-hero__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--text-tertiary);
-      margin-bottom: var(--spacing-xs);
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
+  .month-hero .rs-hero__value {
+    font-size: clamp(1.2rem, 1.6vw + 0.5rem, 1.6rem);
+  }
 
-    .stat-value {
-      font-size: clamp(1.15rem, 1.6vw + 0.5rem, 1.5rem);
-      font-weight: 800;
-      white-space: nowrap;
-      color: var(--text-primary);
-
-      &.highlight {
-        color: #1d4ed8;
-      }
-
-      &.profit {
-        color: #047857;
-      }
-
-      &.loss {
-        color: #b91c1c;
-      }
-    }
+  .month-chips {
+    margin-bottom: var(--spacing-lg);
   }
 
   /* 情報を見る / 探索: シアン → 藍（旧は単色の半透明） */
@@ -395,10 +370,6 @@ const pageDescription = `中央競馬（JRA）の的中実績アーカイブ。�
       .month-title {
         font-size: 1.5rem;
       }
-    }
-
-    .stat-item .stat-value {
-      font-size: 1.25rem;
     }
   }
 

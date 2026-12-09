@@ -209,27 +209,27 @@ const jsonLd = {
     </nav>
 
     <!-- 統計サマリー -->
-    <section class="stats-summary">
-      <div class="stat-card">
-        <div class="stat-label">的中率</div>
-        <div class="stat-value">{entry.hitRate}%</div>
-        <div class="stat-detail">{entry.hitRaces}/{entry.totalRaces}レース</div>
+    <section class="rs-hero rs-hero__grid">
+      <div class="rs-hero__tile">
+        <div class="rs-hero__label">的中率</div>
+        <div class="rs-hero__value">{entry.hitRate}%</div>
+        <div class="rs-hero__sub">{entry.hitRaces}/{entry.totalRaces}レース</div>
       </div>
       {cumulativeRate != null && (
-      <div class="stat-card">
-        <div class="stat-label">月間累積回収率</div>
-        <div class="stat-value">{cumulativeRate}%</div>
+      <div class="rs-hero__tile">
+        <div class="rs-hero__label">月間累積回収率</div>
+        <div class="rs-hero__value rs-hero__value--rate">{cumulativeRate}%</div>
       </div>
       )}
-      <div class="stat-card">
-        <div class="stat-label">投資額</div>
-        <div class="stat-value">¥{(entry.betAmount || 0).toLocaleString()}</div>
-        <div class="stat-detail">{entry.totalRaces}レース</div>
+      <div class="rs-hero__tile">
+        <div class="rs-hero__label">投資額</div>
+        <div class="rs-hero__value">¥{(entry.betAmount || 0).toLocaleString()}</div>
+        <div class="rs-hero__sub">{entry.totalRaces}レース</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">払戻額</div>
-        <div class="stat-value">¥{(entry.totalPayout || 0).toLocaleString()}</div>
-        <div class="stat-detail">+¥{((entry.totalPayout || 0) - (entry.betAmount || 0)).toLocaleString()}</div>
+      <div class="rs-hero__tile">
+        <div class="rs-hero__label">払戻額</div>
+        <div class="rs-hero__value rs-hero__value--pay">¥{(entry.totalPayout || 0).toLocaleString()}</div>
+        <div class="rs-hero__sub">{(entry.totalPayout || 0) - (entry.betAmount || 0) >= 0 ? '+' : ''}¥{((entry.totalPayout || 0) - (entry.betAmount || 0)).toLocaleString()}</div>
       </div>
     </section>
 

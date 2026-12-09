@@ -114,25 +114,25 @@ const pageDescription = venueData.length > 0
           {/* 通算統計 */}
           <section class="summary-section">
             <h2>通算統計</h2>
-            <div class="summary-grid">
-              <div class="summary-card">
-                <div class="summary-label">開催日数</div>
-                <div class="summary-value">{venueStats.totalDays}日</div>
+            <div class="rs-hero rs-hero__grid">
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">開催日数</div>
+                <div class="rs-hero__value">{venueStats.totalDays}日</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">通算的中率</div>
-                <div class="summary-value highlight">{venueStats.hitRate}%</div>
-                <div class="summary-detail">{venueStats.totalHitRaces}/{venueStats.totalRaces}R</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">通算的中率</div>
+                <div class="rs-hero__value">{venueStats.hitRate}%</div>
+                <div class="rs-hero__sub">{venueStats.totalHitRaces}/{venueStats.totalRaces}R</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">通算回収率</div>
-                <div class={`summary-value ${parseFloat(venueStats.returnRate) >= 100 ? 'profit' : 'loss'}`}>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">通算回収率</div>
+                <div class="rs-hero__value rs-hero__value--rate">
                   {venueStats.returnRate}%
                 </div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">通算合計配当</div>
-                <div class="summary-value profit">¥{venueStats.totalPayout.toLocaleString()}</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">通算合計配当</div>
+                <div class="rs-hero__value rs-hero__value--pay">¥{venueStats.totalPayout.toLocaleString()}</div>
               </div>
             </div>
           </section>

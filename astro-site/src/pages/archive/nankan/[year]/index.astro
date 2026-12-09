@@ -127,25 +127,25 @@ const pageDescription = yearData.length > 0
           {/* 年間サマリー統計 */}
           <section class="summary-section">
             <h2>年間サマリー</h2>
-            <div class="summary-grid">
-              <div class="summary-card">
-                <div class="summary-label">開催日数</div>
-                <div class="summary-value">{yearStats.totalDays}日</div>
+            <div class="rs-hero rs-hero__grid">
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">開催日数</div>
+                <div class="rs-hero__value">{yearStats.totalDays}日</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">年間的中率</div>
-                <div class="summary-value highlight">{yearStats.hitRate}%</div>
-                <div class="summary-detail">{yearStats.totalHitRaces}/{yearStats.totalRaces}R</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">年間的中率</div>
+                <div class="rs-hero__value">{yearStats.hitRate}%</div>
+                <div class="rs-hero__sub">{yearStats.totalHitRaces}/{yearStats.totalRaces}R</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">年間回収率</div>
-                <div class={`summary-value ${parseFloat(yearStats.returnRate) >= 100 ? 'profit' : 'loss'}`}>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">年間回収率</div>
+                <div class="rs-hero__value rs-hero__value--rate">
                   {yearStats.returnRate}%
                 </div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">年間合計配当</div>
-                <div class="summary-value profit">¥{(Number(yearStats.totalPayout) || 0).toLocaleString()}</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">年間合計配当</div>
+                <div class="rs-hero__value rs-hero__value--pay">¥{(Number(yearStats.totalPayout) || 0).toLocaleString()}</div>
               </div>
             </div>
           </section>
