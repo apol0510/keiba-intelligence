@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import archiveResults from '../../../../data/archiveResults.json';
 import archiveResultsJra from '../../../../data/archiveResultsJra.json';
+import { monthToDateRate } from '../../../../lib/stats/monthToDateRecovery.js';
 
 export const prerender = true;
 
@@ -63,6 +64,12 @@ function calculateMonthlyStats(entries) {
     returnRate: Math.round((totalPayout / betAmount) * 100 * 10) / 10,
     profit: totalPayout - betAmount
   };
+}
+
+// 日別の回収率は月間累積回収率（月初からその開催日まで・MK 2026-12-09）。最新の日 = 上の月間の回収率
+function cumulativeRateShown(entries, date) {
+  const r = monthToDateRate(entries, date);
+  return r == null ? null : Math.round(r * 10) / 10;
 }
 
 const nankanStats = calculateMonthlyStats(nankan);
@@ -203,20 +210,20 @@ const description = `${monthName}の競馬予想的中実績。${combinedStats ?
         <div class="results-group">
           <h3>南関競馬</h3>
           <div class="results-list">
-            {nankan.map((entry) => (
+            {nankan.map((entry) => {
+              const cumulativeRate = cumulativeRateShown(nankan, entry.date);
+              return (
               <a href={`/results/${year}/${month}/${entry.date.split('-')[2]}`} class="result-item">
                 <div class="result-date">{entry.date}</div>
                 <div class="result-venue">{entry.venue}</div>
                 <div class="result-stats">
                   <span class="hit-rate">{entry.hitRate}%</span>
-                  <span class="return-rate">{entry.returnRate}%</span>
+                  {cumulativeRate != null && <span class="return-rate">月間累積回収率 {cumulativeRate}%</span>}
                   <span class="races">{entry.hitRaces}/{entry.totalRaces}R</span>
                 </div>
-                <div class="result-payout">
-                  ¥{entry.totalPayout.toLocaleString()}
-                </div>
               </a>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -225,20 +232,20 @@ const description = `${monthName}の競馬予想的中実績。${combinedStats ?
         <div class="results-group">
           <h3>中央競馬</h3>
           <div class="results-list">
-            {jra.map((entry) => (
+            {jra.map((entry) => {
+              const cumulativeRate = cumulativeRateShown(jra, entry.date);
+              return (
               <a href={`/results/${year}/${month}/${entry.date.split('-')[2]}`} class="result-item">
                 <div class="result-date">{entry.date}</div>
                 <div class="result-venue">{entry.venue}</div>
                 <div class="result-stats">
                   <span class="hit-rate">{entry.hitRate}%</span>
-                  <span class="return-rate">{entry.returnRate}%</span>
+                  {cumulativeRate != null && <span class="return-rate">月間累積回収率 {cumulativeRate}%</span>}
                   <span class="races">{entry.hitRaces}/{entry.totalRaces}R</span>
                 </div>
-                <div class="result-payout">
-                  ¥{entry.totalPayout.toLocaleString()}
-                </div>
               </a>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -444,7 +451,7 @@ const description = `${monthName}の競馬予想的中実績。${combinedStats ?
 
 .result-item {
   display: grid;
-  grid-template-columns: 120px 1fr auto auto;
+  grid-template-columns: 120px 1fr auto;
   gap: 1rem;
   align-items: center;
   padding: 1rem;
@@ -478,6 +485,7 @@ const description = `${monthName}の競馬予想的中実績。${combinedStats ?
 
 .result-stats {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.9rem;
 }
@@ -492,11 +500,6 @@ const description = `${monthName}の競馬予想的中実績。${combinedStats ?
 .result-item:hover .return-rate,
 .result-item:hover .races {
   background: rgba(255, 255, 255, 0.2);
-}
-
-.result-payout {
-  font-weight: bold;
-  font-size: 1.1rem;
 }
 
 /* 関連リンク */
