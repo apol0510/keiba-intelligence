@@ -4,6 +4,7 @@ import { readdirSync, existsSync, statSync } from 'fs';
 import { join } from 'path';
 import { VENUE_HUBS, hubPath } from '../../lib/seo/venueHubs.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
+import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 
 // 静的化（CDN即時配信）。データはbuild時に確定し、日次データpushの再ビルドで更新される。リクエスト依存なし。
 export const prerender = true;
@@ -130,6 +131,7 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
 
     <section class="venue-hubs" aria-labelledby="venue-hubs-h">
       <h2 id="venue-hubs-h" class="venue-hubs-title">競馬場別の AI 予想（無料）</h2>
+      <p class="venue-hubs-note">どの競馬場も、全レースを<a href={AI_INDEX_PATH}>近走重視の AI 指数</a>で評価しています。</p>
       <p class="venue-hubs-group">南関競馬</p>
       <ul class="venue-hubs-list">
         {nankanHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
@@ -249,6 +251,7 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
 
   .venue-hubs { margin-bottom: 3rem; padding: 2rem; background: var(--bg-secondary); border-radius: 16px; border: 1px solid rgba(100, 116, 139, 0.3); }
   .venue-hubs-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 1rem; }
+  .venue-hubs-note { margin: -0.4rem 0 1rem; color: var(--text-secondary); }
   .venue-hubs-group { margin: 1rem 0 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); }
   .venue-hubs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .venue-hubs-list a { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid rgba(100, 116, 139, 0.4); background: var(--bg-muted); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 0.9rem; }

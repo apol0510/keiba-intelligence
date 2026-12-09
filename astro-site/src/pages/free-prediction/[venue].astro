@@ -22,6 +22,7 @@ import {
 import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
+import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 import {
   listNankanPredictionFiles, listJraPredictionDates, jraDay, nankanDay, venueIndexOf, venueRaceSummaries, firstRaceHref, readArchive,
 } from '../../lib/seo/hubData.js';
@@ -199,6 +200,7 @@ const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
         <li><a href={`/stats/${hub.statsSlug}`}>{hub.name}競馬場の統計データ</a></li>
         {!isJra && <li><a href={`/venues/${hub.slug}`}>{hub.name}競馬の予想結果</a></li>}
         {!isJra && <li><a href="/course">南関4場のコース別データ</a></li>}
+        <li><a href={AI_INDEX_PATH}>競馬AI指数とは — 近走重視の評価の決まり方</a></li>
       </ul>
     </section>
 

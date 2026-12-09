@@ -15,6 +15,7 @@
 
 import { HUB_SLUGS, hubPath } from './venueHubs.js';
 import { ARIMA_KINEN } from './arimaKinen.js';
+import { AI_INDEX_PATH } from './aiIndex.js';
 
 export const SITE_ORIGIN = 'https://keiba-intelligence.jp';
 
@@ -33,6 +34,7 @@ export const STATIC_PATHS = Object.freeze([
   '/archive/nankan',
   '/stats',
   '/about',
+  AI_INDEX_PATH,
   '/faq',
   '/terms',
   '/privacy',
