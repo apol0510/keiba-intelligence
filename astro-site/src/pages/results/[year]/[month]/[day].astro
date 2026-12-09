@@ -3,6 +3,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import AIRaceComment from '../../../../components/AIRaceComment.astro';
 import archiveResults from '../../../../data/archiveResults.json';
 import archiveResultsJra from '../../../../data/archiveResultsJra.json';
+import { monthToDateRate } from '../../../../lib/stats/monthToDateRecovery.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -34,6 +35,10 @@ export async function getStaticPaths() {
 
 const { entry, type } = Astro.props;
 const { year, month, day } = Astro.params;
+
+// 回収率は月間累積回収率（月初からこの開催日まで・MK 2026-12-09）。実績の月ページの同じ日のカードと同じ値
+const cumulativeRaw = monthToDateRate(type === 'jra' ? archiveResultsJra : archiveResults, entry.date);
+const cumulativeRate = cumulativeRaw == null ? null : Math.round(cumulativeRaw * 10) / 10;
 
 // ── 文字化け検出 + クリーン名抽出 ─────────────────────────────────
 // JV-Link 由来の lossy CP1252+ASCII fold で馬名・レース名が
@@ -117,7 +122,7 @@ try {
 }
 
 const title = `${entry.date} ${type === 'jra' ? '中央競馬' : '南関競馬'} 的中実績 - KEIBA Intelligence`;
-const description = `${entry.date}の${type === 'jra' ? '中央競馬' : '南関競馬'}予想の的中実績。的中率${entry.hitRate}%、回収率${entry.returnRate}%、${entry.hitRaces}/${entry.totalRaces}レース的中。AI競馬予想の詳細な結果を公開。`;
+const description = `${entry.date}の${type === 'jra' ? '中央競馬' : '南関競馬'}予想の的中実績。的中率${entry.hitRate}%、${cumulativeRate != null ? `月間累積回収率${cumulativeRate}%、` : ''}${entry.hitRaces}/${entry.totalRaces}レース的中。AI競馬予想の詳細な結果を公開。`;
 
 // 会場別の住所マッピング
 const venueAddresses = {
@@ -210,10 +215,12 @@ const jsonLd = {
         <div class="stat-value">{entry.hitRate}%</div>
         <div class="stat-detail">{entry.hitRaces}/{entry.totalRaces}レース</div>
       </div>
+      {cumulativeRate != null && (
       <div class="stat-card">
-        <div class="stat-label">回収率</div>
-        <div class="stat-value">{entry.returnRate}%</div>
+        <div class="stat-label">月間累積回収率</div>
+        <div class="stat-value">{cumulativeRate}%</div>
       </div>
+      )}
       <div class="stat-card">
         <div class="stat-label">投資額</div>
         <div class="stat-value">¥{(entry.betAmount || 0).toLocaleString()}</div>

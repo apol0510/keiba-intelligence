@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { monthToDateRate } from '../../../../../lib/stats/monthToDateRecovery.js';
 
 export const prerender = false;
 
@@ -106,6 +107,9 @@ const pageDescription = monthData.length > 0
           {/* 日別結果一覧 */}
           {monthData.map((dayData) => {
             const [, , day] = dayData.date.split('-');
+            // 日別カードの回収率は月間累積回収率（月初からこの開催日まで・MK 2026-12-09）。最新の日 = 上部の月間回収率
+            const cumulativeRaw = monthToDateRate(monthData, dayData.date);
+            const cumulativeRate = cumulativeRaw == null ? null : Number(cumulativeRaw.toFixed(1));
 
             return (
               <section class="day-section">
@@ -119,12 +123,11 @@ const pageDescription = monthData.length > 0
                   <div class="day-stats">
                     <span class="stat">的中 {Number(dayData.hitRaces) || 0}/{Number(dayData.totalRaces) || 0}R</span>
                     <span class="stat hit-rate">的中率 {Number(dayData.hitRate) || 0}%</span>
-                    {(Number(dayData.totalPayout) || 0) > 0 && (
-                      <span class="stat payout-yen">配当 ¥{(Number(dayData.totalPayout) || 0).toLocaleString()}</span>
+                    {cumulativeRate != null && (
+                      <span class={`stat ${cumulativeRate >= 100 ? 'profit' : 'loss'}`}>
+                        月間累積回収率 {cumulativeRate}%
+                      </span>
                     )}
-                    <span class={`stat ${(Number(dayData.returnRate) || 0) >= 100 ? 'profit' : 'loss'}`}>
-                      回収率 {Number(dayData.returnRate) || 0}%
-                    </span>
                   </div>
                 </div>
                 </a>
