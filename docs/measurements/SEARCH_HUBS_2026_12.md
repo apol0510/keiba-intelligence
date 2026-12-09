@@ -37,3 +37,13 @@ MK 2026-12-05「訪問者を増やして。検索からの訪問は KI が週 11
 - 指標: GSC の `/free-prediction/<場>`・`/g1/arima-kinen` の表示回数・クリック・掲載順位・index 状況。上の語の CTR と順位。GA4（529387840）の landing セッション。
 - 評価: 有馬記念は 2026-12-28（レース翌日）に GSC の表示回数とクリックを見る。入口は反映 +28 日（2027-01-02）に baseline と比べる。
   表示が出ていなければ URL 検査で index 状況を先に確かめる。
+
+## 5. 競馬AI指数とは（/ai-index・2026-12-10）
+
+- 事実（Search Console・2026-11-11〜12-08・28 日）: 「競馬ai指数」はトップ `/` が 5.9 位で 48 表示・クリック 0、「競馬 ai指数」は 14.9 位で 27 表示・0。
+  語が求めているのは「AI 指数とは何か・どう決まるか」の説明で、トップにはその答えが無い。
+- 実装: `src/pages/ai-index.astro`（恒久 URL `/ai-index`・`src/lib/seo/aiIndex.js`）。AI指数の決まり方（基礎の能力評価＋近5走・上がり・同じ競馬場の実績をレース内で比べて加点・減点・
+  開催日より前に確定した情報だけ）は `src/utils/ownIndexKi.js`（OWN_INDEX_KI_V1）に合わせた。見られる範囲（登録なし・無料会員・月額プレミアム）は `faq.astro` と同じ。
+  JSON-LD は BreadcrumbList と FAQPage。実績の数値・指数の値・印・買い目は出さない。配信は入口と同じ SSR ＋ CDN キャッシュ（netlify.toml は変えない）。
+- 内部リンク: `/free-prediction`（競馬場別の見出しの下）・競馬場別入口 14 ページ（データ欄）・`/g1/arima-kinen`。sitemap に 1 URL 追加。
+- 評価: 反映 +28 日（2027-01-07 目安）に「競馬ai指数」「競馬 ai指数」の表示・クリック・掲載ページ（`/ai-index` が選ばれたか）・GA4 の `/ai-index` landing と `data-cta="ai_index_*"` のクリック。
