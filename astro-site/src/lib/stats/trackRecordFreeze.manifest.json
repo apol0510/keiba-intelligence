@@ -3,7 +3,8 @@
   "approvals": [
     "2026-10-19 — 的中率・回収率・実績表示を現行のまま固定する（MK 最終決定。表示変更は保留・AI の独断変更禁止）",
     "2026-11-25 — 旧い特典説明の文言だけを事実に直す（登録・お問い合わせ・MK 指示。実績の表示・数値は不変）",
-    "2026-12-09 — 日別・最新の開催日の回収率を月間累積回収率にする（MK 指示・AK と同じ仕様）"
+    "2026-12-09 — 日別・最新の開催日の回収率を月間累積回収率にする（MK 指示・AK と同じ仕様）",
+    "2026-12-09 — 実績ページの配色を白背景で読める濃さにする（MK 指示「配色が見づらい 特に黄色 全体を改善して」）"
   ],
   "baseCommit": "6b055122",
   "files": [
@@ -11,37 +12,37 @@
       "path": "astro-site/src/pages/archive/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "7071de37e7b0dd4b4bb078ad0fb71a28a93408439186d72f8c86c62f89772397"
+      "sha256": "827499a97e0d323767804dd84bc19a1c63d0bd264b8af8260a62d757e13c511c"
     },
     {
       "path": "astro-site/src/pages/archive/jra/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "01b6fc4f3f7f9073f3f7e2a66c1c273f6097f5c1727bd89559d738b4c1bd7288"
+      "sha256": "74f37030b634cc883e17f2a4ae23d839392c5e0d133ea5f4a6ba00358b52e1f5"
     },
     {
       "path": "astro-site/src/pages/archive/jra/[year]/[month]/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "b935631b1aa75d631305a9765a0411225eaab269f11a7606b9b8c48395515d91"
+      "sha256": "5995742e8da55d57fe3ff42a1758357124d505aea11a2a16b9c9735afc49656a"
     },
     {
       "path": "astro-site/src/pages/archive/nankan/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "23a79214f67a36dd6c16f59494a43da363391e82c16dc154e8c58191ba48a813"
+      "sha256": "d682091585d780ed27adf802a1647d4a5aa294754faad41a3ee5878c107c5589"
     },
     {
       "path": "astro-site/src/pages/archive/nankan/[year]/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "b48f692134a430c90efa6b93fcca53c9aae783c181ee4bb8baacf67f291ad5c7"
+      "sha256": "987e2a1cf09079a1ef276e48ea05eb03c4010824149b41d4e11898d2a16b282f"
     },
     {
       "path": "astro-site/src/pages/archive/nankan/[year]/[month]/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "5256fa8b696886e1eb1e556b50ce6e18554648a11e9505338fb86ec1fd6283da"
+      "sha256": "305ff8416f363a41a23ffd493b4179fa1e821241029337d7a3245fb4bbcb8ae4"
     },
     {
       "path": "astro-site/src/pages/results.astro",
@@ -59,31 +60,31 @@
       "path": "astro-site/src/pages/results/[year]/[month]/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "227def0dcc3f4793a7d683e6ae14959c0e799698cafef205b4d0f6522cf4f60b"
+      "sha256": "a0c3a6f4139f4fba24420976b19d4a1460a7fce9d073abf593f365796abed0c5"
     },
     {
       "path": "astro-site/src/pages/results/[year]/[month]/[day].astro",
       "role": "display",
       "mode": "file",
-      "sha256": "42da4a171936735a5c19ab31b406c872b0e4ae69f10606df7ba43a7d9eb361e0"
+      "sha256": "57851bbb980000f84cc587c59f815d5354021f2d4077249ecdd268fbb313312e"
     },
     {
       "path": "astro-site/src/pages/stats/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "4c0d3e480eecb8716b55cba77c843875da681c72dccb1b2551f1ec8001dbd93b"
+      "sha256": "713b9c93a8e0d50ed409b5e8f2f07b9833d5e15548a9d3212c524b741039ae18"
     },
     {
       "path": "astro-site/src/pages/stats/[venue].astro",
       "role": "display",
       "mode": "file",
-      "sha256": "9ce4e4e7cd7b09fc0402a05fe749f0d1bd798e68324973a5ed1181a326bf14e4"
+      "sha256": "bac243cd3b921e61c1d4b7d3c9a5358de046d77a9231f7f1be18ce88af1ff2d6"
     },
     {
       "path": "astro-site/src/pages/venues/[venue]/index.astro",
       "role": "display",
       "mode": "file",
-      "sha256": "f6e81eb6a19d2fdfc84e61ae715d34225490d8515b105e278732d0e2fe92b535"
+      "sha256": "cd990ecc7c33e5995b91924a92363af28476dbb8617b557d117546ce19f65104"
     },
     {
       "path": "astro-site/src/lib/stats/archiveTotals.js",
