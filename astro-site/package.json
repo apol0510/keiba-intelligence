@@ -22,7 +22,7 @@
     "test:month-to-date-recovery": "node --test src/lib/stats/monthToDateRecovery.test.mjs",
     "test:support": "node --test src/lib/support/support.test.mjs",
     "test:pricing": "node --test src/lib/pricing/pricingHeroCta.test.mjs",
-    "test:seo": "node --test src/lib/seo/sitemap.test.mjs src/lib/seo/serviceScope.test.mjs src/lib/seo/venueHubs.test.mjs src/lib/course/courseStats.test.mjs",
+    "test:seo": "node --test src/lib/seo/sitemap.test.mjs src/lib/seo/predictionArchive.test.mjs src/lib/seo/serviceScope.test.mjs src/lib/seo/venueHubs.test.mjs src/lib/course/courseStats.test.mjs",
     "build:course-stats": "node scripts/buildCourseStats.mjs",
     "validate:archive": "node scripts/validateArchiveFormat.js",
     "verify:sync": "node scripts/verifyArchiveSync.js",

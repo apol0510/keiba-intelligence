@@ -5,6 +5,7 @@ import { join } from 'path';
 import { VENUE_HUBS, hubPath } from '../../lib/seo/venueHubs.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
+import { PREDICTION_ARCHIVE } from '../../lib/seo/predictionArchive.js';
 
 // 静的化（CDN即時配信）。データはbuild時に確定し、日次データpushの再ビルドで更新される。リクエスト依存なし。
 export const prerender = true;
@@ -103,6 +104,7 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
         )}
         <div class="card-actions">
           <a href="/free-prediction/jra/" class="btn-primary">🎯 JRA無料予想を見る</a>
+          <a href={PREDICTION_ARCHIVE.jra.path} class="archive-link" data-prediction-archive-link="jra">📅 過去の予想（展開予想つき）を開催日から見る</a>
         </div>
       </div>
 
@@ -125,6 +127,7 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
         )}
         <div class="card-actions">
           <a href="/free-prediction/nankan/" class="btn-primary">🎯 南関無料予想を見る</a>
+          <a href={PREDICTION_ARCHIVE.nankan.path} class="archive-link" data-prediction-archive-link="nankan">📅 過去の予想（展開予想つき）を開催日から見る</a>
         </div>
       </div>
     </div>
@@ -249,6 +252,8 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
   .category-card.nankan .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
   .category-card.nankan .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4); }
 
+  .archive-link { display: block; text-align: center; font-weight: 700; font-size: 0.9rem; color: #60a5fa; text-decoration: none; }
+  .archive-link:hover { text-decoration: underline; }
   .venue-hubs { margin-bottom: 3rem; padding: 2rem; background: var(--bg-secondary); border-radius: 16px; border: 1px solid rgba(100, 116, 139, 0.3); }
   .venue-hubs-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 1rem; }
   .venue-hubs-note { margin: -0.4rem 0 1rem; color: var(--text-secondary); }

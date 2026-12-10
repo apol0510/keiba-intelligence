@@ -7,6 +7,7 @@
  */
 import { VENUE_HUBS, hubPath, hubsForVenueNames } from '../lib/seo/venueHubs.js';
 import { ARIMA_KINEN } from '../lib/seo/arimaKinen.js';
+import { archiveFor } from '../lib/seo/predictionArchive.js';
 
 interface Props {
   category: 'nankan' | 'jra';
@@ -17,6 +18,7 @@ interface Props {
 const { category, venueNames = [] } = Astro.props;
 const current = hubsForVenueNames(venueNames).filter((h) => h.category === category);
 const rest = VENUE_HUBS.filter((h) => h.category === category && !current.includes(h));
+const archive = archiveFor(category);
 ---
 
 <nav class="vhl" aria-label="競馬場別のAI予想">
@@ -32,6 +34,7 @@ const rest = VENUE_HUBS.filter((h) => h.category === category && !current.includ
     {rest.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬</a></li>)}
     {category === 'jra' && <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想</a></li>}
   </ul>
+  <p class="vhl-archive"><a href={archive.path} data-prediction-archive-link={category}>📅 {archive.label} →</a></p>
 </nav>
 
 <style>
@@ -40,5 +43,7 @@ const rest = VENUE_HUBS.filter((h) => h.category === category && !current.includ
   .vhl-cur { font-weight: 800; color: var(--primary-start); text-decoration: none; }
   .vhl-label { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary); }
   .vhl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .vhl-archive { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border-color); }
+  .vhl-archive a { font-weight: 800; color: var(--primary-start); text-decoration: none; }
   .vhl li a { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color); font-size: 0.85rem; text-decoration: none; color: var(--primary-start); }
 </style>
