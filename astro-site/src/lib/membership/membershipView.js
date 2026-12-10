@@ -33,7 +33,6 @@ export const MEMBERSHIP_COPY = Object.freeze({
   rewardName: 'KIリワード',
   balanceLabel: 'KIリワード残高',
   monthLabel: '今月の積み上げ',
-  nextGiftLabel: '次のプレゼントまで',
   rankLabel: '会員ランク',
   monthsLabel: '継続月数',
   priceLockLabel: '継続価格ロック',
@@ -317,11 +316,11 @@ export function buildMembershipView({
 }
 
 /**
- * `/pricing` の柱2 に出す訴求。
+ * `/pricing` の柱2 に出す訴求（サポートチャットの回答にも使う）。
  *
- * 🔴 **出してよい数値は §7.1 の確定値だけ**（100 pt/月・0/3/12/24 か月・
- *    600/1,200 pt・記念品 12/24 か月・解約後 90 日）。
- * 🔴 **景品の品目は書かない**（未確定・カタログはデータ駆動）。
+ * 🔴 **出してよい数値は §0 / §7.1 の確定値だけ**（ログイン 10・7 日 100・30 日 500・有料 1,000 pt/月・
+ *    3/12/24 か月・解約後 90 日）。
+ * 🔴 KIポイントの使い道は KEIBA OWNER のご購入代金（§0.1）。景品交換は 2026-12-10 に終了（MK 決定）。
  */
 export const PRICING_BENEFITS = Object.freeze([
   Object.freeze({
@@ -337,17 +336,7 @@ export const PRICING_BENEFITS = Object.freeze([
   Object.freeze({
     id: 'rank',
     title: 'Bronze → Silver → Gold → Platinum',
-    body: '続けた月数に応じて会員ランクが上がります（3か月・12か月・24か月）。ランクで変わるのは選べるプレゼントなどの待遇だけで、予想の内容・買い目・情報の質に差はありません。',
-  }),
-  Object.freeze({
-    id: 'gift',
-    title: '選べるプレゼント',
-    body: '600ptと1,200ptの2段階でご用意します。条件を満たすと、複数の候補からお好きなものを選んで受け取れます。抽選はありません。',
-  }),
-  Object.freeze({
-    id: 'milestone',
-    title: '長期継続の記念品',
-    body: '12か月・24か月の節目には、通常の交換とは別に記念の品をお贈りします。',
+    body: '続けた月数に応じて会員ランクが上がります（3か月・12か月・24か月）。予想の内容・買い目・情報の質は、ランクにかかわらず全員同じです。',
   }),
   Object.freeze({
     id: 'pricelock',

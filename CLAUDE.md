@@ -445,17 +445,18 @@ concurrency:
 
 - KI は **AI競馬予想 ＋ 長期会員クラブ**。🔴 **馬育成アプリ・KAA 型の育成ポイントは作らない。**
   ネイティブアプリ化もスコープ外。別 repo の育成・ゲーム機能を KI へコピーしない。
-- 制度: 継続価格ロック / 継続プレゼント / 選べるプレゼント / 長期会員優遇 /
-  会員ランク（**Bronze / Silver / Gold / Platinum**）/ KIリワード / 継続記念品。
-- 🔴 **ランク差はリワード・プレゼント・長期待遇に限定する。**
+- 制度: 継続価格ロック / 長期会員優遇 / 会員ランク（**Bronze / Silver / Gold / Platinum**）/ KIリワード。
+- 🔴 **KIリワードの使い道は KEIBA OWNER のご購入代金（1pt＝1円）だけ。** 景品（プレゼント・継続記念品）の交換は 2026-12-10 に終了した
+  （MK 決定・`docs/MEMBERSHIP_REWARDS.md` §0.6・`redeem-reward` は 410 `gift_closed`）。景品交換を画面・規約・サポートの回答に戻さない。
+- 🔴 **ランク差はリワード・長期待遇に限定する。**
   予想の精度・買い目の内容・有料情報の質に差を付けない。
   🔴 **ランク・継続月数・リワードを entitlement / 認可の判断材料にしない。**
 - 🔴 **KIリワードは現金・預金ではない。** 換金可能な残高として実装しない。
   円換算・出金・譲渡を作らない。表示語は「KIリワード残高」「今月の積み上げ」
-  「次のプレゼントまであと◯◯」。
-- 🔴 **数値は確定済み**（[`docs/MEMBERSHIP_REWARDS.md`](./docs/MEMBERSHIP_REWARDS.md) §7.1: 100 pt/月・ランク 0 / 3 / 12 / 24 か月・交換 600 / 1,200 pt・**景品は 1 点 ¥796 以内**・記念品 12 / 24 か月・失効と再加入は 90 日）。
-  未確定は**包装資材費・景品価額（TBD-13）だけ**。未確定値を勝手に決めず、画面には出さない（必要な箇所は「準備中」）。
-- 検証: `npm run test:membership`（`membership.test.mjs` ＋ `membershipCopy.guard.test.mjs`）。
+  「KEIBA OWNER のご購入代金に使えます」。
+- 🔴 **数値は確定済み**（[`docs/MEMBERSHIP_REWARDS.md`](./docs/MEMBERSHIP_REWARDS.md) §0・§7.1: 貯まり方は §0.2・ランク 0 / 3 / 12 / 24 か月・再加入の価格ロックは 90 日）。
+  未確定値を勝手に決めず、画面には出さない（必要な箇所は「準備中」）。
+- 検証: `npm run test:membership`（`membership.test.mjs` ＋ `membershipCopy.guard.test.mjs` ＋ `redeemRewardClosed.test.mjs`）。
   `npm run build` にも組み込み済み。
 
 ## 🔐 環境変数（Netlify環境変数） 🔐

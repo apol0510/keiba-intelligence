@@ -450,7 +450,7 @@ describe('KIリワード', () => {
 
 describe('プレゼントカタログの表示', () => {
   const view = async ({ balancePoints = 700, months = 7, tier = TIER.PREMIUM } = {}) => {
-    const raw = (await import('../../data/membership/rewardCatalog.json', { with: { type: 'json' } })).default;
+    const raw = (await import('./testdata/legacyRewardCatalog.json', { with: { type: 'json' } })).default;
     const ledger = balancePoints == null ? null : Array.from(
       { length: balancePoints / 100 },
       (_, i) => buildAccrualEntry({
@@ -475,7 +475,7 @@ describe('プレゼントカタログの表示', () => {
   });
 
   test('🔴 draft のカタログは 1 品も出さない', async () => {
-    const raw = (await import('../../data/membership/rewardCatalog.json', { with: { type: 'json' } })).default;
+    const raw = (await import('./testdata/legacyRewardCatalog.json', { with: { type: 'json' } })).default;
     const v = buildMembershipView({
       entitlement: { tier: TIER.PREMIUM, authenticated: true, email: 'c@example.test' },
       ledger: [], config: {},
@@ -573,13 +573,13 @@ describe('プレゼントカタログの表示', () => {
 
 /** 同梱カタログ（公開済み）。 */
 async function publishedFixture() {
-  const raw = (await import('../../data/membership/rewardCatalog.json', { with: { type: 'json' } })).default;
+  const raw = (await import('./testdata/legacyRewardCatalog.json', { with: { type: 'json' } })).default;
   return createCatalog(raw);
 }
 
 describe('M9 景品品目（米 / コーヒー）', () => {
   test('🔴 同梱カタログは確定ラインだけを使い、架空の価額を持たない', async () => {
-    const raw = (await import('../../data/membership/rewardCatalog.json', { with: { type: 'json' } })).default;
+    const raw = (await import('./testdata/legacyRewardCatalog.json', { with: { type: 'json' } })).default;
 
     for (const item of raw.items) {
       if (item.kind === ITEM_KIND.REDEEMABLE) {
@@ -676,7 +676,7 @@ describe('M9 景品品目（米 / コーヒー）', () => {
   });
 
   test('🔴 draft へ戻せば候補は 1 つも出ない（下書きを客へ出さない）', async () => {
-    const raw = (await import('../../data/membership/rewardCatalog.json', { with: { type: 'json' } })).default;
+    const raw = (await import('./testdata/legacyRewardCatalog.json', { with: { type: 'json' } })).default;
     // 同じ品目でも status を draft にした瞬間に空になること（公開の可否は status だけで決まる）
     const c = createCatalog({ ...raw, status: 'draft' });
 
@@ -692,7 +692,7 @@ describe('M9 景品品目（米 / コーヒー）', () => {
 
 describe('景品カタログ', () => {
   test('リポジトリ同梱のカタログは公開済み（M11 確定後・§7.9）', async () => {
-    const raw = (await import('../../data/membership/rewardCatalog.json', { with: { type: 'json' } })).default;
+    const raw = (await import('./testdata/legacyRewardCatalog.json', { with: { type: 'json' } })).default;
     assert.equal(raw.status, 'published');
     assert.equal(raw.items.length, 8, '交換 4 品 ＋ 記念品 4 品');
     assert.equal(isCatalogPublished(createCatalog(raw)), true);
@@ -1089,15 +1089,15 @@ describe('会員クラブの表示ビュー', () => {
     assert.deepEqual(RANK_LADDER.map((r) => r.label), ['Bronze', 'Silver', 'Gold', 'Platinum']);
   });
 
-  test('🔴 /pricing の訴求は確定値だけを書き、景品の品目は書かない', () => {
+  test('🔴 /pricing の訴求は確定値だけを書き、ポイントの使い道は KEIBA OWNER（景品交換は 2026-12-10 終了）', () => {
     const text = PRICING_BENEFITS.map((b) => `${b.title} ${b.body}`).join(' ');
     assert.match(text, /Bronze/);
     assert.match(text, /KIリワード/);
     assert.match(text, /100pt/, '確定した付与ポイントは出してよい');
-    assert.match(text, /600pt/);
-    assert.match(text, /抽選はありません/, '総付を維持していることを明示する（保守ライン S-3）');
-    // 🔴 品目は未確定（カタログはデータ駆動）
-    assert.doesNotMatch(text, /コーヒー|お米|お菓子|ギフトカード/, '商品名を固定しない');
+    assert.match(text, /KEIBA OWNER/, 'ポイントの使い道（KEIBA OWNER）が無い');
+    assert.deepEqual(PRICING_BENEFITS.map((b) => b.id), ['reward', 'owner', 'rank', 'pricelock']);
+    // 🔴 終了した景品交換を訴求しない
+    assert.doesNotMatch(text, /プレゼント|景品|記念品|600pt|1,200pt|コーヒー|お米|お菓子|ギフトカード/, '終了した景品交換を訴求している');
     // 🔴 出してよい数値は確定値だけ
     // 「1pt＝1円」は KEIBA OWNER の割引の単位（§0.1・MK 決定）
     for (const m of text.replace(/1pt＝1円/g, '').matchAll(/([\d,]+)\s*(pt|ポイント)/g)) {
