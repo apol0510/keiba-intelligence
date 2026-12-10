@@ -222,6 +222,26 @@ export async function spendForGift({ store, membershipStore, email, redemptionId
   });
 }
 
+/**
+ * 景品交換の取り消しでポイントを返す（2026-12-10 MK 決定: 現物の景品交換を終了し、申込済みは発送せず返還）。
+ * 冪等キー gift_refund:<申込 ID>。その申込でポイントを使っていない（gift:<申込 ID> が無い）ときは返さない。
+ * 返したポイントは返した日から 365 日有効（KEIBA OWNER のご購入代金に使える）。
+ */
+export async function refundGift({ store, email, redemptionId, pts, nowMs = Date.now() }) {
+  const cur = await readMember(store, email);
+  if (!cur?.keys?.[`gift:${redemptionId}`]) return { ok: false, error: 'not_spent' };
+  return updateMember(store, email, {
+    init: async () => cur,
+    fn: (doc) => {
+      if (!doc.keys?.[`gift:${redemptionId}`]) return { doc, ok: false, error: 'not_spent' };
+      const key = `gift_refund:${redemptionId}`;
+      if (doc.keys[key]) return { doc, ok: true, already: true };
+      const x = grant(doc, { key, pts, reason: 'gift_refund', nowMs });
+      return { doc: x.doc, ok: x.applied, error: x.applied ? undefined : 'bad_points' };
+    },
+  });
+}
+
 export async function giftSpent({ store, email, redemptionId }) {
   const doc = await readMember(store, email);
   return Boolean(doc?.keys?.[`gift:${redemptionId}`]);

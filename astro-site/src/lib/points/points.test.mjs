@@ -9,7 +9,7 @@ import {
 } from './ledger.js';
 import { memoryPointsStore, updateMember, memberKey } from './store.js';
 import {
-  recordVisit, grantPaidMonthly, issueOwnerCode, lookupOwnerCode, settleOwnerCode, spendForGift, runDaily,
+  recordVisit, grantPaidMonthly, issueOwnerCode, lookupOwnerCode, settleOwnerCode, spendForGift, refundGift, runDaily,
   pointsSummary, activeCampaigns, campaignTargets, OPENING_EXPIRY,
 } from './service.js';
 import { verifyKoSignature, signKo } from './http.js';
@@ -226,6 +226,19 @@ describe('プレゼントの交換', () => {
     assert.ok((await spendForGift({ store, membershipStore: noMembership, email: 'g@example.com', redemptionId: 'r1', pts: 600, nowMs })).already);
     assert.equal((await spendForGift({ store, membershipStore: noMembership, email: 'g@example.com', redemptionId: 'r2', pts: 600, nowMs })).error, 'insufficient_points');
     assert.equal((await pointsSummary({ store, membershipStore: noMembership, email: 'g@example.com', nowMs })).balance, 400);
+  });
+
+  test('交換の取り消しで使ったポイントを 1 回だけ返す（2026-12-10）・使っていない申込には返さない', async () => {
+    const store = memoryPointsStore();
+    const nowMs = at('2026-12-03T08:00:00+09:00');
+    await grantPaidMonthly({ store, membershipStore: noMembership, email: 'g@example.com', nowMs });
+    await spendForGift({ store, membershipStore: noMembership, email: 'g@example.com', redemptionId: 'r1', pts: 600, nowMs });
+    const later = nowMs + DAY;
+    assert.equal((await refundGift({ store, email: 'g@example.com', redemptionId: 'r9', pts: 600, nowMs: later })).error, 'not_spent');
+    assert.equal((await refundGift({ store, email: 'nobody@example.com', redemptionId: 'r1', pts: 600, nowMs: later })).error, 'not_spent');
+    assert.ok((await refundGift({ store, email: 'g@example.com', redemptionId: 'r1', pts: 600, nowMs: later })).ok);
+    assert.ok((await refundGift({ store, email: 'g@example.com', redemptionId: 'r1', pts: 600, nowMs: later })).already);
+    assert.equal((await pointsSummary({ store, membershipStore: noMembership, email: 'g@example.com', nowMs: later })).balance, 1000);
   });
 });
 
