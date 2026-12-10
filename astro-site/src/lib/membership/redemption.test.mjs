@@ -24,7 +24,7 @@ import { handleRedeem, readRedeemContext } from './redeemHandler.js';
 import { createInMemoryMembershipStore, createDisabledMembershipStore, STORE_RESULT } from './store.js';
 import { buildAccrualEntry, ACCRUAL } from './rewards.js';
 
-import catalogSource from '../../data/membership/rewardCatalog.json' with { type: 'json' };
+import catalogSource from './testdata/legacyRewardCatalog.json' with { type: 'json' };
 
 const CATALOG = createCatalog(catalogSource);
 const ME = 'me@example.test';

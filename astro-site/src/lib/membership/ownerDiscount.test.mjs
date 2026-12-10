@@ -12,7 +12,7 @@ import { handleOwnerRedeem, lookupOwnerCode } from './ownerRedeemHandler.js';
 import { handleRedeem } from './redeemHandler.js';
 import { createInMemoryMembershipStore, createDisabledMembershipStore, readOnlyMembershipStore } from './store.js';
 import { buildAccrualEntry, summarizeRewards, ACCRUAL } from './rewards.js';
-import catalogSource from '../../data/membership/rewardCatalog.json' with { type: 'json' };
+import catalogSource from './testdata/legacyRewardCatalog.json' with { type: 'json' };
 
 const ME = 'me@example.test';
 const NOW = Date.parse('2026-12-02T03:00:00Z');

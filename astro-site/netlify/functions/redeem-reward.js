@@ -1,28 +1,29 @@
 /**
- * redeem-reward — プレゼント交換・継続記念品の申込を受ける
+ * redeem-reward — 景品交換・継続記念品の申込（2026-12-10 受付終了）
  *
- * 正本: docs/MEMBERSHIP_REWARDS.md §7.9（発送先住所）／§7.8（品目）
+ * 正本: docs/MEMBERSHIP_REWARDS.md §0.1（2026-12-10 MK 決定: 景品交換を終了し、
+ *       KIポイントは KEIBA OWNER のご購入代金に使う）
  *
- * 🔴 安全契約:
- *   - POST のみ・**ログイン必須**。会員はセッション Cookie の email だけで識別する。
- *   - **クライアントの email / ポイント数 / 必要ポイント / 資格は一切見ない。**
- *   - 判定・保存は `redeemHandler.js`（I/O 抜きでテスト済み）に委ねる。
- *   - 🔴 **住所をログへ出さない。** 失敗時も符号だけを出す。
+ * 🔴 古いマイページ（キャッシュ）から申込が届いても、**何も書かずに 410 を返す**。
+ *    Airtable（RewardRedemptions）・Netlify Blobs（ki-points）を開かない・読まない・書かない。
+ *    ここに store / 台帳の import を戻さない（`src/lib/membership/redeemRewardClosed.test.mjs` が固定）。
+ * 🔴 KEIBA OWNER での利用は `redeem-owner.js`（§0.4）。
  */
 
-import { resolveEntitlement } from '../../src/lib/auth/entitlement.js';
-import { resolveMembershipStore } from '../../src/lib/membership/store.js';
-import { handleRedeem } from '../../src/lib/membership/redeemHandler.js';
-import { openBlobPointsStore } from '../../src/lib/points/store.js';
 import { toV2 } from '../../src/lib/points/v2.js';
 import { normalizeSiteOrigin } from '../../src/lib/http/siteOrigin.js';
-import catalogSource from '../../src/data/membership/rewardCatalog.json' with { type: 'json' };
 
 const DEFAULT_ORIGIN = 'https://keiba-intelligence.jp';
 
-async function handle(event) {
+export const GIFT_CLOSED_BODY = Object.freeze({
+  error: 'gift_closed',
+  message: '景品交換の受付は終了しました。ポイントは KEIBA OWNER のご購入代金にご利用いただけます。',
+});
+
+export async function handle(event) {
   const allowOrigin = normalizeSiteOrigin(event.headers?.origin || '') || DEFAULT_ORIGIN;
   const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
@@ -34,43 +35,8 @@ async function handle(event) {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'method_not_allowed' }) };
   }
-
-  const ent = resolveEntitlement({
-    cookieHeader: event.headers?.cookie || null,
-    env: process.env,
-    nowMs: Date.now(),
-  });
-  if (!ent.authenticated || !ent.email) {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'login_required' }) };
-  }
-
-  let input = {};
-  try {
-    input = JSON.parse(event.body || '{}');
-  } catch {
-    return { statusCode: 400, headers, body: JSON.stringify({ error: 'invalid_body' }) };
-  }
-
-  try {
-    const store = resolveMembershipStore({ env: process.env });
-    const result = await handleRedeem({
-      store,
-      catalogSource,
-      // 🔴 session の email のみ。input.email があっても使わない。
-      email: ent.email,
-      input,
-      config: process.env,
-      nowMs: Date.now(),
-      // KIポイントの台帳（2026-12-02〜）で残高を数え、引く
-      pointsStore: await openBlobPointsStore(),
-    });
-    return { statusCode: result.statusCode, headers, body: JSON.stringify(result.body) };
-  } catch {
-    // 🔴 例外の中身を出さない（住所・メールが混ざりうる）
-    console.error('❌ redeem-reward failed');
-    return { statusCode: 502, headers, body: JSON.stringify({ error: 'redeem_failed' }) };
-  }
+  return { statusCode: 410, headers, body: JSON.stringify(GIFT_CLOSED_BODY) };
 }
 
-// Functions v2（Blobs の strong consistency に uncachedEdgeURL が要るため・src/lib/points/v2.js）
+// Functions v2（他の KIポイントの Function と同じ形）
 export default toV2(handle);
