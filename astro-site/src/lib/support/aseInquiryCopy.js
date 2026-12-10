@@ -40,12 +40,15 @@ export function buildAseInquiryMail({ fromEmail, email, name, topic, message, fo
  * @param {{ apiKey: string, fromEmail: string, email: string, name: string, topic: string, message: string, form: string, fetchImpl?: typeof fetch, timeoutMs?: number }} p
  */
 export async function sendAseInquiryCopy({ apiKey, fetchImpl = globalThis.fetch, timeoutMs = ASE_TIMEOUT_MS, ...fields }) {
+  // AbortSignal.timeout はタイマーがイベントループを保たない（Node 20）ため、打ち切りは setTimeout で行う
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), timeoutMs);
   try {
     const res = await fetchImpl('https://api.sendgrid.com/v3/mail/send', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(buildAseInquiryMail(fields)),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: ac.signal,
     });
     if (!res.ok) {
       console.warn('ASE inquiry copy failed: status', res.status);
@@ -55,5 +58,7 @@ export async function sendAseInquiryCopy({ apiKey, fetchImpl = globalThis.fetch,
   } catch (e) {
     console.warn('ASE inquiry copy failed:', e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'timeout' : 'error');
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
