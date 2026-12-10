@@ -78,7 +78,7 @@ KI のポイントの目的を、実物の景品（米・コーヒー等）か�
   （保有ポイント・「KEIBA OWNER のご購入代金に使えます」・「KEIBA OWNER で使う」）。`/pricing`・`/terms` 第5条・サポートの回答も同じ。
 - 本番のカタログ（旧 `src/data/membership/rewardCatalog.json`）は無い。交換処理（`redeemHandler.js`・`catalog.js`）の単体テストの入力として
   `src/lib/membership/testdata/legacyRewardCatalog.json` だけを残す。
-- 終了前に受け付けた申込の発送（`RewardRedemptions`）の扱いは別の判断。`check-reward-redemptions` の監視は残す。
+- 終了前に受け付けた申込は発送しない（2026-12-10 MK 決定）。お客様へ事前にご案内して了承を得てから、使ったポイントを返して（返した日から 365 日・`scripts/refundGiftRedemptions.mjs`）Status を cancelled にする。発送待ちの通知（旧 `check-reward-redemptions`）は廃止。
 - §3（M-2 / M-3 / M-4 / M-6）・§7.1 TBD-3〜TBD-5・§7.2〜§7.4・§7.8・§7.9・§8.1 S-1〜S-3 は景品があった時期の記録。
 
 ---
