@@ -19,7 +19,7 @@ import { isPlausiblePedigreeName, cleanPedigreeName } from './pedigreeName.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 test('正常な馬名は通す', () => {
-  for (const n of ['ニューイヤーズデイ', 'キズナ', 'ゼンノロブロイ', 'ハーツクライ', '(外)ミクストベリーズ']) {
+  for (const n of ['ニューイヤーズデイ', 'キズナ', 'ゼンノロブロイ', 'ハーツクライ', '(外)ミクストベリーズ', 'アルデバラン2', 'ガリレオン3']) {
     assert.equal(isPlausiblePedigreeName(n), true, n);
     assert.equal(cleanPedigreeName(` ${n} `), n);
   }
@@ -31,6 +31,8 @@ test('上流の列ずれ（性齢・毛色・生年月日・同名）は表示�
     '牝3 青鹿毛 23.3.25 中同名',
     'セ5 栗毛 21.3.23 中同名',
     '牡4 栗毛 22.2.17 中同名',
+    'セン7 鹿毛 19.4.1 中同名',
+    '牝5',
   ]) {
     assert.equal(isPlausiblePedigreeName(bad), false, bad);
     assert.equal(cleanPedigreeName(bad), null, bad);
