@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   FUNNEL_EVENTS, sanitizeFunnelParams, trackFunnel, placementOf, isPricingHref, isRegisterHref, registerPlacementOf, verifyResultOf, checkoutErrorResultOf,
+  STANDARD_PARAM_OF, withStandardParams,
 } from './funnelEvents.js';
 import { sanitizeAnalyticsUrl, ga4BootstrapScript } from './pageLocation.js';
 
@@ -111,13 +112,35 @@ test('trackFunnel: 許可イベントだけ送る・gtag が無い / 例外で�
   const calls = [];
   const win = { gtag: (...a) => calls.push(a) };
   assert.equal(trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, { plan: 'premium', email: EMAIL }, win), true);
-  assert.deepEqual(calls[0], ['event', 'ki_checkout_click', { plan: 'premium' }]);
+  assert.deepEqual(calls[0], ['event', 'ki_checkout_click', { plan: 'premium', content_type: 'premium' }]);
   assert.equal(trackFunnel('purchase', {}, win), false);
   assert.equal(trackFunnel('ki_unknown', {}, win), false);
   assert.equal(calls.length, 1);
   assert.equal(trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, {}, {}), false);
   assert.equal(trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, {}, undefined), false);
   assert.equal(trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, {}, { gtag: () => { throw new Error('x'); } }), false);
+});
+
+test('result / plan / intent は Data API で読める GA4 標準のキーにも同じ値で載る（custom dimension の登録が要らない）', () => {
+  assert.deepEqual(STANDARD_PARAM_OF, { result: 'method', plan: 'content_type', intent: 'content_id' });
+  const calls = [];
+  const win = { gtag: (...a) => calls.push(a) };
+  trackFunnel(FUNNEL_EVENTS.LOGIN_VERIFY_RESULT, { result: 'expired', intent: 'purchase', source: 'login' }, win);
+  trackFunnel(FUNNEL_EVENTS.CHECKOUT_ERROR, { plan: 'premium', result: 'network' }, win);
+  trackFunnel(FUNNEL_EVENTS.CHECKOUT_CANCELLED, {}, win);
+  assert.deepEqual(calls.map((c) => c[2]), [
+    { result: 'expired', intent: 'purchase', source: 'login', method: 'expired', content_id: 'purchase' },
+    { plan: 'premium', result: 'network', method: 'network', content_type: 'premium' },
+    {},
+  ]);
+});
+
+test('🔴 標準のキーへの写しにも email・token は載らない（落ちた値は写さない・標準キーを直接渡しても送らない）', () => {
+  const calls = [];
+  const win = { gtag: (...a) => calls.push(a) };
+  trackFunnel(FUNNEL_EVENTS.SIGNUP_RESULT, { result: EMAIL, plan: EMAIL, intent: 'x'.repeat(41), method: EMAIL, content_id: LINK_ID }, win);
+  assert.deepEqual(calls[0][2], {});
+  assert.deepEqual(withStandardParams({}), {});
 });
 
 test('イベント名は既存契約どおり ki_ 接頭辞・GA4 の 40 文字制限内', () => {

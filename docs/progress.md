@@ -7,6 +7,12 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-12-16 申込・認証の失敗理由を GA4 の API で読めるようにする（KAO e3b353db） / **PR 作成・merge 待ち**
+
+- `result`・`plan`・`intent` を GA4 標準のキー（`method`・`content_type`・`content_id`）にも写して送る。custom dimension の登録なしで Data API から読める（FUNNEL_2026_10 §2.2）。画面・導線は不変。
+- 直近 28 日の件数: `ki_login_verify_result` 201・`ki_verify_fallback` 103（内訳は未登録のため不明）。
+- **残り**: 本番反映後に、イベント別の内訳を API で読む。
+
 ### 2026-12-10 景品交換を終了し、KIポイントは KEIBA OWNER のご購入代金へ（MK 決定） / **PR 作成・merge 待ち**
 
 - `redeem-reward` は何も書かずに 410 `gift_closed`。`/mypage` はプレゼントカタログ・申込フォーム・記念品を外し、KEIBA OWNER の欄を会員クラブの先頭に。`/pricing`・`/terms` 第5条・サポートの回答も更新（decisions 同日・MEMBERSHIP_REWARDS §0.6）。
