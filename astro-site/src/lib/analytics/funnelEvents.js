@@ -75,6 +75,23 @@ export function sanitizeFunnelParams(params) {
 }
 
 /**
+ * GA4 標準のパラメータへの写し（2026-12-16・KAO e3b353db）。
+ * 独自のキーは管理画面で custom dimension に登録しないと Data API で読めず、`result` の内訳（失敗理由）が見えなかった。
+ * `method` / `content_type` / `content_id` は登録なしで読める（Data API の method / contentType / contentId）。
+ * 値は sanitizeFunnelParams を通ったものをそのまま写すだけ。読み方は docs/measurements/FUNNEL_2026_10.md。
+ */
+export const STANDARD_PARAM_OF = Object.freeze({ result: 'method', plan: 'content_type', intent: 'content_id' });
+
+/** 浄化済みのパラメータに、GA4 標準のキーへの写しを足す。 */
+export function withStandardParams(clean) {
+  const out = { ...clean };
+  for (const [from, to] of Object.entries(STANDARD_PARAM_OF)) {
+    if (Object.prototype.hasOwnProperty.call(clean, from)) out[to] = clean[from];
+  }
+  return out;
+}
+
+/**
  * GA4 へイベントを送る。送らなかったときは false。
  * @param {string} name FUNNEL_EVENTS のいずれか
  * @param {Record<string, unknown>} [params]
@@ -84,7 +101,7 @@ export function trackFunnel(name, params = {}, win = typeof window !== 'undefine
   if (!EVENT_NAMES.has(name)) return false;
   try {
     if (!win || typeof win.gtag !== 'function') return false;
-    win.gtag('event', name, sanitizeFunnelParams(params));
+    win.gtag('event', name, withStandardParams(sanitizeFunnelParams(params)));
     return true;
   } catch {
     return false;
