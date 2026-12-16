@@ -384,9 +384,9 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
 
 describe('正本で廃止された訴求を出さない', () => {
   test('🔴 実装が無いプレミアム限定コンテンツを訴求しない（RENEWAL_2026_08.md §6.1）', () => {
-    for (const file of UI_FILES) {
+    for (const file of [...UI_FILES, 'src/pages/index.astro']) {
       for (const line of codeLines(read(file))) {
-        for (const w of ['穴馬レポート', '優先メルマガ', '詳細レポート', 'canSeePremiumExtras']) {
+        for (const w of ['穴馬レポート', '穴馬メール', '優先メルマガ', '詳細レポート', 'canSeePremiumExtras']) {
           assert.equal(line.includes(w), false, `${file}: 「${w}」は廃止済み → ${line.trim()}`);
         }
       }

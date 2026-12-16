@@ -7,6 +7,12 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-12-17 トップの「どこまで無料で、どこから有料か」を実際の商品に合わせる（KAO bffdd25d） / **PR 作成・merge 待ち**
+
+- 無料会員・有料プランの項目を `/pricing` と同じ単一源（`serviceScope.js` の `SERVICE_TIERS`）から出す。廃止済みの「注目馬・穴馬メール」「詳細レポート」を外し、AI結論を有料へ。価格・会員権利・実績表示は不変。
+- 再発防止: `serviceScope.test.mjs`（トップが単一源を使う）・`membershipCopy.guard`（廃止した訴求の検査にトップを追加）。
+- **残り**: 本番のトップで表を確認し、トップ → `/pricing` → checkout の推移を GA4 で見る。
+
 ### 2026-12-16 申込・認証の失敗理由を GA4 の API で読めるようにする（KAO e3b353db） / **PR 作成・merge 待ち**
 
 - `result`・`plan`・`intent` を GA4 標準のキー（`method`・`content_type`・`content_id`）にも写して送る。custom dimension の登録なしで Data API から読める（FUNNEL_2026_10 §2.2）。画面・導線は不変。
