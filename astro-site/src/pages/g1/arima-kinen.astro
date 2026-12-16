@@ -123,6 +123,11 @@ const jsonLd = {
       </section>
     )}
 
+    <div class="top-register">
+      <a class="btn primary" href={`/register?next=${encodeURIComponent(A.path)}`} data-cta="arima_register_top">{A.name}の印（◎○▲△）を無料で見る</a>
+      <p>メールアドレスだけで登録できます</p>
+    </div>
+
     {rows.length > 0 && (
       <section class="history" aria-labelledby="hist-h">
         <h2 id="hist-h">過去の{A.name}の結果</h2>
@@ -197,6 +202,8 @@ const jsonLd = {
   a { color: var(--primary-start); }
   .btn { display: inline-block; padding: 0.75rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 1px solid var(--border-color); background: var(--bg-card); text-align: center; }
   .btn.primary { background: var(--primary-start); border-color: var(--primary-start); color: #fff; }
+  .top-register { display: grid; justify-items: center; gap: 0.45rem; margin-top: 1rem; }
+  .top-register p { margin: 0; font-size: 0.85rem; color: var(--text-tertiary); }
   .race-card { padding: 1.1rem; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.45); background: var(--bg-card); }
   .race-card p { margin: 0 0 0.9rem; line-height: 1.8; }
   .race-title { font-weight: 800; }

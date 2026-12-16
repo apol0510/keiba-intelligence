@@ -146,6 +146,10 @@ const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
             </li>
           ))}
         </ol>
+        <div class="top-register">
+          <a class="btn primary" href={`/register?next=${encodeURIComponent(`/free-prediction/${hub.slug}`)}`} data-cta="venue_hub_register_top">{hub.name}の印（◎○▲△）を無料で見る</a>
+          <p>メールアドレスだけで登録できます</p>
+        </div>
         {moreUpcoming.map((u) => (
           <p class="also"><a href={u.href}>{formatRaceDate(u.date)}の{hub.name}競馬の AI 予想も公開中 →</a></p>
         ))}
@@ -252,6 +256,8 @@ const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
   .races { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
   .race { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); text-decoration: none; color: var(--text-primary); }
   .race:hover { border-color: var(--primary-start); }
+  .top-register { display: grid; justify-items: center; gap: 0.45rem; margin-top: 1rem; }
+  .top-register p { margin: 0; font-size: 0.85rem; color: var(--text-tertiary); }
   .race-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
   .rn { font-weight: 800; color: var(--primary-start); min-width: 2.2em; }
   .time { font-size: 0.85rem; color: var(--text-tertiary); }
