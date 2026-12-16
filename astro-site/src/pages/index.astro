@@ -11,7 +11,7 @@
  *   - 価格をトップに書かない（金額の正本は Stripe。docs/RENEWAL_2026_08.md §6.1）。
  */
 
-import { buildAboutJsonLd, renderJsonLd } from '../lib/seo/serviceScope.js';
+import { buildAboutJsonLd, renderJsonLd, SERVICE_TIERS } from '../lib/seo/serviceScope.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import archiveNankan from '../data/archiveResults.json';
 import archiveJra from '../data/archiveResultsJra.json';
@@ -20,6 +20,9 @@ import { monthToDateRate, latestEntry } from '../lib/stats/monthToDateRecovery.j
 import { sortRacesByVenueAndNumber } from '../utils/sortRaces.js';
 
 export const prerender = true;
+
+// 無料会員・有料プランの項目は /pricing の表と同じ単一源から出す（ここに書き写さない）
+const [, freeTier, paidTier] = SERVICE_TIERS;
 
 // ⚠️ archive の蓄積に依存する時点値。恒久的な保証値ではない。
 const totals = combinedTotals(archiveNankan, archiveJra);
@@ -203,7 +206,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
           <h3>無料で全頭ぶんの紙面</h3>
           <p>
             登録なしで、出走全頭の馬柱・過去走・AI短評・展開予想をご覧いただけます。
-            印は無料会員登録で、AI指数の数値と馬単の買い目は月額プランで公開します。
+            印は無料会員登録で、AI指数の数値・AI結論・馬単の買い目は月額プランで公開します。
           </p>
         </div>
 
@@ -319,7 +322,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
     <div class="container">
       <h2 class="section-title text-center">どこまで無料で、どこから有料か</h2>
       <p class="section-subtitle text-center">
-        馬柱も文章も無料で全部。閉じているのは「印」と「買い目」だけです。
+        馬柱・AI短評・展開予想は、登録なしで全レース無料。印は無料会員登録で、AI指数の数値・AI結論・馬単の買い目は月額プレミアムで開きます。
       </p>
 
       <div class="tier-cards">
@@ -341,8 +344,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
           <div class="tier-cost">¥0<span class="tier-cost-sub">（登録のみ）</span></div>
           <ul class="tier-list">
             <li>✅ 未登録でできること全部</li>
-            <li>✅ 印（◎○▲△・1頭に複数付与）</li>
-            <li>✅ AI結論（推奨理由の解説）</li>
+            {freeTier.items.map((item) => <li>✅ {item}</li>)}
           </ul>
           <a href="/register" class="btn btn-primary w-full">無料で登録する</a>
         </div>
@@ -356,10 +358,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
           <div class="tier-cost">月額</div>
           <ul class="tier-list">
             <li>✅ 無料会員でできること全部</li>
-            <li>✅ AI指数の数値（無料はモザイク）</li>
-            <li>✅ 全レースの馬単買い目</li>
-            <li>✅ 開催日の注目馬・穴馬メール</li>
-            <li>✅ メインレースの詳細レポート</li>
+            {paidTier.items.map((item) => <li>✅ {item}</li>)}
           </ul>
           <a href="/pricing" class="btn btn-primary w-full">プランと料金を見る</a>
         </div>
