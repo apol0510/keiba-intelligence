@@ -38,6 +38,26 @@ export function sanitizeAnalyticsUrl(href) {
 }
 
 /**
+ * GA4 が流入元（campaign）として読む予約名を、イベントの引数から外す（`source` → `ki_source`）。
+ *
+ * 2026-12-17 判明: `ki_login_verify_result` の `source: login|signup`・`ki_portal_open` の `source: billing` を GA4 が
+ * セッションの流入元として扱い、ログインした会員のその後の訪問と購入が「Unassigned」に入っていた
+ * （docs/measurements/TRAFFIC_GROWTH_2026_10.md §5）。どの画面から送っても効くように gtag の入口で改名する。
+ *
+ * 🔴 `sanitizeAnalyticsUrl` と同じく inline スクリプトへ関数の文字列のまま埋め込む。外側を参照しないこと。
+ * @param {unknown} params
+ */
+export function renameReservedParams(params) {
+  if (!params || typeof params !== 'object') return params;
+  var reserved = { source: 1, medium: 1, campaign: 1, campaign_id: 1, term: 1, content: 1 };
+  var out = {};
+  for (var k in params) {
+    if (Object.prototype.hasOwnProperty.call(params, k)) out[reserved[k] === 1 ? 'ki_' + k : k] = params[k];
+  }
+  return out;
+}
+
+/**
  * BaseLayout の GA4 初期化スクリプト本体（inline 用の文字列）。
  * `set` で全ヒット（page_view と以後のイベント）の page_location / page_referrer を差し替える。
  * @param {string} measurementId
@@ -46,7 +66,9 @@ export function ga4BootstrapScript(measurementId) {
   if (!/^G-[A-Z0-9]+$/.test(measurementId)) throw new Error('invalid GA4 measurement id');
   return [
     'window.dataLayer = window.dataLayer || [];',
-    'function gtag(){dataLayer.push(arguments);}',
+    'var kiRename = ' + renameReservedParams.toString() + ';',
+    // dataLayer には配列ではなく arguments のまま積む（gtag.js の契約）
+    'function gtag(){if(arguments[0]==="event"&&arguments.length>2)arguments[2]=kiRename(arguments[2]);dataLayer.push(arguments);}',
     'window.gtag = gtag;',
     '(function(){',
     '  var kiSanitize = ' + sanitizeAnalyticsUrl.toString() + ';',

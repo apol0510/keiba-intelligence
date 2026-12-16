@@ -17,7 +17,7 @@ import {
   FUNNEL_EVENTS, sanitizeFunnelParams, trackFunnel, placementOf, isPricingHref, isRegisterHref, registerPlacementOf, verifyResultOf, checkoutErrorResultOf,
   STANDARD_PARAM_OF, withStandardParams,
 } from './funnelEvents.js';
-import { sanitizeAnalyticsUrl, ga4BootstrapScript } from './pageLocation.js';
+import { sanitizeAnalyticsUrl, ga4BootstrapScript, renameReservedParams } from './pageLocation.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -79,6 +79,33 @@ test('🔴 inline 埋め込み: 初期化スクリプトが page_view 前に浄�
   assert.equal(typeof sandbox.window.gtag, 'function', 'ページのスクリプトが window.gtag を使える');
 });
 
+test('🔴 GA4 が流入元として読む予約名（source 等）はイベントに載らない（TRAFFIC_GROWTH_2026_10 §5）', () => {
+  assert.deepEqual(renameReservedParams({ source: 'login', result: 'ok' }), { ki_source: 'login', result: 'ok' });
+  assert.equal(renameReservedParams(undefined), undefined);
+
+  const dataLayer = [];
+  const sandbox = { window: { location: { href: 'https://keiba-intelligence.jp/mypage' }, dataLayer }, document: { referrer: '' }, dataLayer, URL, encodeURIComponent, Date };
+  vm.createContext(sandbox);
+  vm.runInContext(ga4BootstrapScript('G-LRX40ZYJB6'), sandbox);
+  const { gtag } = sandbox.window;
+  const original = { source: 'billing' };
+  gtag('event', 'ki_portal_open', original);
+  gtag('event', 'ki_withdraw_open');
+  trackFunnel(FUNNEL_EVENTS.LOGIN_VERIFY_RESULT, { result: 'ok', source: 'signup' }, sandbox.window);
+  trackSignUp(sandbox.window);
+
+  const events = dataLayer.filter((a) => a[0] === 'event');
+  assert.ok(dataLayer.every((a) => Object.prototype.toString.call(a) === '[object Arguments]'), 'gtag.js は arguments だけを読む');
+  // vm の別 realm の object なので JSON で比べる
+  assert.deepEqual(JSON.parse(JSON.stringify(events.map((a) => Array.from(a)))), [
+    ['event', 'ki_portal_open', { ki_source: 'billing' }],
+    ['event', 'ki_withdraw_open'],
+    ['event', 'ki_login_verify_result', { result: 'ok', ki_source: 'signup', method: 'ok', group_id: 'signup' }],
+    ['event', 'sign_up', { method: 'email' }],
+  ]);
+  assert.deepEqual(original, { source: 'billing' }, '呼び出し側の object は変えない');
+});
+
 test('初期化スクリプトは不正な測定 ID を受け付けない', () => {
   assert.throws(() => ga4BootstrapScript("G-X'); alert(1); ('"));
 });
@@ -122,14 +149,14 @@ test('trackFunnel: 許可イベントだけ送る・gtag が無い / 例外で�
 });
 
 test('result / plan / intent は Data API で読める GA4 標準のキーにも同じ値で載る（custom dimension の登録が要らない）', () => {
-  assert.deepEqual(STANDARD_PARAM_OF, { result: 'method', plan: 'content_type', intent: 'content_id' });
+  assert.deepEqual(STANDARD_PARAM_OF, { result: 'method', plan: 'content_type', intent: 'content_id', source: 'group_id' });
   const calls = [];
   const win = { gtag: (...a) => calls.push(a) };
   trackFunnel(FUNNEL_EVENTS.LOGIN_VERIFY_RESULT, { result: 'expired', intent: 'purchase', source: 'login' }, win);
   trackFunnel(FUNNEL_EVENTS.CHECKOUT_ERROR, { plan: 'premium', result: 'network' }, win);
   trackFunnel(FUNNEL_EVENTS.CHECKOUT_CANCELLED, {}, win);
   assert.deepEqual(calls.map((c) => c[2]), [
-    { result: 'expired', intent: 'purchase', source: 'login', method: 'expired', content_id: 'purchase' },
+    { result: 'expired', intent: 'purchase', source: 'login', method: 'expired', content_id: 'purchase', group_id: 'login' },
     { plan: 'premium', result: 'network', method: 'network', content_type: 'premium' },
     {},
   ]);

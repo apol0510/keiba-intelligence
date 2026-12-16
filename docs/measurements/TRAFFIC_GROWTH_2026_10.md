@@ -113,3 +113,50 @@ sitemap を prerender にすると同梱されなくなった。`astro.config.mj
 `sitemap.test.mjs` で固定した。2 回目の Preview build は Netlify 側で exit code 2（ログは API で取得できず、ローカル build は green）→ 同一 commit の retry で ready（一過性）。
 
 `/archive-jra`・`/free-prediction-jra` の裸 URL 規則は `/*` の splat 規則の後ろにあり一度も使われていなかった（空 splat が先に一致してスラッシュ付きへ転送）。順序を入れ替えた。
+
+## 5. 評価（2026-12-17 実測・H1 維持 / H2 維持）
+
+読み方: GA4（529387840）は service account の Data API、Search Console は API（どちらも read-only・集計値だけ）。§1 の baseline（1,563 セッション・Organic 714）は API でも同じ値になる。
+
+### 5.1 H1（canonical・sitemap・URL 形）: 検索からの新しい訪問者が増えた
+
+| 指標 | baseline 09-23〜10-20（28 日） | 評価 10-23〜11-19（28 日） | 再評価 11-20〜12-16（27 日） |
+|---|---:|---:|---:|
+| Search Console クリック（再評価は 11-18〜12-15 の 28 日） | 218 | 282 | **404** |
+| Search Console 表示回数（同上） | 1,130 | 2,222 | **4,762** |
+| GA4 新規ユーザー（最初の流入が Organic Search） | 146 | 172 | **335** |
+| GA4 Organic Search のユーザー | 170 | 204 | **370** |
+| GA4 Organic Search のセッション | 714 | 409 | 688 |
+| `/free-prediction*` に着地したセッション（全経路） | 534 | 538 | **1,037** |
+| うち Organic Search のセッション / ユーザー | 299 / 86 | 260 / 140 | 468 / **248** |
+
+- 検索のクリックは 1.3 倍 → 1.9 倍、表示回数は 2.0 倍 → 4.2 倍。最も伸びたのは `/free-prediction`（クリック 75 → 171 → 198）。
+- **Organic のセッションが 714 → 409 に減った理由は 2 つ。新しい訪問者の減少ではない**（新規・クリックは同じ期間に増えている）。
+  1. 計測の欠陥（§5.3）: ログインした会員の再訪が `login` / `signup` という流入元へ移った。最初の流入が Organic の人だけで 115 セッション（評価期間）。
+  2. 同じ人の再訪回数の減少: 全体のユーザーは 450 → 440 でほぼ同じだが、セッションは 1,563 → 1,170。欠陥の影響を受けない「最初の流入が Organic」のセッションは 668 → 551 → **874** で、再評価期間は baseline を超えた。
+- 再評価期間の伸びには `SEARCH_HUBS_2026_12.md`（12-05 反映・`/free-prediction/<場>` 67 クリック・`/g1/arima-kinen` 16 クリック）が含まれる。本書の PR だけの効果は 10-23〜11-19 の列で見る。
+- 開催日別 URL は表示された件数が 6 → 23 ページになったが、クリックは 0 → 1。検索の受け皿は恒久 URL（`/free-prediction`・競馬場別）。
+- sitemap は 12-12 に取得済み・752 URL・エラー 0。
+
+**判断: 維持。**
+
+### 5.2 H2（無料予想の帯 → 登録フォーム）: 下がった証拠なし
+
+| 指標（ユーザー数） | baseline | 評価 10-23〜11-19 | 再評価 11-20〜12-16 |
+|---|---:|---:|---:|
+| `/register` を見た | 93 | 64 | 51 |
+| 登録フォームの結果が返った（`ki_signup_result`・全結果） | 計測開始直後で 1 | 42（66%） | 27（53%） |
+| 登録を完了した（`sign_up`・11-14 から計測） | 未計測 | 8（11-14〜19 の 6 日分） | **25（49%）** |
+
+- `ki_signup_result` は `sent` 以外（登録済み・入力不一致・エラー）も含む。`result` を API で読めるのは 2026-12-16 以降のイベントだけで、この期間の `sent` だけの割合は出せない。上の割合は `sent` の上限。
+- baseline は計測開始直後で比較できない。参考の `form_submit` は 6 / 93 ユーザーだが、fetch 送信のため少なく出る（§3）。
+- 戻す条件（送信率の低下）に当たる証拠は無く、再評価期間の登録完了は `/register` を見た人の約半数に当たる。**判断: 維持。**
+- 次の課題はフォームより手前。`/register` を見る人が 93 → 64 → 51 と減っている。導線ごとのクリックは `ki_register_link_click`（12-08〜）で見る。
+
+### 5.3 見つけた計測の欠陥: ログインした会員の流入元が消えていた（本 PR で修正）
+
+- 事実: `sessionSource` が `login` 261・`signup` 80 セッション（10-23〜11-19）、`login` 271・`signup` 95・`billing` 13（11-20〜12-16）。baseline は 0。これが「Unassigned」の 9 割以上を占め、11-20〜12-16 の購入 3 件のうち 2 件も「Unassigned」に入っていた。
+- 原因: `source` は GA4 が流入元として読む引数名。#171（10-20）で `ki_login_verify_result` に `source: login|signup` を足してから、ログイン後の訪問が（その後の直接の再訪も）この流入元に付いた。`ki_portal_open`（`billing`）と `ki_chat_question`（`ai` 等）も同じ。
+- 修正: gtag の入口（`pageLocation.js` の `renameReservedParams`）で、イベントの `source` / `medium` / `campaign` / `campaign_id` / `term` / `content` を `ki_…` に改名する。全ページの全イベントに効く。`source` の値は `group_id`（Data API の `groupId`）でも読める。
+- 修正前の期間の経路別の登録・購入は **`firstUserDefaultChannelGroup`（最初の流入）で読む**。購入は評価期間 Organic 1、再評価期間 Organic 2・Email 1。登録完了は Organic 2 → 10・Direct 2 → 11・AI 2 → 3・Referral 2 → 1。
+- 確認: 反映後の新しいログインで `login` / `signup` / `billing` の流入元が増えないこと。すでに付いた会員の直接の再訪には、しばらく残る。
