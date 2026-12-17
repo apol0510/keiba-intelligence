@@ -75,11 +75,11 @@ const sub = (email, join, end = null, extra = {}) => ({
 
 test('契約: 他事業の契約と、支払いが成立しなかった契約を除く', () => {
   const rows = contractsOf([
-    sub('a@x.jp', '2026-12-20T09:00:00'),
-    sub('b@x.jp', '2026-12-20T09:00:00', null, { status: 'incomplete_expired' }),
-    sub('c@x.jp', '2026-12-20T09:00:00', null, { metadata: { plan: 'other' } }),
+    sub('a@example.com', '2026-12-20T09:00:00'),
+    sub('b@example.com', '2026-12-20T09:00:00', null, { status: 'incomplete_expired' }),
+    sub('c@example.com', '2026-12-20T09:00:00', null, { metadata: { plan: 'other' } }),
   ]);
-  assert.deepEqual(rows.map((r) => r.email), ['a@x.jp']);
+  assert.deepEqual(rows.map((r) => r.email), ['a@example.com']);
 });
 
 test('集計: 48 時間の境目・計測開始前・14 日以内の終了を数え、会員を識別できる値を出さない', async () => {
@@ -87,17 +87,17 @@ test('集計: 48 時間の境目・計測開始前・14 日以内の終了を数
   const pointsStore = fakeBlobs();
   const view = (email, s) => activationStore.m.set(`${viewPrefix(email)}${s.slice(0, 10)}`, { at: at(s) });
   const login = (email, s) => pointsStore.m.set(memberKey(email), { hist: [{ key: `login:${s}`, at: at(s) }, { key: 'paid:2026-12', at: at(s) }] });
-  view('z@x.jp', '2026-12-18T12:00:00'); // 最初の記録 → 計測開始は 12-19
-  view('in@x.jp', '2026-12-23T09:00:00'); // ちょうど 48 時間
-  view('late@x.jp', '2026-12-23T09:00:01');
-  login('pre@x.jp', '2026-12-06T08:00:00');
+  view('z@example.com', '2026-12-18T12:00:00'); // 最初の記録 → 計測開始は 12-19
+  view('in@example.com', '2026-12-23T09:00:00'); // ちょうど 48 時間
+  view('late@example.com', '2026-12-23T09:00:01');
+  login('pre@example.com', '2026-12-06T08:00:00');
   const contracts = contractsOf([
-    sub('old@x.jp', '2026-11-20T09:00:00'), // 対象期間より前
-    sub('pre@x.jp', '2026-12-05T09:00:00'), // 活性化率の計測開始前
-    sub('in@x.jp', '2026-12-21T09:00:00'),
-    sub('late@x.jp', '2026-12-21T09:00:00', '2026-12-25T09:00:00'),
-    sub('new@x.jp', '2027-01-13T09:00:00'), // まだ 48 時間たっていない
-    sub('old@x.jp', '2026-12-22T09:00:00'), // 再加入
+    sub('old@example.com', '2026-11-20T09:00:00'), // 対象期間より前
+    sub('pre@example.com', '2026-12-05T09:00:00'), // 活性化率の計測開始前
+    sub('in@example.com', '2026-12-21T09:00:00'),
+    sub('late@example.com', '2026-12-21T09:00:00', '2026-12-25T09:00:00'),
+    sub('new@example.com', '2027-01-13T09:00:00'), // まだ 48 時間たっていない
+    sub('old@example.com', '2026-12-22T09:00:00'), // 再加入
   ]);
   const r = await readers({ activationStore, pointsStore, pointsKeyOf: memberKey });
   assert.equal(r.instrumentedFrom, '2026-12-19');
@@ -106,12 +106,12 @@ test('集計: 48 時間の境目・計測開始前・14 日以内の終了を数
   assert.deepEqual(s.relation.prediction_view_48h, { yes: { contracts: 1, ended_14d: 0 }, no: { contracts: 2, ended_14d: 1 } });
   assert.deepEqual(s.relation.site_visit_48h, { yes: { contracts: 1, ended_14d: 0 }, no: { contracts: 3, ended_14d: 1 } });
   assert.deepEqual(s.weeks.map((w) => [w.week, w.joined, w.rejoined]), [['2026-11-30', 1, 0], ['2026-12-21', 3, 1], ['2027-01-11', 1, 0]]);
-  assert.ok(!/@|x\.jp/.test(JSON.stringify(s)));
+  assert.ok(!/@|example/.test(JSON.stringify(s)));
 });
 
 test('集計: 記録が無い間は活性化率を 0% ではなく null にする', async () => {
   const r = await readers({ activationStore: fakeBlobs(), pointsStore: fakeBlobs(), pointsKeyOf: memberKey });
-  const s = await summarizeActivation({ contracts: contractsOf([sub('a@x.jp', '2026-12-20T09:00:00')]), ...r, nowMs: NOW });
+  const s = await summarizeActivation({ contracts: contractsOf([sub('a@example.com', '2026-12-20T09:00:00')]), ...r, nowMs: NOW });
   assert.equal(s.instrumented_from, null);
   assert.equal(s.totals.activation_rate_pct, null);
   assert.equal(s.totals.site_visit_48h_pct, 0);
