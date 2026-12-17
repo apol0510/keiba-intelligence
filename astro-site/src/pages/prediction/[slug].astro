@@ -17,8 +17,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RaceDayBoard from '../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../components/newspaper/TierRibbon.astro';
+import PremiumViewEvent from '../../components/PremiumViewEvent.astro';
 import { loadNankanRaceDayBySlug } from '../../lib/prediction/loadRaceDay.js';
 import { checkedEntitlementFromAstro, viewFlags, paidPageRedirect } from '../../lib/auth/entitlement.js';
+import { recordPremiumView } from '../../lib/analytics/activation.js';
 
 export const prerender = false;
 
@@ -31,6 +33,7 @@ const view = viewFlags(entitlement);
 //    同じ開催の無料ページ（`/free-prediction/nankan/[slug]`）へ送る。
 const denied = paidPageRedirect(view, `/free-prediction/nankan/${slug}`);
 if (denied) return Astro.redirect(denied, 302);
+await recordPremiumView(Astro, entitlement);
 const day = loadNankanRaceDayBySlug(slug, process.cwd());
 
 const venueNames = day.venues.map((v) => v.venueName).join('・');
@@ -43,6 +46,7 @@ const description = `${venueNames || '南関東'}${day.date || ''}の全レー�
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
+    <PremiumViewEvent board="nankan_day" />
     <RaceDayBoard day={day} view={view} category="nankan" />
     <p class="pp-back"><a href="/prediction/nankan">← 最新の南関予想へ</a></p>
   </div>
