@@ -79,9 +79,10 @@ export function sanitizeFunnelParams(params) {
  * 独自のキーは管理画面で custom dimension に登録しないと Data API で読めず、`result` の内訳（失敗理由）が見えなかった。
  * `method` / `content_type` / `content_id` / `group_id` は登録なしで読める（Data API の method / contentType / contentId / groupId）。
  * `source` は GA4 が流入元として読む予約名なので、gtag の入口で `ki_source` に改名される（pageLocation.js の renameReservedParams）。
+ * `placement`（リンクの場所）も `content_id` へ写す（2026-12-18）。`intent` と同じイベントには載らないので重ならない。
  * 値は sanitizeFunnelParams を通ったものをそのまま写すだけ。読み方は docs/measurements/FUNNEL_2026_10.md。
  */
-export const STANDARD_PARAM_OF = Object.freeze({ result: 'method', plan: 'content_type', intent: 'content_id', source: 'group_id' });
+export const STANDARD_PARAM_OF = Object.freeze({ result: 'method', plan: 'content_type', intent: 'content_id', source: 'group_id', placement: 'content_id' });
 
 /** 浄化済みのパラメータに、GA4 標準のキーへの写しを足す。 */
 export function withStandardParams(clean) {
