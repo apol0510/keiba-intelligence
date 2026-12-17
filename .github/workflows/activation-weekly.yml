@@ -1,0 +1,52 @@
+# 活性化率（加入後 48 時間以内に有料の予想を開いたか）の週次集計
+#
+# 正本: docs/measurements/ACTIVATION_2026_12.md
+# - 毎週月曜 09:40 JST に本番の集計口（activation-stats）を読み、docs/measurements/activation.json を main へ commit する。
+# - 🔴 共有の鍵を使わない（GitHub Actions の ID token で、本 repo の main のこの workflow だけが読める）。
+# - 🔴 出力は件数だけ。取得に失敗したら何も書かない。
+name: Activation weekly measurement
+
+on:
+  schedule:
+    - cron: '40 0 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: activation-weekly
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Read aggregate
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=ki-activation-stats" | jq -r .value)
+          echo "::add-mask::$TOKEN"
+          curl -sSf --max-time 60 -H "Authorization: Bearer $TOKEN" https://keiba-intelligence.jp/.netlify/functions/activation-stats -o /tmp/activation.json
+          jq -e '.schema == "ki.activation/v1" and (.weeks | type == "array")' /tmp/activation.json > /dev/null
+          jq . /tmp/activation.json | tee docs/measurements/activation.json
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/measurements/activation.json
+          if git diff --staged --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "measurement: activation $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            sleep 5
+            git fetch origin main
+            git merge --no-edit FETCH_HEAD
+          done
+          exit 1

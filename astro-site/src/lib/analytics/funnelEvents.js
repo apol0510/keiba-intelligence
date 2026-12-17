@@ -48,6 +48,8 @@ export const FUNNEL_EVENTS = Object.freeze({
   LOGIN_VERIFY_RESULT: 'ki_login_verify_result',
   /** リンクが使えなかった後の分岐 `{result: signed_in|relogin}`（この端末がログイン済みだったか。LOGIN_RECOVERY_2026_10.md） */
   VERIFY_FALLBACK: 'ki_verify_fallback',
+  /** 有料会員が有料の予想（/prediction/*）を開いた `{placement: nankan|jra|nankan_day}`（ACTIVATION_2026_12.md） */
+  PREMIUM_PREDICTION_VIEW: 'ki_premium_prediction_view',
 });
 
 const EVENT_NAMES = new Set(Object.values(FUNNEL_EVENTS));

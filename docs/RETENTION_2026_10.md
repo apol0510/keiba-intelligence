@@ -99,6 +99,8 @@
 
 ## 3. 計測と評価（実験として扱う）
 
+加入後 48 時間以内の活性化率と、14 日以内の解約との関係は `docs/measurements/ACTIVATION_2026_12.md`（2026-12-18〜・週次）。
+
 GA4 イベント（PII なし）: `ki_subscription_state{state}` / `ki_portal_open` / `ki_resume_click` / `ki_resume_result{result}`。
 Stripe 側の正本指標: `customer.subscription.updated` で `cancel_at` が null に戻った件数（取り消し）、期間末の `deleted` 件数。
 
