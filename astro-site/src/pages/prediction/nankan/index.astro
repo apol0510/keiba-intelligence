@@ -21,8 +21,10 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import KeibaOwnerCard from '../../../components/KeibaOwnerCard.astro';
 import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
+import PremiumViewEvent from '../../../components/PremiumViewEvent.astro';
 import { loadNankanRaceDay } from '../../../lib/prediction/loadRaceDay.js';
 import { checkedEntitlementFromAstro, viewFlags, paidPageRedirect } from '../../../lib/auth/entitlement.js';
+import { recordPremiumView } from '../../../lib/analytics/activation.js';
 
 export const prerender = false;
 
@@ -33,6 +35,7 @@ const view = viewFlags(entitlement);
 //    無料会員・未登録は無料ページへ送る（そちらに案内 CTA がある）。
 const denied = paidPageRedirect(view, '/free-prediction/nankan');
 if (denied) return Astro.redirect(denied, 302);
+await recordPremiumView(Astro, entitlement);
 
 const day = loadNankanRaceDay(process.cwd());
 
@@ -46,6 +49,7 @@ const description = '南関東4競馬場（大井・川崎・船橋・浦和）�
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
+    <PremiumViewEvent board="nankan" />
     <RaceDayBoard day={day} view={view} category="nankan" />
     <KeibaOwnerCard placement="premium-nankan" />
 

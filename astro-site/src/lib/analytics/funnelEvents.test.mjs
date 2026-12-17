@@ -246,6 +246,7 @@ const WIRING = {
   'src/pages/mypage.astro': ['CHECKOUT_RETURN', 'CHECKOUT_SYNCED'],
   'src/layouts/BaseLayout.astro': ['PRICING_LINK_CLICK', 'REGISTER_LINK_CLICK'],
   'src/pages/login.astro': ['LOGIN_LINK_RESULT'],
+  'src/components/PremiumViewEvent.astro': ['PREMIUM_PREDICTION_VIEW'],
 };
 
 test('🔴 各ファネル段のイベントがページに配線されている（全イベントを網羅）', () => {
