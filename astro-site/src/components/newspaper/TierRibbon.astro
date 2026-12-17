@@ -66,6 +66,12 @@ const nextStep = !view?.showMarks
  *    ログイン済み・プレビューでは出さない。正本: docs/measurements/LOGIN_GUIDANCE_2026_10.md
  */
 const showLogin = !view?.authenticated && !view?.preview;
+
+/**
+ * 未登録の人に、買い目と AI 結論への入口も見せる（2026-12-18・docs/measurements/FREE_TO_PRICING_2026_12.md）。
+ * 帯の主要 CTA は無料登録のまま（1 つだけ）。こちらは文字リンクで、プランの箱へ直接つなぐ。
+ */
+const showBetsLink = !view?.showMarks && !paid;
 ---
 
 {view?.preview && (
@@ -99,6 +105,7 @@ const showLogin = !view?.authenticated && !view?.preview;
   {nextStep && (
     <div class="tr-actions">
       <a class="tr-cta" href={nextStep.href} data-ki-placement={`tier_ribbon_${nextStep.tone}`}>{nextStep.label}</a>
+      {showBetsLink && <a class="tr-bets" href="/pricing#pr-plans" data-ki-placement="tier_ribbon_bets">馬単の買い目とAI結論を見る →</a>}
       {showLogin && <a class="tr-login" href={loginHref}>登録済みの方はログイン</a>}
     </div>
   )}
@@ -203,6 +210,16 @@ const showLogin = !view?.authenticated && !view?.preview;
     gap: 6px;
   }
 
+  /* 買い目への入口（文字リンク。色は有料導線と同じ 桃→橙 の家族） */
+  .tr-bets {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #b4233c;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 6px 8px;
+  }
+
   /* 既存会員向けの控えめな文字リンク（主要 CTA と競わせない） */
   .tr-login {
     font-size: 0.78rem;
@@ -217,6 +234,6 @@ const showLogin = !view?.authenticated && !view?.preview;
     .tier-ribbon { flex-direction: column; align-items: stretch; }
     .tr-actions { align-items: stretch; }
     .tr-cta { text-align: center; }
-    .tr-login { text-align: center; }
+    .tr-bets, .tr-login { text-align: center; }
   }
 </style>

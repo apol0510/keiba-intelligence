@@ -133,6 +133,16 @@ function excerptOf(narrative: any) {
   return s.length > 60 ? `${s.slice(0, 59)}…` : s;
 }
 
+/**
+ * 未登録の人に、このレースの買い目と AI 結論への入口を出馬表の直後に置く
+ * （2026-12-18・docs/measurements/FREE_TO_PRICING_2026_12.md）。
+ * 🔴 出すのは **最新開催日の無料予想**（/free-prediction/nankan・/jra）だけ。
+ *    無料会員には、この下に「買い目は有料プランで公開しています」の案内が既にあるため出さない。
+ * 🔴 買い目そのものは渡さない・描画しない（リンクだけ）。
+ */
+const showBetsLink = !showAttention && !showRanked
+  && /^\/free-prediction\/(nankan|jra)\/?$/.test(Astro.url.pathname);
+
 const rows = horses.map((h: any) => {
   const frame = resolveFrameNumber(h, fieldSize);
   const weightNum = typeof h?.weight === 'number' ? h.weight : (h?.weight ? Number(h.weight) : null);
@@ -345,6 +355,13 @@ const colCount = 3 // 枠 / 馬番 / 馬名
   </table>
 </div>
 
+{showBetsLink && (
+  <a class="ret-bets" href="/pricing#pr-plans" data-ki-placement="race_table_bets">
+    <span class="ret-bets-label">このレースの馬単買い目とAI結論を見る</span>
+    <span class="ret-bets-arrow" aria-hidden="true">→</span>
+  </a>
+)}
+
 <script>
   /* ==========================================================
      詳細パネルの遅延読み込み（中央の最新開催日の無料予想だけ・2026-12-05）
@@ -555,6 +572,28 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }
+
+  /* 買い目と AI 結論への入口（未登録の人・最新開催日の無料予想だけ） */
+  .ret-bets {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 13px 16px;
+    border: 1px solid var(--action-border);
+    border-radius: var(--radius-lg);
+    background: var(--action-bg);
+    color: #b4233c;
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .ret-bets:hover { color: #b4233c; box-shadow: var(--shadow-sm); }
+  .ret-bets:hover .ret-bets-label { text-decoration: underline; text-underline-offset: 3px; }
+  .ret-bets-arrow { flex: none; }
 
   .ret-table {
     width: 100%;

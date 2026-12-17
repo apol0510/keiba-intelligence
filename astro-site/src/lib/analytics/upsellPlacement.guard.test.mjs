@@ -28,3 +28,23 @@ test('TierRibbon: the next-step link carries a placement per tone', () => {
   assert.match(src, /<a class="tr-cta" href=\{nextStep\.href\} data-ki-placement=\{`tier_ribbon_\$\{nextStep\.tone\}`\}>/);
   for (const tone of [...src.matchAll(/tone: '([a-z]+)'/g)].map((m) => m[1])) assert.match(`tier_ribbon_${tone}`, VALUE_RE);
 });
+
+// ---- 無料予想 → 買い目の入口（2026-12-18・docs/measurements/FREE_TO_PRICING_2026_12.md）
+
+test('TierRibbon: 未登録の人だけに買い目の入口（プランの箱へ直接・主要 CTA は無料登録のまま）', () => {
+  const src = read('newspaper/TierRibbon.astro');
+  assert.match(src, /const showBetsLink = !view\?\.showMarks && !paid;/);
+  assert.match(src, /\{showBetsLink && <a class="tr-bets" href="\/pricing#pr-plans" data-ki-placement="tier_ribbon_bets">馬単の買い目とAI結論を見る →<\/a>\}/);
+});
+
+test('RaceEntryTable: 買い目の入口は出馬表の直後・未登録の人・最新開催日の無料予想だけ', () => {
+  const src = read('newspaper/RaceEntryTable.astro');
+  const cond = src.match(/const showBetsLink = !showAttention && !showRanked\s+&& (\/.+\/)\.test\(Astro\.url\.pathname\);/);
+  assert.ok(cond, '表示条件が変わっている');
+  const re = new RegExp(cond[1].slice(1, -1));
+  for (const p of ['/free-prediction/nankan', '/free-prediction/nankan/', '/free-prediction/jra', '/free-prediction/jra/']) assert.ok(re.test(p), p);
+  for (const p of ['/free-prediction/nankan/2026-12-17-kawasaki', '/free-prediction/jra/2026-12-13', '/prediction/nankan', '/prediction/jra']) assert.ok(!re.test(p), p);
+  const body = src.slice(src.indexOf('</table>'));
+  assert.match(body, /^<\/table>\s*<\/div>\s*\{showBetsLink && \(\s*<a class="ret-bets" href="\/pricing#pr-plans" data-ki-placement="race_table_bets">/);
+  for (const v of ['tier_ribbon_bets', 'race_table_bets']) assert.match(v, VALUE_RE);
+});
