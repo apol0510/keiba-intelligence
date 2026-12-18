@@ -94,7 +94,7 @@ MK 指示: 「ログイン可能な状態と有料閲覧権限は厳密に分離
 | 項目 | 内容 |
 |---|---|
 | 問題 | 確認リンクの期限切れ・契約終了・決済失敗の人がログインできず、自力で戻れない。2 回目に開いたリンクはログイン済みでも失敗表示 |
-| baseline | `send-magic-link` の 403 件数・`/auth/verify` の失敗件数は **未計測**（2026-10-19 以前はイベントなし）。構造上の該当: 契約終了者は 10-28 までに最大 5 件、未確認の登録者は Airtable の pending 件数（API 読み取り権限なしで未取得） |
+| baseline | `send-magic-link` の 403 件数・`/auth/verify` の失敗件数は **未計測**（2026-10-19 以前はイベントなし）。構造上の該当: 契約終了者は 10-28 までに最大 5 件、未確認の登録者は Airtable の pending 件数（下の §4.2 で 2026-11-24 に実測: pending 37 件） |
 | 仮説 | 行き止まりを外すと、(1) 期限切れから無料会員になる人、(2) 退会者の無料利用と再契約、(3) 決済失敗者のカード更新 が自力で完了する |
 | 介入 | §2（ログイン可能な Status の拡張・認証時の記録保持・verify 失敗時の分岐と案内）。価格・権利・実績表示は不変 |
 | 期待結果 | `ki_login_verify_result{result:expired\|used}` の後に `ki_verify_fallback{relogin}` → 同一セッションでの `ki_login_verify_result{ok}` が出る。`ki_verify_fallback{signed_in}` の件数 = 以前は失敗表示で止まっていた件数。Netlify の `send-magic-link` 403 ログが 0 件近くになる（suspended のみ） |
@@ -107,3 +107,52 @@ MK 指示: 「ログイン可能な状態と有料閲覧権限は厳密に分離
 
 - GA4 の探索で `ki_login_verify_result` → `ki_verify_fallback` → `ki_login_verify_result{ok}` の経路を作る（FUNNEL_2026_10.md §3.1 の GA4 読み取り権限が前提）。
 - Airtable の Status 別件数（pending / inactive / payment_failed）を月初に集計する（read-only・件数のみ）。
+
+### 4.2 Airtable Customers の Status 別件数（2026-11-24 07:45 JST 実測・read-only・件数のみ）
+
+Airtable REST API の GET だけで、`Status`・`PlanType`・`CancelledAt` の有無・`AccessEnabled` の 4 列を数えた（メールアドレス等の個人情報は読んでいない・書き込みなし）。全 240 件。
+
+| Status | 件数 | PlanType | CancelledAt | AccessEnabled | §2 後のログイン / tier |
+|---|---:|---|---|---|---|
+| active | 191 | free-registered 177・pro 8・premium 4・light 2 | なし | あり | ログイン可・PlanType どおり（有料 14 件） |
+| pending | 37 | free-registered 37 | なし | なし | ログイン可（確認で active）・free（群 A の母数） |
+| inactive | 11 | free 11 | 11 件すべてあり | なし | ログイン可・free（群 B の母数・退会記録は反映済み） |
+| payment_failed | 1 | free 1 | あり | なし | ログイン可・free（PlanType が free なので有料は出ない） |
+| cancelled | 0 | — | — | — | 403（該当者なし） |
+| suspended | 0 | — | — | — | 403（該当者なし） |
+
+**旧運用の `cancelled` の扱い（確定）**: Customers に `Status: cancelled` の記録は **0 件**。
+退会・契約終了は `inactive`＋`CancelledAt`（11 件すべて PlanType=free）で記録されており、`cancelled` を退会の意味で使った旧データは残っていない。
+したがって `loginEligibility` が `cancelled` を 403 のままにしていても、締め出される会員はいない（変更不要）。
+`cancelled` は特典申込（RewardRedemptions）の取り消しの Status としてだけ使われる（MEMBERSHIP_REWARDS.md）。
+
+**有料権限の確認**: inactive / payment_failed で PlanType が有料のまま残っている記録は 0 件。§3 の「退会記録が不完全で有料が復活する」組み合わせは現在のデータには無い。
+PlanType の値（free-registered / free / light / premium / pro）は `planTypeToTier` がすべて既知の値として扱う。
+
+## 5. 評価（2026-12-06 実測・判断: 維持）
+
+読み方: GA4（529387840）は service account の Data API（analytics.readonly）で、イベント件数とページ遷移の集計値だけを読んだ。
+`ki_*` の `result` は custom dimension に未登録（KAO registry e3b353db）のため、`signed_in` と `relogin` は**次に開いたページ**（`pageReferrer` が `/auth/verify` の page_view）で分けた。
+Airtable は GET だけで件数を数えた（個人情報は表示・記録していない）。
+
+### 5.1 リンクが使えなかった人がどう進んだか
+
+| 期間 | `ki_login_verify_result` | `ki_verify_fallback`（使用済み・期限切れ） | `/auth/verify` の次に開いたページ |
+|---|---:|---:|---|
+| 2026-10-20〜11-16（評価期間 28 日） | 186 回・70 人 | 86 回・23 人 | マイページ・予想・料金へ 212 回／`/login` へ 18 回（9 人） |
+| 2026-11-17〜12-05（19 日） | 150 回・49 人 | 89 回・19 人 | マイページ・予想へ 231 回／`/login` へ 14 回（8 人） |
+
+- リンクが使えなかった 86 回のうち、`/login` へ進んだのは最大 18 回。残りの**約 68 回は「ログイン済み」としてそのままマイページ・予想へ進んだ**。§2 の前は、この全部が失敗の画面で止まっていた。11-17 以降も約 75 回が同じように進んでいる。
+- `/login` へ戻った人は、そこで新しいリンクを受け取っている（`/auth/verify` から来た `/login` での `ki_login_link_result` が 11 回・8 人、11-17 以降 7 回・6 人）。
+- 同じ人が古いメールのリンクを何度も開いている（`ki_verify_fallback` は 1 人あたり 4〜5 回）。この使い方でも止まらずに進めることが、§2 の効果の中心である。
+
+### 5.2 `send-magic-link` の 403
+
+- Netlify の関数ログは評価期間を遡れないため、403 になる記録の件数で確かめた。2026-12-06 の Customers 250 件: active 200・pending 37・inactive 12・payment_failed 1・**cancelled 0・suspended 0**。
+  §2 の後に 403 になるのは cancelled / suspended だけなので、**403 になる会員は 0 人**（期待結果どおり）。
+
+### 5.3 有害の有無
+
+- 誤ログイン・権限の誤付与: inactive 12 件と payment_failed 1 件はすべて PlanType=free。有料の権限が戻る組み合わせは 0 件（11-24 の §4.2 と同じ）。
+
+**判断: 維持。** リンクが使えなかった人の大半が、そのまま目的のページへ進めている。

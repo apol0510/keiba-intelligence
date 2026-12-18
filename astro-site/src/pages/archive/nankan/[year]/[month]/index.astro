@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { monthToDateRate } from '../../../../../lib/stats/monthToDateRecovery.js';
 
 export const prerender = false;
 
@@ -72,98 +73,83 @@ const pageDescription = monthData.length > 0
       ) : (
         <>
           {/* ページヘッダー */}
-          <header class="page-header">
+          <header class="rs-page-head">
+            <a href="/archive/nankan" class="rs-page-head__crumb">← 南関競馬の的中実績</a>
             <h1>{year}年{month}月 的中実績アーカイブ</h1>
           </header>
 
-          {/* 月間サマリー統計 */}
-          <section class="summary-section">
-            <div class="summary-grid">
-              <div class="summary-card">
-                <div class="summary-label">開催日数</div>
-                <div class="summary-value">{monthStats.totalDays}日</div>
+          {/* 月間サマリー（濃紺→紫の帯・回収率はミント・配当は金色） */}
+          <section class="rs-hero summary-hero">
+            <div class="rs-hero__kicker">🏆 南関競馬 {year}年{Number(month)}月の成績</div>
+            <div class="rs-hero__grid">
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">月間回収率</div>
+                <div class="rs-hero__value rs-hero__value--rate">{Number(monthStats.returnRate) || 0}%</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">月間的中率</div>
-                <div class="summary-value highlight">{Number(monthStats.hitRate) || 0}%</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">月間合計配当</div>
+                <div class="rs-hero__value rs-hero__value--pay">¥{(Number(monthStats.totalPayout) || 0).toLocaleString()}</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">月間回収率</div>
-                <div class={`summary-value ${(Number(monthStats.returnRate) || 0) >= 100 ? 'profit' : 'loss'}`}>
-                  {Number(monthStats.returnRate) || 0}%
-                </div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">月間的中率</div>
+                <div class="rs-hero__value">{Number(monthStats.hitRate) || 0}%</div>
               </div>
-              <div class="summary-card">
-                <div class="summary-label">月間合計配当</div>
-                <div class="summary-value payout-yen">¥{(Number(monthStats.totalPayout) || 0).toLocaleString()}</div>
+              <div class="rs-hero__tile">
+                <div class="rs-hero__label">開催日数</div>
+                <div class="rs-hero__value">{monthStats.totalDays}日</div>
               </div>
             </div>
-            <div class="summary-detail">
-              <span>的中レース数: {monthStats.totalHitRaces}/{monthStats.totalRaces}R</span>
-            </div>
+            <div class="rs-hero__foot">的中レース数: {monthStats.totalHitRaces}/{monthStats.totalRaces}R</div>
           </section>
 
           {/* 日別結果一覧 */}
           {monthData.map((dayData) => {
             const [, , day] = dayData.date.split('-');
+            // 日別カードの回収率は月間累積回収率（月初からこの開催日まで・MK 2026-12-09）。最新の日 = 上部の月間回収率
+            const cumulativeRaw = monthToDateRate(monthData, dayData.date);
+            const cumulativeRate = cumulativeRaw == null ? null : Number(cumulativeRaw.toFixed(1));
+            // 旧フォーマット検出警告
+            if (dayData.raceResults) {
+              console.warn(`⚠️  旧フォーマット検出: ${dayData.date} (raceResults)`);
+            }
+            // 新フォーマット優先（racesのみ使用）
+            const hitRaces = (dayData.races || []).filter((race) => race.isHit);
 
             return (
-              <section class="day-section">
-                <a href={`/results/${year}/${month}/${day}`} class="day-header-link">
-                <div class="day-header">
-                  <h2>
-                    <span class="day-date">{month}月{day}日</span>
-                    <span class="day-venue">{dayData.venue}競馬</span>
-                    <span class="day-detail-link">詳細を見る →</span>
-                  </h2>
-                  <div class="day-stats">
-                    <span class="stat">的中 {Number(dayData.hitRaces) || 0}/{Number(dayData.totalRaces) || 0}R</span>
-                    <span class="stat hit-rate">的中率 {Number(dayData.hitRate) || 0}%</span>
-                    {(Number(dayData.totalPayout) || 0) > 0 && (
-                      <span class="stat payout-yen">配当 ¥{(Number(dayData.totalPayout) || 0).toLocaleString()}</span>
-                    )}
-                    <span class={`stat ${(Number(dayData.returnRate) || 0) >= 100 ? 'profit' : 'loss'}`}>
-                      回収率 {Number(dayData.returnRate) || 0}%
-                    </span>
+              <section class="rs-day">
+                <a href={`/results/${year}/${month}/${day}`} class="rs-day__head">
+                  <div class="rs-day__title">
+                    <span class="rs-day__date">{Number(month)}月{Number(day)}日</span>
+                    <span class="rs-day__venue">{dayData.venue}競馬</span>
                   </div>
-                </div>
+                  <span class="rs-day__more">詳細を見る →</span>
                 </a>
+                <div class="rs-day__chips rs-chips">
+                  <span class="rs-chip">的中 <b>{Number(dayData.hitRaces) || 0}/{Number(dayData.totalRaces) || 0}R</b></span>
+                  <span class="rs-chip rs-chip--hit">的中率 <b>{Number(dayData.hitRate) || 0}%</b></span>
+                  {cumulativeRate != null && (
+                    <span class="rs-chip rs-chip--rate">月間累積回収率 <b>{cumulativeRate}%</b></span>
+                  )}
+                </div>
 
-                <div class="races-list">
-                  {(() => {
-                    // 旧フォーマット検出警告
-                    if (dayData.raceResults) {
-                      console.warn(`⚠️  旧フォーマット検出: ${dayData.date} (raceResults)`);
-                    }
-
-                    // 新フォーマット優先（racesのみ使用）
-                    const races = dayData.races || [];
-                    return races.filter(race => race.isHit).map((race) => {
+                <ul class="rs-races">
+                  {hitRaces.map((race) => {
                     // payout配列形式と単一オブジェクト形式の両対応
                     const umatanPayout = race.payouts?.umatan?.[0]?.payout || race.umatan?.payout || 0;
                     const payout = Number(umatanPayout) || 0;
                     const venueLabel = race.venue || '';
                     const raceLabel = venueLabel ? `${venueLabel}${race.raceNumber}R` : `第${race.raceNumber}R`;
-
                     return (
-                      <div class="race-line hit">
-                        <span class="race-number">{raceLabel}</span>
-                        <span class="race-name">{race.raceName}</span>
-                        <span class="hit-badge">✅ 的中</span>
-                        {payout > 0 && (
-                          <span class="payout">¥{payout.toLocaleString()}</span>
-                        )}
-                      </div>
+                      <li class="rs-race">
+                        <span class="rs-race-badge">{raceLabel}</span>
+                        <span class="rs-race__name">{race.raceName}</span>
+                        <span class="rs-hit-mark">✓ 的中</span>
+                        {payout > 0 && <span class="rs-pay rs-race__payout">¥{payout.toLocaleString()}</span>}
+                      </li>
                     );
-                  });
-                })()}
-                  {(() => {
-                    const races = dayData.races || [];
-                    return races.filter(race => race.isHit).length === 0 && (
-                      <div class="no-hits">的中レースなし</div>
-                    );
-                  })()}
-                </div>
+                  })}
+                  {hitRaces.length === 0 && <li class="rs-races__empty">的中レースなし</li>}
+                </ul>
               </section>
             );
           })}
@@ -191,7 +177,6 @@ const pageDescription = monthData.length > 0
     padding: 0 var(--spacing-lg);
   }
 
-  /* データなし */
   .no-data {
     text-align: center;
     padding: var(--spacing-2xl);
@@ -210,247 +195,14 @@ const pageDescription = monthData.length > 0
     }
   }
 
-  /* ページヘッダー */
-  .page-header {
+  .summary-hero {
     margin-bottom: var(--spacing-2xl);
-
-    h1 {
-      font-size: 2rem;
-      font-weight: 800;
-      background: var(--primary-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-  }
-
-  /* 月間サマリー */
-  .summary-section {
-    margin-bottom: var(--spacing-2xl);
-    padding: var(--spacing-xl);
-    background: var(--bg-secondary);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-color);
-  }
-
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--spacing-lg);
-    margin-bottom: var(--spacing-md);
-  }
-
-  .summary-card {
-    text-align: center;
-    padding: var(--spacing-lg);
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: var(--radius-md);
-
-    .summary-label {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-bottom: var(--spacing-sm);
-      font-weight: 500;
-    }
-
-    .summary-value {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--text-primary);
-
-      &.highlight {
-        color: #60a5fa;
-      }
-
-      &.profit {
-        color: #10b981;
-      }
-
-      &.loss {
-        color: #ef4444;
-      }
-
-      /* 配当（黄色強調・収益訴求） */
-      &.payout-yen {
-        color: #fbbf24;
-        text-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
-      }
-    }
-  }
-
-  .summary-detail {
-    text-align: center;
-    padding-top: var(--spacing-md);
-    border-top: 1px solid var(--border-color);
-    color: var(--text-secondary);
-    font-size: 0.9375rem;
-  }
-
-  /* 日別セクション */
-  .day-section {
-    margin-bottom: var(--spacing-2xl);
-    background: var(--bg-secondary);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-color);
-    overflow: hidden;
-  }
-
-  .day-header-link {
-    text-decoration: none;
-    color: inherit;
-    display: block;
-    transition: background 0.2s ease;
-
-    &:hover {
-      background: rgba(59, 130, 246, 0.05);
-
-      .day-detail-link {
-        opacity: 1;
-      }
-    }
-  }
-
-  .day-header {
-    padding: var(--spacing-lg);
-    background: rgba(0, 0, 0, 0.2);
-    border-bottom: 1px solid var(--border-color);
-
-    h2 {
-      font-size: 1.5rem;
-      margin-bottom: var(--spacing-md);
-      display: flex;
-      align-items: baseline;
-      gap: var(--spacing-md);
-      flex-wrap: wrap;
-
-      .day-date {
-        font-weight: 800;
-        color: #60a5fa;
-      }
-
-      .day-venue {
-        font-weight: 600;
-        font-size: 1.125rem;
-        color: var(--text-secondary);
-      }
-
-      .day-detail-link {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #60a5fa;
-        margin-left: auto;
-        opacity: 0.6;
-        transition: opacity 0.2s ease;
-      }
-    }
-  }
-
-  .day-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-lg);
-    font-size: 0.875rem;
-
-    .stat {
-      color: var(--text-secondary);
-
-      &.hit-rate {
-        color: #10b981;
-        font-weight: 700;
-      }
-
-      &.profit {
-        color: #10b981;
-        font-weight: 700;
-      }
-
-      &.loss {
-        color: #ef4444;
-        font-weight: 600;
-      }
-
-      /* 配当（黄色強調・収益訴求） */
-      &.payout-yen {
-        color: #fbbf24;
-        font-weight: 800;
-      }
-    }
-  }
-
-  /* レース一覧 */
-  .races-list {
-    padding: var(--spacing-lg);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-  }
-
-  .race-line {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-md);
-    padding: var(--spacing-md) var(--spacing-lg);
-    background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(15, 23, 42, 0.6) 100%);
-    border: 1px solid rgba(100, 116, 139, 0.3);
-    border-radius: var(--radius-md);
-    transition: all var(--transition-normal);
-
-    &:hover {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(15, 23, 42, 0.75) 100%);
-      border-color: rgba(16, 185, 129, 0.5);
-    }
-
-    .race-number {
-      font-weight: 800;
-      color: #fbbf24;
-      min-width: 50px;
-    }
-
-    .race-name {
-      flex: 1;
-      color: var(--text-secondary);
-      font-size: 0.9375rem;
-    }
-
-    /* 的中バッジ（glassmorphism pill） */
-    .hit-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0.6rem 1.3rem;
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      border-radius: 999px;
-      color: #6ee7b7;
-      font-weight: 700;
-      font-size: 0.85rem;
-      backdrop-filter: blur(8px) saturate(160%);
-      -webkit-backdrop-filter: blur(8px) saturate(160%);
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      white-space: nowrap;
-    }
-
-    /* 配当（黄色強調・収益訴求） */
-    .payout {
-      font-weight: 800;
-      color: #fbbf24;
-      font-size: 1.2rem;
-      text-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
-      margin-left: var(--spacing-sm);
-    }
-  }
-
-  .no-hits {
-    padding: var(--spacing-lg);
-    text-align: center;
-    color: var(--text-tertiary);
-    font-size: 0.875rem;
   }
 
   /* フッター */
   .page-footer {
     margin-top: var(--spacing-2xl);
-    padding-top: var(--spacing-2xl);
+    padding-top: var(--spacing-xl);
     border-top: 1px solid var(--border-color);
     text-align: center;
   }
@@ -458,14 +210,12 @@ const pageDescription = monthData.length > 0
   .btn-back {
     display: inline-block;
     padding: var(--spacing-md) var(--spacing-xl);
-    /* 控えめな補助操作: スレート → 藍（単色にしない） */
     background: var(--grad-tool-btn);
     background-size: 180% 180%;
     background-position: 0% 0%;
-    color: var(--btn-ink); /* 14.27 / 13.64 */
+    color: var(--btn-ink);
     text-decoration: none;
     border-radius: var(--radius-md);
-    border: none;
     font-weight: 600;
     transition: all var(--transition-normal);
 
@@ -476,47 +226,9 @@ const pageDescription = monthData.length > 0
     }
   }
 
-  /* レスポンシブ */
-  @media (max-width: 768px) {
-    .page-header h1 {
-      font-size: 1.5rem;
-    }
-
-    .summary-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .summary-card .summary-value {
-      font-size: 1.5rem;
-    }
-
-    .day-header h2 {
-      font-size: 1.25rem;
-      flex-direction: column;
-      gap: var(--spacing-xs);
-    }
-
-    .day-stats {
-      flex-direction: column;
-      gap: var(--spacing-xs);
-    }
-
-    .race-line {
-      flex-wrap: wrap;
-      gap: var(--spacing-sm);
-
-      .race-number {
-        min-width: auto;
-      }
-
-      .race-name {
-        flex: 1 1 100%;
-        order: 2;
-      }
-
-      .payout {
-        margin-left: 0;
-      }
+  @media (max-width: 640px) {
+    .container {
+      padding: 0 var(--spacing-md);
     }
   }
 </style>

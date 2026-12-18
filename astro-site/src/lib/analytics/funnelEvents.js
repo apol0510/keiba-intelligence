@@ -20,6 +20,8 @@
 export const FUNNEL_EVENTS = Object.freeze({
   /** 料金ページへのリンクを押した `{placement}` */
   PRICING_LINK_CLICK: 'ki_pricing_link_click',
+  /** 無料会員登録（/register）へのリンクを押した `{placement}`（2026-12-08・KAO 31f6ba2d） */
+  REGISTER_LINK_CLICK: 'ki_register_link_click',
   /** 無料登録フォームの結果 `{result: sent|resent|already|mismatch|error}` */
   SIGNUP_RESULT: 'ki_signup_result',
   /** 登録後の画面で「確認メールを再送」を押した結果 `{result: sent|error}`（SIGNUP_COMPLETION_2026_10.md） */
@@ -46,6 +48,8 @@ export const FUNNEL_EVENTS = Object.freeze({
   LOGIN_VERIFY_RESULT: 'ki_login_verify_result',
   /** リンクが使えなかった後の分岐 `{result: signed_in|relogin}`（この端末がログイン済みだったか。LOGIN_RECOVERY_2026_10.md） */
   VERIFY_FALLBACK: 'ki_verify_fallback',
+  /** 有料会員が有料の予想（/prediction/*）を開いた `{placement: nankan|jra|nankan_day}`（ACTIVATION_2026_12.md） */
+  PREMIUM_PREDICTION_VIEW: 'ki_premium_prediction_view',
 });
 
 const EVENT_NAMES = new Set(Object.values(FUNNEL_EVENTS));
@@ -73,6 +77,25 @@ export function sanitizeFunnelParams(params) {
 }
 
 /**
+ * GA4 標準のパラメータへの写し（2026-12-16・KAO e3b353db）。
+ * 独自のキーは管理画面で custom dimension に登録しないと Data API で読めず、`result` の内訳（失敗理由）が見えなかった。
+ * `method` / `content_type` / `content_id` / `group_id` は登録なしで読める（Data API の method / contentType / contentId / groupId）。
+ * `source` は GA4 が流入元として読む予約名なので、gtag の入口で `ki_source` に改名される（pageLocation.js の renameReservedParams）。
+ * `placement`（リンクの場所）も `content_id` へ写す（2026-12-18）。`intent` と同じイベントには載らないので重ならない。
+ * 値は sanitizeFunnelParams を通ったものをそのまま写すだけ。読み方は docs/measurements/FUNNEL_2026_10.md。
+ */
+export const STANDARD_PARAM_OF = Object.freeze({ result: 'method', plan: 'content_type', intent: 'content_id', source: 'group_id', placement: 'content_id' });
+
+/** 浄化済みのパラメータに、GA4 標準のキーへの写しを足す。 */
+export function withStandardParams(clean) {
+  const out = { ...clean };
+  for (const [from, to] of Object.entries(STANDARD_PARAM_OF)) {
+    if (Object.prototype.hasOwnProperty.call(clean, from)) out[to] = clean[from];
+  }
+  return out;
+}
+
+/**
  * GA4 へイベントを送る。送らなかったときは false。
  * @param {string} name FUNNEL_EVENTS のいずれか
  * @param {Record<string, unknown>} [params]
@@ -82,7 +105,7 @@ export function trackFunnel(name, params = {}, win = typeof window !== 'undefine
   if (!EVENT_NAMES.has(name)) return false;
   try {
     if (!win || typeof win.gtag !== 'function') return false;
-    win.gtag('event', name, sanitizeFunnelParams(params));
+    win.gtag('event', name, withStandardParams(sanitizeFunnelParams(params)));
     return true;
   } catch {
     return false;
@@ -113,6 +136,38 @@ export function isPricingHref(href, origin) {
   try {
     const u = new URL(href, origin);
     return u.origin === origin && /^\/pricing\/?$/.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 無料会員登録へのリンクがどこにあったか（固定の列挙値・2026-12-08・KAO 31f6ba2d）。
+ * それまでは「無料予想 → /register」を page_referrer でしか数えられず、どの導線が押されたか分からなかった。
+ * placementOf（明示 → nav → footer）に加え、予想ページの各レース下の登録案内・AI チャットを見分ける。
+ * @param {Element} link
+ */
+export function registerPlacementOf(link) {
+  const base = placementOf(link);
+  if (base !== 'body') return base;
+  try {
+    if (link.closest('.rp-upsell-free')) return 'race_upsell';
+    if (link.closest('#ai-chat-widget')) return 'ai_chat';
+    const cta = link.closest('[data-cta]');
+    if (cta) {
+      const v = cta.getAttribute('data-cta') || '';
+      if (VALUE_RE.test(v)) return v;
+    }
+  } catch { /* 古いブラウザ */ }
+  return 'body';
+}
+
+/** `/register` 宛ての同一サイト内リンクか（クエリ・ハッシュ付きを含む）。 */
+export function isRegisterHref(href, origin) {
+  if (typeof href !== 'string' || !href) return false;
+  try {
+    const u = new URL(href, origin);
+    return u.origin === origin && /^\/register\/?$/.test(u.pathname);
   } catch {
     return false;
   }

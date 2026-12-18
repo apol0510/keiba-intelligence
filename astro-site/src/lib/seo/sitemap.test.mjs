@@ -76,6 +76,17 @@ describe('URL の選定', () => {
     assert.equal(renderSitemapXml([{ path: '/a&b' }]).includes('/a&amp;b'), true);
   });
 
+  test('南関コース別データ: 集計ファイルのコースと一覧が載り、不正な slug は載らない', () => {
+    const paths = buildSitemapEntries({ courseSlugs: ['ooi-1200', 'urawa-800', '../x', 'OOI-1200', null] }).map((e) => e.path);
+    for (const p of ['/course', '/course/ooi-1200', '/course/urawa-800']) assert.ok(paths.includes(p), `${p} が無い`);
+    assert.ok(!paths.some((p) => p.includes('..') || p.includes('OOI')));
+    assert.ok(!buildSitemapEntries({}).some((e) => e.path.startsWith('/course')), 'コースが無ければ /course も載せない');
+    const real = JSON.parse(read('src/data/course/nankanCourseStats.json')).courses.map((c) => c.slug);
+    const realPaths = new Set(buildSitemapEntries({ courseSlugs: real }).map((e) => e.path));
+    for (const s of real) assert.ok(realPaths.has(`/course/${s}`));
+    assert.match(read('src/pages/sitemap.xml.js'), /courseSlugs: readCourseSlugs\(/);
+  });
+
   test('実データでも組み立てられ、予想ファイルのある日がすべて載る', () => {
     const dataDir = join(siteRoot, 'src', 'data');
     const nankan = readdirSync(join(dataDir, 'predictions')).filter((f) => /^\d{4}-\d{2}-\d{2}-[a-z]+\.json$/.test(f)).map((f) => f.slice(0, -5));
@@ -127,7 +138,7 @@ describe('配信経路', () => {
     const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
     const toRoute = (f) => f.slice(pagesDir.length).replace(/\.astro$/, '').replace(/\/index$/, '').replace(/\[([a-z]+)\]/g, ':$1') || '/';
     // 対象外: / は Netlify が dist/index.html をそのまま返す。detail は最新日の一時ページ（JS が取得）。
-    const exempt = new Set(['/', '/free-prediction/jra/detail/:slug']);
+    const exempt = new Set(['/', '/free-prediction/jra/detail/:slug', '/free-prediction/jra/detail/panel/:slug']);
     for (const f of walk(pagesDir).filter((x) => x.endsWith('.astro'))) {
       if (!/^export const prerender = true;/m.test(readFileSync(f, 'utf8'))) continue;
       const route = toRoute(f);
@@ -158,6 +169,32 @@ describe('無料予想ページの canonical とタイトル', () => {
   test('データの無い開催日は 404（soft 404 にしない）', () => {
     for (const f of ['src/pages/free-prediction/nankan/[slug].astro', 'src/pages/free-prediction/jra/[date].astro']) {
       assert.match(read(f), /if \(!day\.date\) Astro\.response\.status = 404;/, f);
+    }
+  });
+});
+
+describe('競馬AI指数とは（/ai-index・SEARCH_HUBS_2026_12.md §5）', () => {
+  const page = read('src/pages/ai-index.astro');
+
+  test('sitemap に載り、入口と同じ SSR ＋ CDN キャッシュで配信し、canonical は自分自身', () => {
+    assert.ok(STATIC_PATHS.includes('/ai-index'));
+    assert.match(page, /export const prerender = false;/);
+    assert.match(page, /applyHubCacheHeaders\(Astro\.response\.headers\)/);
+    assert.match(page, /canonicalPath=\{AI_INDEX_PATH\}/);
+  });
+
+  test('説明は ownIndexKi.js の項目どおり（近5走・上がり・同じ競馬場）で、FAQPage を出す', () => {
+    for (const w of ['近5走', '上がり', '同じ競馬場', '開催日より前に確定した情報だけ']) assert.ok(page.includes(w), w);
+    assert.match(page, /faqPageLd\(faq\)/);
+  });
+
+  test('実績の数値・指数の値・外部指数の名前を出さない', () => {
+    assert.doesNotMatch(page, /的中率|回収率|収支|払戻|コンピ/);
+  });
+
+  test('無料予想の一覧・競馬場別入口・有馬記念から内部リンクがある', () => {
+    for (const p of ['src/pages/free-prediction/index.astro', 'src/pages/free-prediction/[venue].astro', 'src/pages/g1/arima-kinen.astro']) {
+      assert.match(read(p), /href=\{AI_INDEX_PATH\}/, p);
     }
   });
 });

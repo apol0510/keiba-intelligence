@@ -13,7 +13,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -25,16 +25,21 @@ const UI_FILES = ['src/pages/pricing.astro', 'src/pages/mypage.astro', 'src/page
 const TERMS = 'src/pages/terms.astro';
 const LIB_DIR = 'src/lib/membership';
 const SPEC = '../docs/MEMBERSHIP_REWARDS.md';
+/** 2026-12-10 に終了した景品交換の旧カタログ（交換処理の単体テストの入力としてだけ残す）。 */
+const LEGACY_CATALOG = 'src/lib/membership/testdata/legacyRewardCatalog.json';
 
-/** §7.1 の確定値。UI に出してよい数値はこれだけ。 */
-const CONFIRMED_POINTS = Object.freeze([100, 600, 1200]);
+/**
+ * 確定値。UI に出してよい数値はこれだけ。
+ * §0.2（2026-12-02 MK 決定）: ログイン 10・7 日連続 100・30 日連続 500・有料の毎月 1,000 ／ §7.1: 交換 600・1,200
+ */
+const CONFIRMED_POINTS = Object.freeze([10, 100, 500, 1000, 600, 1200]);
 /**
  * 3 / 12 / 24 は昇格月数、1 は付与の単位（月額 1 期＝1 か月＝100pt・`PERIOD_MONTHS.MONTHLY`）。
  * いずれも確定値なので UI に出してよい。
  */
 const CONFIRMED_MONTHS = Object.freeze([1, 3, 12, 24]);
-/** 猶予日数（「90日」は月数ではなく日数として出る） */
-const CONFIRMED_DAYS = Object.freeze([90]);
+/** 猶予日数（「90日」は価格ロックの再開）・コードの有効 30 日（§0.4） */
+const CONFIRMED_DAYS = Object.freeze([30, 90]);
 
 /** コメント行を除いた実装行だけを返す（コメントで「〜しない」と書くのは許す）。 */
 function codeLines(src) {
@@ -65,8 +70,12 @@ const FORBIDDEN_WORDS = Object.freeze([
   '残高照会',
 ]);
 
-/** 🔴 リワードを金額へ換算する表示（例: 100pt = 100円）を禁止する。 */
+/**
+ * 🔴 リワードを金額へ換算する表示は、MK が決めた KEIBA OWNER の割引「1pt＝1円」（§0.1）だけ。
+ *    それ以外の換算（例: 100pt = 100円・1pt＝40円）は書かない。
+ */
 const YEN_CONVERSION = /(pt|ポイント)\s*[=＝≒]\s*[¥￥]?\s*\d/;
+const ALLOWED_CONVERSION = /1pt＝1円/g;
 
 describe('リワードを現金・預金と誤認させない', () => {
   for (const file of UI_FILES) {
@@ -75,7 +84,7 @@ describe('リワードを現金・預金と誤認させない', () => {
         for (const w of FORBIDDEN_WORDS) {
           assert.equal(line.includes(w), false, `「${w}」は使えない（現金・預金との誤認を招く） → ${line.trim()}`);
         }
-        assert.doesNotMatch(line, YEN_CONVERSION, `リワードを金額へ換算して表示してはいけない → ${line.trim()}`);
+        assert.doesNotMatch(line.replace(ALLOWED_CONVERSION, ''), YEN_CONVERSION, `リワードを金額へ換算して表示してはいけない（1pt＝1円の割引だけ） → ${line.trim()}`);
       }
     });
 
@@ -113,7 +122,7 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
   test('🔴 UI に出るポイント数は確定値（100 / 600 / 1,200）だけ', () => {
     for (const file of UI_FILES) {
       for (const line of codeLines(read(file))) {
-        for (const m of line.matchAll(/([\d,]+)\s*(pt|ポイント)(?![）\w])/g)) {
+        for (const m of line.replace(ALLOWED_CONVERSION, '').matchAll(/([\d,]+)\s*(pt|ポイント)(?![）\w])/g)) {
           const n = Number(m[1].replace(/,/g, ''));
           assert.ok(CONFIRMED_POINTS.includes(n),
             `${file}: 確定値でないポイント数 → ${m[0]} / ${line.trim()}`);
@@ -152,6 +161,8 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
     // 正本側にこの表記が残っていること（片方だけ変えたら落ちる）
     for (const needed of [
       '**100 pt / 月**',
+      '**1pt＝1円**',
+      '**獲得日（JST）から 365 日**',
       '**Bronze 0 / Silver 3 / Gold 12 / Platinum 24 か月**',
       '**2 段階: 小 600 pt / 大 1,200 pt**',
       '**1 点あたり ¥796 以内**',
@@ -181,14 +192,21 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
     assert.match(rewards, /rankBonusPoints:\s*null,/, 'ACCRUAL にランク倍率を入れてはいけない（TBD-1b）');
   });
 
-  test('景品カタログは published（M11 確定後・§7.9）', () => {
-    const raw = JSON.parse(read('src/data/membership/rewardCatalog.json'));
-    // TBD-12 が確定し、申込時に住所を取って RewardRedemptions へ残す構造になった。
-    assert.equal(raw.status, 'published');
-    // 🔴 production の RewardRedemptions が無い間は交換 API が 503 で fail-closed になる。
-    //    その前提を JSON の note から消さない（消すと作成前に merge されうる）。
-    assert.ok(raw.note.includes('RewardRedemptions'),
-      'note から「テーブル作成が先」の前提が消えている');
+  test('🔴 景品交換は終了: 本番のカタログが無く、画面・Function が読まない（2026-12-10 MK 決定・§0.1）', () => {
+    // 🔴 旧カタログは交換処理の単体テストの入力（testdata）としてだけ残す
+    assert.equal(existsSync(join(siteRoot, 'src/data/membership/rewardCatalog.json')), false,
+      '🔴 本番のカタログが戻っている（景品交換は終了）');
+    assert.equal(existsSync(join(siteRoot, LEGACY_CATALOG)), true, 'テスト用の旧カタログが無い');
+    const prodFiles = [...UI_FILES, 'netlify/functions/redeem-reward.js', 'src/lib/support/supportKnowledge.js'];
+    for (const f of readdirSync(join(siteRoot, 'netlify/functions'))) {
+      if (f.endsWith('.js')) prodFiles.push(join('netlify/functions', f));
+    }
+    for (const file of prodFiles) {
+      for (const line of codeLines(read(file))) {
+        assert.equal(/rewardCatalog|legacyRewardCatalog|readRedeemContext|handleRedeem/.test(line), false,
+          `🔴 ${file}: 景品交換の処理・カタログを読んでいる → ${line.trim()}`);
+      }
+    }
   });
 
   test('🔴 G-26: 住所・氏名をログへ出していない', () => {
@@ -249,42 +267,18 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
     }
   });
 
-  test('🔴 G-23: カタログの品目が正本の確定ラインから外れていない（§7.1 / §7.8）', () => {
-    const raw = JSON.parse(read('src/data/membership/rewardCatalog.json'));
-    assert.ok(Array.isArray(raw.items) && raw.items.length > 0, '品目は確定済み（§7.8）。空に戻さない');
-
-    for (const item of raw.items) {
-      assert.ok(item.id && item.name, `id / name が無い: ${JSON.stringify(item)}`);
-      assert.ok(['redeemable', 'milestone'].includes(item.kind), `kind が不正: ${item.id}`);
-
-      if (item.kind === 'redeemable') {
-        assert.ok([600, 1200].includes(item.costPoints),
-          `${item.id}: 交換ラインは 600 / 1,200 pt だけ（§7.1 TBD-3）`);
-      } else {
-        assert.ok([12, 24].includes(item.milestoneMonths),
-          `${item.id}: 記念品の節目は 12 / 24 か月だけ（§7.1 TBD-5）`);
+  test('🔴 G-23: KIポイントの使い道は KEIBA OWNER のご購入代金だけ（2026-12-10 MK 決定・§0.1）', () => {
+    // 🔴 景品（プレゼント・記念品）の交換を顧客向けの画面・規約・サポート回答で案内しない
+    const targets = [...UI_FILES, 'src/lib/support/supportKnowledge.js', join(LIB_DIR, 'membershipView.js')];
+    for (const file of targets) {
+      for (const line of codeLines(read(file))) {
+        // サポート用 AI への内部指示（「終了。聞かれたら KEIBA OWNER を案内」）と、
+        // 質問を KIリワードの回答へ振り分ける keywords（画面に出ない）だけは許す
+        if (/聞かれたら KEIBA OWNER/.test(line) || /^\s*keywords:/.test(line)) continue;
+        for (const w of ['プレゼント', '景品', '記念品', 'お引き換え', '交換できます', '600pt', '1,200pt']) {
+          assert.equal(line.includes(w), false, `🔴 ${file}: 終了した景品交換を案内している「${w}」 → ${line.trim()}`);
+        }
       }
-
-      // 🔴 TBD-13: 包装資材費が未確定。原材料原価だけを景品価額として書くと実態と食い違う。
-      assert.equal('valueYen' in item, false,
-        `${item.id}: valueYen は包装資材費の確定（TBD-13）まで書かない`);
-
-      // 🔴 ランクで同一品の必要ポイントを変えない（§7.8）。品目に minRank を付けない。
-      assert.equal('minRank' in item, false,
-        `${item.id}: 品目にランク条件を付けない（必要ポイントがランクで変わって見える）`);
-    }
-  });
-
-  test('🔴 G-24: 各ラインに複数の候補があり、会員が選べる（自動割当にしない）', () => {
-    const raw = JSON.parse(read('src/data/membership/rewardCatalog.json'));
-    const groups = new Map();
-    for (const i of raw.items) {
-      const key = i.kind === 'redeemable' ? `pt:${i.costPoints}` : `m:${i.milestoneMonths}`;
-      groups.set(key, (groups.get(key) || 0) + 1);
-    }
-    for (const key of ['pt:600', 'pt:1200', 'm:12', 'm:24']) {
-      assert.ok((groups.get(key) || 0) >= 2,
-        `${key}: 候補が 1 つしかないと会員が選べない（§7.8）`);
     }
   });
 
@@ -333,90 +327,39 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
       '🔴 CreatedAt 列だけに依存している（空の会員で契約価格が落ちる）');
   });
 
-  test('🔴 G-31: カタログの実際の品目名が /pricing・/terms に漏れていない', () => {
-    const raw = JSON.parse(read('src/data/membership/rewardCatalog.json'));
+  test('🔴 G-31: 旧景品の品目名が画面・サポート回答に出ていない', () => {
+    const raw = JSON.parse(read(LEGACY_CATALOG));
     const names = [...new Set(raw.items.map((i) => i.name))];
     assert.ok(names.length > 0, '品目が空（テストが素通しになる）');
-
-    // 🔴 品目を出してよいのは /mypage の景品エリアだけ（正本 §4 / §7.8）
-    for (const file of ['src/pages/pricing.astro', 'src/pages/terms.astro']) {
+    for (const file of [...UI_FILES, 'src/lib/support/supportKnowledge.js']) {
       const src = read(file);
       for (const n of names) {
-        assert.equal(src.includes(n), false, `${file}: 品目「${n}」が漏れている`);
+        assert.equal(src.includes(n), false, `${file}: 旧景品「${n}」が残っている`);
       }
     }
   });
 
-  test('🔴 G-32: /mypage も品目名を直書きせずカタログから描画している', () => {
-    const raw = JSON.parse(read('src/data/membership/rewardCatalog.json'));
+  test('🔴 G-32: /mypage にプレゼントカタログ・申込フォーム・記念品・交換 API の呼出しが無い', () => {
     const src = read('src/pages/mypage.astro');
-
-    for (const n of [...new Set(raw.items.map((i) => i.name))]) {
-      assert.equal(src.includes(n), false, `mypage に品目「${n}」を直書きしている`);
-    }
-    // カタログのビューを描画していること（テキスト一覧ではなくカード）
-    assert.match(src, /club\.catalog\.redeemable/, 'カタログのラインを描画していない');
-    assert.match(src, /club\.catalog\.milestones/, '記念品のラインを描画していない');
-    assert.match(src, /item\.name/, '品目名をデータから出していない');
-  });
-
-  test('🔴 G-33: カタログ表示に運用状態・価額を混ぜていない', () => {
-    const src = read('src/pages/mypage.astro');
-    const start = src.indexOf('<details class="mp-cat"');
-    const end = src.indexOf('id="mp-redeem-form"');
-    assert.ok(start > 0 && end > start, 'カタログ節が見つからない');
-    // コメント行は除く（「混ぜない」と書いた注意書き自体を検出しないため）
-    const section = codeLines(src.slice(start, end))
-      .filter((l) => !l.trimStart().startsWith('🔴'))
-      .join('\n');
-
-    for (const w of ['requested', 'approved', 'shipped', 'cancelled', 'valueYen', '¥']) {
-      assert.equal(section.includes(w), false,
-        `カタログ表示に「${w}」が混ざっている`);
+    for (const w of ['mp-cat', 'mp-redeem-form', 'mp-redeem-milestone', 'redeem-reward', 'club.catalog', 'club.gifts',
+      'nextGiftLabel', 'giftProgress', 'hasAffordableGift', 'lastAddress', 'recipientName', 'postalCode']) {
+      assert.equal(src.includes(w), false, `🔴 mypage に景品交換の「${w}」が残っている`);
     }
   });
 
-  test('🔴 G-34: ポイント不足の品を交換できるように見せていない', () => {
+  test('🔴 G-33: ポイントを使う欄は KEIBA OWNER（保有ポイント・ご購入代金・既存のボタン）', () => {
     const src = read('src/pages/mypage.astro');
-
-    // 「交換できます」を出す箇所は、すべて affordable 由来の条件で守られていること
-    const occurrences = [...src.matchAll(/交換できます/g)].map((m) => m.index);
-    assert.ok(occurrences.length > 0, '交換可否の表示が無い');
-    for (const idx of occurrences) {
-      const around = src.slice(Math.max(0, idx - 400), idx);
-      assert.ok(/group\.affordable/.test(around) || /hasAffordableGift\(\)/.test(around),
-        '🔴 affordable を見ずに「交換できます」を出している');
-    }
-
-    // 開閉の初期状態に使うヘルパも affordable から作っていること
-    assert.match(src, /hasAffordableGift\s*=\s*\(\)\s*=>[\s\S]{0,160}?g\.affordable/,
-      '🔴 hasAffordableGift が affordable 以外から作られている');
-
-    // 申込フォームは affordable なライン（availableChoices）だけを対象にする
-    assert.match(src, /club\.gifts\.availableChoices\.length \? \(\s*<form/,
-      '🔴 申込フォームがポイント不足でも出る形になっている');
-  });
-
-  test('🔴 G-36: 商品説明に社内の調達・作業情報を書かない', () => {
-    const raw = JSON.parse(read('src/data/membership/rewardCatalog.json'));
-    // 🔴 2026-09-08: 「まとめ仕入れした…KI 側で小分け・ラッピング」が顧客向け説明に出ていた。
-    //    調達・原価・在庫・社内作業は会員に見せる情報ではない。
-    const NG = ['仕入れ', '小分け', 'ラッピング', '原価', '在庫', '発注', '調達'];
-    for (const item of raw.items) {
-      const text = `${item.description || ''}`;
-      for (const w of NG) {
-        assert.equal(text.includes(w), false,
-          `${item.id}: 説明に社内情報「${w}」が入っている → ${text}`);
-      }
-    }
-  });
-
-  test('🔴 G-37: カタログを開閉できる（縦に長いので畳める）', () => {
-    const src = read('src/pages/mypage.astro');
-    assert.match(src, /<details class="mp-cat"/, 'カタログが開閉できない');
-    assert.match(src, /<summary class="mp-cat-summary"/, '開閉の見出しが無い');
-    assert.ok(src.indexOf('<details class="mp-cat"') < src.indexOf('mp-cat-line'),
-      'カード群が details の外に出ている');
+    const start = src.indexOf('id="keiba-owner"');
+    assert.ok(start > 0, 'KEIBA OWNER の欄が無い');
+    const end = src.indexOf('id="ki-points"');
+    // 会員クラブの中で、KEIBA OWNER の欄がログインポイント・進捗より先に来る（主役）
+    assert.ok(end > start, 'KEIBA OWNER の欄がログインポイントより後ろにある');
+    const section = src.slice(start, end);
+    assert.match(section, /保有ポイント/, '保有ポイントを出していない');
+    assert.match(section, /points\.balance/, '保有ポイントを台帳の残高から出していない');
+    assert.match(section, /KEIBA OWNER のご購入代金に使えます/, 'ご購入代金に使えることを出していない');
+    assert.match(section, /id="mp-owner-issue"/, '「KEIBA OWNER で使う」ボタンが無い');
+    assert.match(src, /fetch\('\/\.netlify\/functions\/redeem-owner'/, 'redeem-owner を呼んでいない');
   });
 
   test('🔴 G-25: 品目そのものをコードへ直書きしていない（データ駆動を保つ）', () => {
@@ -428,7 +371,7 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
       for (const line of codeLines(read(file))) {
         for (const w of ['コーヒー', '米 約', 'コーヒー豆']) {
           assert.equal(line.includes(w), false,
-            `${file}: 品目は rewardCatalog.json のデータ。コードへ書かない → ${line.trim()}`);
+            `${file}: 旧景品の品目名をコードへ書かない → ${line.trim()}`);
         }
       }
     }
@@ -441,9 +384,9 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
 
 describe('正本で廃止された訴求を出さない', () => {
   test('🔴 実装が無いプレミアム限定コンテンツを訴求しない（RENEWAL_2026_08.md §6.1）', () => {
-    for (const file of UI_FILES) {
+    for (const file of [...UI_FILES, 'src/pages/index.astro']) {
       for (const line of codeLines(read(file))) {
-        for (const w of ['穴馬レポート', '優先メルマガ', '詳細レポート', 'canSeePremiumExtras']) {
+        for (const w of ['穴馬レポート', '穴馬メール', '優先メルマガ', '詳細レポート', 'canSeePremiumExtras']) {
           assert.equal(line.includes(w), false, `${file}: 「${w}」は廃止済み → ${line.trim()}`);
         }
       }
@@ -462,10 +405,10 @@ describe('正本で廃止された訴求を出さない', () => {
 
   test('🔴 特典履歴は pending と「0 件」を同じ文言にしない', () => {
     const src = read('src/pages/mypage.astro');
-    const marker = 'まだ受け取られた特典はありません';
+    const marker = 'サイトを開くと、ここにポイントが記録されます';
     assert.ok(src.includes(marker), '「まだありません」の分岐が消えている');
-    // pending を先に判定してから 0 件の文言へ落ちること
-    const pendingBranch = src.indexOf("club.history.status !== 'ready'");
+    // pending（KIポイントが読めない）を先に判定してから 0 件の文言へ落ちること
+    const pendingBranch = src.indexOf('{!points ? (');
     assert.ok(pendingBranch > 0, 'pending を先に判定していない（未取得を 0 件と言い切ってしまう）');
     assert.ok(pendingBranch < src.indexOf(marker), 'pending の判定が「まだありません」より後ろにある');
   });
@@ -523,27 +466,28 @@ describe('/terms が確定仕様と一致している', () => {
     assert.match(t, /現金・預金ではなく/);
     assert.match(t, /換金・払い戻し・第三者への譲渡はできません/);
 
-    // §7.1 / §7.7: 支払い成功期間に 100pt/月
-    assert.match(t, /1か月あたり100pt/);
-    assert.match(t, /お支払いが成功した期間/);
-    assert.match(t, /お支払いが確認できない期間には付与しません/);
+    // §0.2: 貯まり方（ログイン・連続・有料の毎月）
+    assert.match(t, /<strong>10pt<\/strong>/);
+    assert.match(t, /7日連続ごとに<strong>100pt<\/strong>/);
+    assert.match(t, /30日連続ごとに<strong>500pt<\/strong>/);
+    assert.match(t, /お支払いのある月ごとに<strong>1,000pt<\/strong>/);
 
-    // §7.1 TBD-6: 契約中は失効しない
-    assert.match(t, /ご契約が続いている間、ポイントは失効しません/);
+    // §0.1: 獲得日から 365 日・既存分は開始日から 365 日
+    assert.match(t, /獲得日から365日/);
+    assert.match(t, /2027年12月2日まで有効/);
 
-    // §7.1 TBD-6 / TBD-7: 解約後 90 日で失効
-    assert.match(t, /解約日から90日/);
+    // §0.4: KEIBA OWNER の割引 1pt＝1円
+    assert.match(t, /1pt＝1円/);
 
-    // §7.1 TBD-7 / TBD-8: 90 日以内の再加入で復活
+    // §7.1 TBD-8: 90 日以内の再加入で価格ロックが戻る
     assert.match(t, /90日以内に再度お申し込み/);
     assert.match(t, /継続価格ロック/);
   });
 
   test('🔴 /terms に未確定事項・新しい条件を書かない', () => {
     for (const line of codeLines(read(TERMS))) {
-      // 🔴 品目は §7.8 で確定したが、カタログは draft（M11 未確定で実際に送れない）。
-      //    規約は後から狭めると不利益変更になるため、配れる状態になるまで条件として書かない。
-      for (const w of ['コーヒー', 'お米', 'お菓子', 'ギフトカード', '600pt', '1,200pt', '記念品']) {
+      // 🔴 景品交換は 2026-12-10 に終了（MK 決定）。ポイントの使い道は KEIBA OWNER のご購入代金だけ。
+      for (const w of ['コーヒー', 'お米', 'お菓子', 'ギフトカード', '600pt', '1,200pt', '記念品', 'プレゼント', '景品', '交換']) {
         assert.equal(line.includes(w), false, `未確定/別条件を規約に書いている: ${w} → ${line.trim()}`);
       }
       // ランク条件も規約には持ち込まない（待遇であって契約条件ではない）
@@ -565,7 +509,7 @@ describe('/terms が確定仕様と一致している', () => {
   });
 
   test('最終更新日が更新されている', () => {
-    assert.match(read(TERMS), /最終更新日: 2026年10月6日/);
+    assert.match(read(TERMS), /最終更新日: 2026年12月10日/);
   });
 });
 
@@ -992,9 +936,8 @@ describe('KI は馬育成アプリを作らない', () => {
       assert.ok(i < src.indexOf('mp-club-progress'), '🔴 進捗ブロックが未開始でも描かれる位置にある');
     });
 
-    test('🔴 未開始のときはカタログのバッジ（あと◯pt / 準備中）を出さない', () => {
-      assert.match(src, /notStarted \? null : group\.affordable/);
-      assert.match(src, /\{notStarted\s*\?\s*null\s*:\s*group\.reached/);
+    test('🔴 未開始のときも景品カタログのバッジを出さない（カタログ自体が無い・2026-12-10〜）', () => {
+      assert.equal(/group\.affordable|group\.reached/.test(src), false, '🔴 景品カタログの描画が残っている');
     });
 
     test('🔴 契約価格は無料会員では「—」（準備中にしない）', () => {

@@ -1,0 +1,72 @@
+---
+/**
+ * 中央の無料予想（最新開催日）の詳細パネル — レース 1 本ぶんの静的フラグメント（2026-12-05）。
+ *
+ * /free-prediction/jra の出馬表は行を開いた時にここを取得し、`data-panel` の中身を詳細行へ差し込む。
+ * prerender（CDN 配信・Netlify Function 不使用）。BaseLayout は付けない。
+ * 説明と制約は src/lib/prediction/detailPanelDefer.js。
+ *
+ * 🔴 HorseDetailPanel へ渡す値は RaceDayBoard → RaceNewspaper → RaceEntryTable と同じ関数で作る
+ *    （RaceDayBoard / RaceNewspaper は実績表示の保護対象のため変更しない）。
+ *    narrative は無料の見え方（allowMarks=false）で作る。買い目はここで扱わない。
+ */
+export const prerender = true;
+
+import HorseDetailPanel from '../../../../../components/newspaper/HorseDetailPanel.astro';
+import {
+  loadJraRaceDay, racesOf, racesResolverFor, featuresResolverForRace, statsResolver,
+} from '../../../../../lib/prediction/loadRaceDay.js';
+import { verifiedRaceDay } from '../../../../../lib/prediction/raceDayContract.js';
+import { buildRaceNarrativeBundle, normalizePastRaces } from '../../../../../utils/raceNarrative.js';
+import { sortByHorseNumber } from '../../../../../utils/attentionMarks.js';
+import {
+  DETAIL_PANEL_VIEWS, detailPanelSlug, detailRowId,
+} from '../../../../../lib/prediction/detailPanelDefer.js';
+
+export function getStaticPaths() {
+  const { day } = verifiedRaceDay(loadJraRaceDay(process.cwd()));
+  const resolveRaces = racesResolverFor('jra');
+  const resolveStats = statsResolver();
+  const paths = [];
+  for (const venue of Array.isArray(day?.venues) ? day.venues : []) {
+    for (const race of racesOf(venue)) {
+      const raceInfo = race?.raceInfo || {};
+      const allHorses = Array.isArray(race?.horses) ? race.horses : [];
+      const resolveFeatures = featuresResolverForRace(race, venue.featureScores);
+      // RaceNewspaper と同じ（無料の見え方なので allowMarks は false）
+      const bundle = buildRaceNarrativeBundle(
+        { raceInfo, horses: allHorses },
+        { allowMarks: false, resolveRaces, resolveFeatures },
+      );
+      const panels = sortByHorseNumber(allHorses).map((horse, i) => ({
+        rowId: detailRowId(raceInfo, horse?.horseNumber, i),
+        horse,
+        narrative: bundle.horses.get(horse?.horseNumber) || null,
+        features: resolveFeatures ? resolveFeatures(horse) : null,
+        pastRaces: normalizePastRaces(resolveRaces(horse)),
+        stats: resolveStats(horse),
+      }));
+      for (const variant of Object.keys(DETAIL_PANEL_VIEWS)) {
+        const slug = detailPanelSlug(raceInfo, variant);
+        if (slug) paths.push({ params: { slug }, props: { panels, view: DETAIL_PANEL_VIEWS[variant] } });
+      }
+    }
+  }
+  return paths;
+}
+
+const { panels, view } = Astro.props;
+---
+<meta name="robots" content="noindex" />
+{panels.map((p) => (
+  <div data-panel={p.rowId}>
+    <HorseDetailPanel
+      horse={p.horse}
+      view={view}
+      narrative={p.narrative}
+      features={p.features}
+      pastRaces={p.pastRaces}
+      stats={p.stats}
+    />
+  </div>
+))}

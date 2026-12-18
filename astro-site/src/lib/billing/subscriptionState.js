@@ -24,9 +24,18 @@ export const SUB_STATE = Object.freeze({
    *    既存の予約を **表示するためだけ**に残している。取り消し機能は無い。
    */
   CANCEL_SCHEDULED: 'cancel_scheduled',
+  /**
+   * カード決済の失敗で請求が再試行中（Stripe の `past_due` / `unpaid`）。
+   * 利用は止めない（MEMBERSHIP_REWARDS.md §7.7・TBD-10）。マイページは「カードを更新する」を出す。
+   * 🔴 状態の表示だけ。退会の対象（`withdrawalTarget`）・二重契約の判定は変えない。
+   */
+  PAYMENT_FAILED: 'payment_failed',
   /** 有効なサブスクが無い（銀行振込・未加入・終了済み） */
   NONE: 'none',
 });
+
+/** カード決済の失敗で請求が残っているサブスク状態。 */
+export const PAYMENT_FAILED_STATUSES = new Set(['past_due', 'unpaid']);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -83,6 +92,21 @@ export function summarizeSubscription(sub, nowMs = Date.now()) {
     return { state: SUB_STATE.CANCEL_SCHEDULED, renewsAt: null, endsAt, daysLeft };
   }
   return { state: SUB_STATE.ACTIVE, renewsAt: toIso(currentPeriodEndSec(sub)), endsAt: null, daysLeft: null };
+}
+
+/**
+ * マイページ用の要約（サブスク一覧から）。
+ * 有効な契約があればそれを `summarizeSubscription` で要約する。
+ * 無く、カード決済の失敗で請求が残っている契約があれば `payment_failed` を返す（日付は返さない）。
+ * @returns {{ state: string, renewsAt: string|null, endsAt: string|null, daysLeft: number|null }}
+ */
+export function summarizeSubscriptions(subs, nowMs = Date.now()) {
+  const sub = pickSubscription(subs);
+  if (sub) return summarizeSubscription(sub, nowMs);
+  if ((subs || []).some((s) => s && PAYMENT_FAILED_STATUSES.has(s.status))) {
+    return { state: SUB_STATE.PAYMENT_FAILED, renewsAt: null, endsAt: null, daysLeft: null };
+  }
+  return summarizeSubscription(null, nowMs);
 }
 
 /**

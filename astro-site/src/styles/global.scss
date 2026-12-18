@@ -616,3 +616,6 @@ a {
     padding: 0 var(--spacing-sm);
   }
 }
+
+/* 実績ページ共通のデザイン（MK 2026-12-09） */
+@import './results-theme.scss';

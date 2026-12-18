@@ -242,9 +242,8 @@ export function nankanRacesResolver() {
  *   2. `recentRacesFromHistories`（着順・距離・時計のみ）
  *   3. legacy `recentRaces`
  *
- * ⚠️ JRA の上流データには **上がり3F と通過順が無い**。そのため JRA では
- *    脚質判定・上がり比較・展開予想が出せない（推測で埋めない）。
- *    上流での補完が必要。docs/progress.md の Open Questions を参照。
+ * 通過順・上がり 3F は horseHistories（jra-official）に無いため、取込（scripts/lib/jraCornerEnrich.mjs）が
+ *    keiba-data-shared の確定成績（jra/results・2026-02〜）から付ける（2026-11-29）。照合できない走（海外・地方・それより前）は空のまま。
  */
 export function jraRacesResolver() {
   return (horse) => {

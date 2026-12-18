@@ -35,6 +35,7 @@ import { applyMarkPolicy } from '../../utils/attentionMarkPolicy.js';
 const MARK_CLASS: Record<string, string> = { '◎': 'd', '○': 'c', '▲': 'f', '△': 't' };
 import { toComputerIndex } from '../../utils/computerIndexContract.js';
 import { resolveFrameNumber } from '../../utils/frameNumber.js';
+import { detailPanelSrc } from '../../lib/prediction/detailPanelDefer.js';
 
 interface Props {
   horses: any[];
@@ -82,6 +83,18 @@ const maskScore = showAttention && !showRanked;
 const fieldSize = horses.length;
 
 /**
+ * 詳細パネルを開いた時に読み込むか（中央の最新開催日の無料予想だけ・2026-12-05）。
+ * 取得先があるときは閉じたパネルを SSR せず、行を開いた時に静的フラグメントから差し込む。
+ * 説明と制約は src/lib/prediction/detailPanelDefer.js。
+ */
+const deferSrc = detailPanelSrc({
+  pathname: Astro.url.pathname,
+  search: Astro.url.search,
+  view,
+  raceInfo,
+});
+
+/**
  * 🔴 ツールバーは **有料 tier だけ**に描画する（R-9）。
  *    free/guest には HTML ごと出さない。理由:
  *      - 「AI指数順」は並びから評価順位が完全に読める（R-2 で禁止している情報）
@@ -120,6 +133,16 @@ function excerptOf(narrative: any) {
   return s.length > 60 ? `${s.slice(0, 59)}…` : s;
 }
 
+/**
+ * 未登録の人に、このレースの買い目と AI 結論への入口を出馬表の直後に置く
+ * （2026-12-18・docs/measurements/FREE_TO_PRICING_2026_12.md）。
+ * 🔴 出すのは **最新開催日の無料予想**（/free-prediction/nankan・/jra）だけ。
+ *    無料会員には、この下に「買い目は有料プランで公開しています」の案内が既にあるため出さない。
+ * 🔴 買い目そのものは渡さない・描画しない（リンクだけ）。
+ */
+const showBetsLink = !showAttention && !showRanked
+  && /^\/free-prediction\/(nankan|jra)\/?$/.test(Astro.url.pathname);
+
 const rows = horses.map((h: any) => {
   const frame = resolveFrameNumber(h, fieldSize);
   const weightNum = typeof h?.weight === 'number' ? h.weight : (h?.weight ? Number(h.weight) : null);
@@ -141,8 +164,9 @@ const rows = horses.map((h: any) => {
     weight: Number.isFinite(weightNum) ? weightNum : null,
     jockey: h?.jockey || null,
     trainer: h?.trainer || null,
-    // 裏側の呼称は computerIndex。表示名は「基礎指数」。契約（10–99）外は表示しない
-    baseIndex: toComputerIndex(h?.computerIndex),
+    // 表示名は「基礎指数」。独自指数 OWN_INDEX_KI_V1 の開催（2026-11-28〜）は独自指数の表示値 baseIndex（全頭・取込で算出）。
+    // それより前の開催は従来の computerIndex（契約 10–99 外は表示しない）
+    baseIndex: Number.isInteger(h?.baseIndex) ? h.baseIndex : toComputerIndex(h?.computerIndex),
   };
 });
 
@@ -163,7 +187,7 @@ const colCount = 3 // 枠 / 馬番 / 馬名
   + 1; // 詳細
 ---
 
-<div class="ret" data-race-key={raceKey}>
+<div class="ret" data-race-key={raceKey} data-detail-src={deferSrc || undefined}>
   {showTools && (
     <div class="ret-tools" role="group" aria-label="出馬表の並べ替え・抽出">
       <button
@@ -307,16 +331,22 @@ const colCount = 3 // 枠 / 馬番 / 馬名
               </td>
             </tr>
             <tr class="ret-detail" id={`detail-${rowId}`} data-detail={rowId} hidden>
-              <td colspan={colCount}>
-                <HorseDetailPanel
-                  horse={r.horse}
-                  view={view}
-                  narrative={r.narrative}
-                  features={featuresOf ? featuresOf(r.horse) : null}
-                  pastRaces={pastRacesOf ? pastRacesOf(r.horse) : []}
-                  stats={statsOf ? statsOf(r.horse) : null}
-                />
-              </td>
+              {deferSrc ? (
+                <td colspan={colCount} data-defer>
+                  <p class="ret-detail-loading">読み込み中…</p>
+                </td>
+              ) : (
+                <td colspan={colCount}>
+                  <HorseDetailPanel
+                    horse={r.horse}
+                    view={view}
+                    narrative={r.narrative}
+                    features={featuresOf ? featuresOf(r.horse) : null}
+                    pastRaces={pastRacesOf ? pastRacesOf(r.horse) : []}
+                    stats={statsOf ? statsOf(r.horse) : null}
+                  />
+                </td>
+              )}
             </tr>
           </>
         );
@@ -325,7 +355,75 @@ const colCount = 3 // 枠 / 馬番 / 馬名
   </table>
 </div>
 
+{showBetsLink && (
+  <a class="ret-bets" href="/pricing#pr-plans" data-ki-placement="race_table_bets">
+    <span class="ret-bets-label">このレースの馬単買い目とAI結論を見る</span>
+    <span class="ret-bets-arrow" aria-hidden="true">→</span>
+  </a>
+)}
+
 <script>
+  /* ==========================================================
+     詳細パネルの遅延読み込み（中央の最新開催日の無料予想だけ・2026-12-05）
+
+     `.ret[data-detail-src]` の詳細行は空（td[data-defer]）で届く。
+     行を開く（または押し始める）と、そのレースのフラグメント（静的 HTML）を 1 回だけ取得し、
+     `data-panel` の中身を同じ id の詳細行へ差し込む。失敗したらパネルを SSR したページへ案内する。
+     ========================================================== */
+  const panelLoads = new Map<string, Promise<void>>();
+
+  function loadPanels(ret: HTMLElement): Promise<void> {
+    const src = ret.dataset.detailSrc;
+    if (!src) return Promise.resolve();
+    let p = panelLoads.get(src);
+    if (!p) {
+      p = fetch(src, { credentials: 'same-origin' })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.text();
+        })
+        .then((html) => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          for (const panel of Array.from(doc.querySelectorAll('[data-panel]'))) {
+            const id = panel.getAttribute('data-panel');
+            const td = ret.querySelector(`tr[data-detail="${CSS.escape(id || '')}"] > td[data-defer]`);
+            if (!td) continue;
+            td.replaceChildren(...Array.from(panel.childNodes).map((n) => document.importNode(n, true)));
+            td.removeAttribute('data-defer');
+          }
+          // フラグメントに無かった行（データ更新の途中など）は失敗と同じ扱い
+          if (ret.querySelector('td[data-defer]')) throw new Error('missing panel');
+        })
+        .catch((err) => {
+          panelLoads.delete(src);
+          for (const td of Array.from(ret.querySelectorAll('td[data-defer]'))) showPanelError(td as HTMLElement);
+          throw err;
+        });
+      panelLoads.set(src, p);
+    }
+    return p;
+  }
+
+  function showPanelError(td: HTMLElement) {
+    const panel = td.closest('.rdb-race-panel');
+    const url = new URL(window.location.href);
+    url.searchParams.set('full', '1');
+    url.hash = panel?.id ? panel.id : '';
+    const p = document.createElement('p');
+    p.className = 'ret-detail-loading';
+    p.append('詳細を読み込めませんでした。');
+    const a = document.createElement('a');
+    a.href = url.pathname + url.search + url.hash;
+    a.textContent = '詳細付きで開き直す';
+    p.append(a);
+    td.replaceChildren(p);
+  }
+
+  function prefetchPanels(row: HTMLElement) {
+    const ret = row.closest('.ret[data-detail-src]') as HTMLElement | null;
+    if (ret && ret.querySelector('td[data-defer]')) loadPanels(ret).catch(() => {});
+  }
+
   // 行クリックで直下の詳細を開閉する（表示のみ。認可には一切関与しない）
   function toggleRow(row: HTMLElement) {
     const key = row.getAttribute('data-row');
@@ -333,6 +431,7 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     const detail = document.querySelector(`tr[data-detail="${key}"]`) as HTMLElement | null;
     if (!detail) return;
     const open = !detail.hasAttribute('hidden');
+    if (!open && detail.querySelector('td[data-defer]')) prefetchPanels(row);
     if (open) {
       detail.setAttribute('hidden', '');
       row.setAttribute('aria-expanded', 'false');
@@ -349,6 +448,12 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     if (!row) return;
     toggleRow(row);
   });
+
+  // 押し始めた時点で取得を始める（開くまでの待ちを短くする）
+  document.addEventListener('pointerdown', (e) => {
+    const row = (e.target as HTMLElement)?.closest?.('.ret-row') as HTMLElement | null;
+    if (row) prefetchPanels(row);
+  }, { passive: true });
 
   /* ==========================================================
      並べ替え / 買い目の抽出（🔴 有料 tier のときだけ DOM に存在する）
@@ -467,6 +572,28 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }
+
+  /* 買い目と AI 結論への入口（未登録の人・最新開催日の無料予想だけ） */
+  .ret-bets {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 13px 16px;
+    border: 1px solid var(--action-border);
+    border-radius: var(--radius-lg);
+    background: var(--action-bg);
+    color: #b4233c;
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .ret-bets:hover { color: #b4233c; box-shadow: var(--shadow-sm); }
+  .ret-bets:hover .ret-bets-label { text-decoration: underline; text-underline-offset: 3px; }
+  .ret-bets-arrow { flex: none; }
 
   .ret-table {
     width: 100%;
@@ -903,6 +1030,33 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     border-bottom: 1px solid var(--border-color);
   }
 
+  /*
+   * 詳細パネルの中身が出馬表の幅を押し広げないようにする。
+   * 近走の表（.hdp-past-table・min-width 720px）は、自分の横スクロール枠（.hdp-past-scroll）の中で動かす。
+   * これが無いと、スマホで行を開いた瞬間に出馬表が約 2 倍幅になり、ページ全体が横スクロールになる
+   * （2026-12-05 本番で実測: iPhone 13 幅で scrollWidth 390 → 793・中央 / 南関 / ?full=1 とも）。
+   * width 0 で中身の最小幅を表の列幅計算から外し、min-width 100% で開いた行の幅いっぱいに戻す。
+   * 遅延読み込みで差し込まれる要素にも効くよう :global。
+   */
+  .ret-detail > td > :global(*) {
+    box-sizing: border-box;
+    width: 0;
+    min-width: 100%;
+  }
+
+  /* 詳細パネルの読み込み中・失敗（JS で作る要素にも効くよう :global） */
+  .ret-detail :global(.ret-detail-loading) {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary, #64748b);
+  }
+  .ret-detail :global(.ret-detail-loading a) {
+    margin-left: 0.4em;
+    color: inherit;
+    text-decoration: underline;
+  }
+
   /* .ret の overflow を外したぶん、角丸はセルで作る */
   .ret-table thead th:first-child { border-top-left-radius: var(--radius-lg); }
   .ret-table thead th:last-child { border-top-right-radius: var(--radius-lg); }
@@ -923,5 +1077,28 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     .more-label { display: none; }
     .c-more { width: 40px; }
     .more-btn { padding: 6px 8px; }
+  }
+
+  /*
+   * 幅の狭いスマホ（iPhone SE 等 320px・360px）でも出馬表を枠内に収める。
+   * 2026-12-05 本番で実測: 320px 幅で表 324px が枠 284px からはみ出し、ページ全体が 343px の横スクロールになっていた
+   * （列: 枠 36・馬番 38・馬名 132・基礎指数 51・斤量 31・詳細 36）。360px 幅も表 324px が枠 324px ちょうどで余裕が無かった。
+   * セルの余白・枠チップ・馬番・指数の丸・詳細ボタンを詰め、320px 前後では馬名列の最小幅と馬名の字を少し小さくする
+   * （9 文字の馬名が 1 行に収まることを実測で確認）。
+   */
+  @media (max-width: 380px) {
+    .ret-row > td, .ret-table thead th { padding: 10px 3px; }
+    .ret-table thead th { letter-spacing: 0.04em; }
+    .c-waku { width: 26px; padding-left: 4px !important; padding-right: 0 !important; }
+    .waku-chip { width: 22px; height: 22px; border-radius: 7px; }
+    .uma-badge { min-width: 24px; height: 24px; padding: 0 3px; }
+    .c-more { width: 30px; padding-right: 4px !important; }
+    .more-btn { padding: 5px 6px; }
+    .num-pill { min-width: 2.3em; padding: 3px 5px; }
+  }
+
+  @media (max-width: 340px) {
+    .c-name { min-width: 9.6em; }
+    .horse-name { font-size: 0.86rem; letter-spacing: 0; }
   }
 </style>

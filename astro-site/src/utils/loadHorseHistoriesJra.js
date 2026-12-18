@@ -142,7 +142,9 @@ function convertHistoryRaceToKiShape(h) {
     rank,
     finishStatus,
     time,
-    last3f: '',
+    // 通過順・上がり 3F は取込（scripts/lib/jraCornerEnrich.mjs）が確定成績から付けたものだけ
+    last3f: h.last3f || '',
+    passingOrder: h.passingOrder || '',
     paceType: '',
     _dateStr: dateStr,
     _displayDistance: displayDistance,
@@ -183,6 +185,8 @@ function convertHistoryRaceToDetailShape(h) {
     carryWeight: h.carryWeight ?? '',
     bodyWeight: h.bodyWeight ?? '',
     time,
+    last3f: h.last3f || '',
+    passingOrder: h.passingOrder || '',
     winnerName: h.winnerName || '',
     _fromHistories: true,
   };

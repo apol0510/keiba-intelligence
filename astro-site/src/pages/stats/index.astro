@@ -109,12 +109,12 @@ const jraVenues = [
 .page-header h1 {
   font-size: 2rem;
   margin-bottom: 0.5rem;
-  color: var(--primary-blue);
+  color: var(--primary-start);
 }
 
 .subtitle {
   font-size: 1.1rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* パンくずリスト */
@@ -124,13 +124,13 @@ const jraVenues = [
   gap: 0.5rem;
   margin-bottom: 3rem;
   padding: 1rem;
-  background: var(--card-bg);
+  background: var(--bg-card);
   border-radius: 8px;
   font-size: 0.9rem;
 }
 
 .breadcrumb a {
-  color: var(--primary-blue);
+  color: var(--primary-start);
   text-decoration: none;
 }
 
@@ -139,7 +139,7 @@ const jraVenues = [
 }
 
 .breadcrumb span:not(:has(a)) {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* 会場セクション */
@@ -154,12 +154,12 @@ const jraVenues = [
 .section-header h2 {
   font-size: 1.75rem;
   margin-bottom: 0.5rem;
-  color: var(--heading-color);
+  color: var(--text-primary);
 }
 
 .section-header p {
   font-size: 1rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .venue-grid {
@@ -169,13 +169,13 @@ const jraVenues = [
 }
 
 .venue-card {
-  background: var(--card-bg);
+  background: var(--bg-card);
   border: 2px solid var(--border-color);
   border-radius: 12px;
   padding: 2rem;
   text-align: center;
   text-decoration: none;
-  color: var(--text-color);
+  color: var(--text-primary);
   transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
@@ -193,17 +193,17 @@ const jraVenues = [
 }
 
 .venue-card.nankan:hover {
-  background: linear-gradient(135deg, var(--card-bg) 0%, rgba(16, 185, 129, 0.1) 100%);
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(16, 185, 129, 0.1) 100%);
   border-color: #10b981;
 }
 
 .venue-card.jra {
-  border-color: var(--primary-blue);
+  border-color: var(--primary-start);
 }
 
 .venue-card.jra:hover {
-  background: linear-gradient(135deg, var(--card-bg) 0%, rgba(59, 130, 246, 0.1) 100%);
-  border-color: var(--primary-blue);
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(59, 130, 246, 0.1) 100%);
+  border-color: var(--primary-start);
 }
 
 .venue-icon {
@@ -213,18 +213,18 @@ const jraVenues = [
 .venue-name {
   font-size: 1.2rem;
   font-weight: 600;
-  color: var(--heading-color);
+  color: var(--text-primary);
 }
 
 .venue-card:hover .venue-name {
-  color: var(--primary-blue);
+  color: var(--primary-start);
 }
 
 .venue-badge {
   font-size: 0.9rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   padding: 0.5rem 1rem;
-  background: var(--background);
+  background: var(--bg-muted);
   border-radius: 6px;
 }
 
@@ -234,7 +234,7 @@ const jraVenues = [
 }
 
 .venue-card.jra:hover .venue-badge {
-  background: var(--primary-blue);
+  background: var(--primary-start);
   color: white;
 }
 
@@ -242,13 +242,13 @@ const jraVenues = [
 .related-links {
   margin-top: 4rem;
   padding: 2rem;
-  background: var(--card-bg);
+  background: var(--bg-card);
   border-radius: 12px;
 }
 
 .related-links h3 {
   margin-bottom: 1rem;
-  color: var(--heading-color);
+  color: var(--text-primary);
 }
 
 .link-grid {
@@ -259,19 +259,19 @@ const jraVenues = [
 
 .link-card {
   padding: 1rem;
-  background: var(--background);
+  background: var(--bg-muted);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   text-decoration: none;
-  color: var(--text-color);
+  color: var(--text-primary);
   transition: all 0.3s ease;
   text-align: center;
 }
 
 .link-card:hover {
-  background: var(--primary-blue);
+  background: var(--primary-start);
   color: white;
-  border-color: var(--primary-blue);
+  border-color: var(--primary-start);
   transform: translateY(-2px);
 }
 

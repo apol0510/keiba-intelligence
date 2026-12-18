@@ -1,0 +1,44 @@
+name: PR CI (build)
+
+# どの PR でも、Netlify と同じ `npm run build`（build の中で test 群も走る）を merge ref で実行する（2026-11-29）。
+# - Netlify の deploy-preview は PR の head だけを build し、GitHub からの再実行もできない。
+#   この check は base と合わせた状態で走り、base が動いた後も再実行で同じ組み合わせを確かめ直せる
+#   （KAO の MEDIUM verifier・D-164 の ci_fresher_than_base）。
+# - secret は使わない（build は env なしで通る）。public repo のため Actions 分は掛からない。
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pr-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (tests + astro build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          # astro-site/netlify.toml の NODE_VERSION と同じ値
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'astro-site/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: astro-site
+        run: npm ci
+
+      - name: Build (Netlify と同じ npm run build)
+        working-directory: astro-site
+        env:
+          NODE_ENV: production
+        run: npm run build

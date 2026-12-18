@@ -39,7 +39,7 @@ import { signSession, serializeSessionCookie } from '../../src/lib/auth/session.
 import { updateRevocation } from '../../src/lib/auth/revocation.js';
 import { normalizeSiteOrigin } from '../../src/lib/http/siteOrigin.js';
 import {
-  pickSubscription, summarizeSubscription, withdrawalTarget,
+  summarizeSubscriptions, withdrawalTarget,
   withdrawCancelParams, withdrawIdempotencyKey, SUB_STATE,
 } from '../../src/lib/billing/subscriptionState.js';
 
@@ -140,7 +140,7 @@ export async function handler(event) {
     return reply(502, { error: 'subscription_unavailable' });
   }
 
-  if (action === 'status') return reply(200, summarizeSubscription(pickSubscription(subs), nowMs));
+  if (action === 'status') return reply(200, summarizeSubscriptions(subs, nowMs));
 
   // ---- withdraw ----
   const target = withdrawalTarget(subs, ent.email);

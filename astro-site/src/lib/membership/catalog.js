@@ -5,7 +5,8 @@
  *
  * 🔴 **商品そのものをコードへ固定しない。**
  *    品目は 2026-09-07 に確定した（正本 §7.8）が、**確定したからこそデータに置く**。
- *    カタログの実体は `src/data/membership/rewardCatalog.json`（将来変更できる）。
+ *    🔴 2026-12-10 MK 決定で景品交換は終了。本番のカタログは無い（画面・Function は読まない）。
+ *    旧カタログは単体テストの入力 `testdata/legacyRewardCatalog.json` としてだけ残す。
  *    本モジュールは品目を知らず、交換ライン（600 / 1,200 pt）と節目（12 / 24 か月）で
  *    候補をまとめるだけ。静的ガード G-25 が品目名の直書きを検査する。
  *
@@ -176,7 +177,7 @@ function rankAllows(item, rank) {
  *
  * 🔴 候補が複数あっても、こちらで 1 つに絞って渡さない。
  *    絞ると会員の選択がこちらの自動割当に変わる。抽選・くじ・先着は入れない（S-3）。
- * 🔴 品目そのもの（何を配るか）は `src/data/membership/rewardCatalog.json` の
+ * 🔴 品目そのもの（何を配るか）はカタログの JSON（現在はテスト用の `testdata/legacyRewardCatalog.json`）の
  *    データであって、このモジュールは **品目を知らない**。ここに商品名を書かない。
  */
 function groupChoices(items, keyOf) {

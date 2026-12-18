@@ -148,6 +148,9 @@ export const STYLE_OIKOMI = '追込';
 /**
  * 通過順から脚質を判定する。
  * 1 角の絶対位置と（分かる場合は）頭数比で決める。頭数不明時は絶対位置のみ。
+ * 前の 2 頭（6 頭以上なら 3 頭）は頭数に関わらず先行。5 頭立ての 2 番手を差しと数えない。
+ * まず前（逃げ・先行）と後ろ（差し・追込）の多い方、次にその中で多い方を採る。
+ * 逃げと先行に票が割れた馬を「差し」にしない（2026-12-15: 通過 1-1-1-1 / 2-2-1-1 / 2-2-2-2 の馬が「脚を溜めて伸びるタイプ」になっていた）。
  */
 export function detectRunningStyle(pastRaces) {
   const races = Array.isArray(pastRaces) ? pastRaces : [];
@@ -159,7 +162,7 @@ export function detectRunningStyle(pastRaces) {
     if (pos === 1) { votes.push(STYLE_NIGE); continue; }
     if (r.headCount && r.headCount >= 4) {
       const ratio = pos / r.headCount;
-      if (ratio <= 0.35) votes.push(STYLE_SENKO);
+      if (pos === 2 || (pos === 3 && r.headCount >= 6) || ratio <= 0.35) votes.push(STYLE_SENKO);
       else if (ratio <= 0.7) votes.push(STYLE_SASHI);
       else votes.push(STYLE_OIKOMI);
     } else {
@@ -171,9 +174,15 @@ export function detectRunningStyle(pastRaces) {
 
   if (!votes.length) return { style: null, confidence: null, samples: 0 };
 
+  const isFront = (v) => v === STYLE_NIGE || v === STYLE_SENKO;
+  const frontN = votes.filter(isFront).length;
+  const backN = votes.length - frontN;
+  const front = frontN === backN ? isFront(votes[0]) : frontN > backN; // 同数なら直近（votes[0] は最新走）を優先
+  const side = votes.filter((v) => isFront(v) === front);
+
   const count = new Map();
-  votes.forEach((v) => count.set(v, (count.get(v) || 0) + 1));
-  let best = votes[0]; // 同数なら直近（votes[0] は最新走）を優先
+  side.forEach((v) => count.set(v, (count.get(v) || 0) + 1));
+  let best = side[0];
   let bestN = count.get(best);
   for (const [k, n] of count) {
     if (n > bestN) { best = k; bestN = n; }

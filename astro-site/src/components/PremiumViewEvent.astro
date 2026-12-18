@@ -1,0 +1,15 @@
+---
+/**
+ * PremiumViewEvent.astro — 有料会員が有料の予想（/prediction/*）を開いたことを GA4 に送る（PII なし・画面には何も出さない）
+ * 正本: docs/measurements/ACTIVATION_2026_12.md。有料ページは入場判定を通った人だけに描画されるので、届くのは有料会員の閲覧だけ。
+ */
+interface Props { board: 'nankan' | 'jra' | 'nankan_day' }
+const { board } = Astro.props;
+---
+
+<span id="premium-view" data-board={board} hidden></span>
+<script>
+  import { trackFunnel, FUNNEL_EVENTS } from '../lib/analytics/funnelEvents.js';
+  const el = document.getElementById('premium-view');
+  if (el) trackFunnel(FUNNEL_EVENTS.PREMIUM_PREDICTION_VIEW, { placement: el.dataset.board });
+</script>

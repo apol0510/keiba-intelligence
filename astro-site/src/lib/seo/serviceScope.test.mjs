@@ -77,6 +77,22 @@ describe('ページへの組込み', () => {
     assert.match(src, /application\/ld\+json/);
     assert.match(src, /href="\/pricing"/);
   });
+  test('トップにも同じ単一源の JSON-LD（Organization / WebSite）がある', () => {
+    const src = read('src/pages/index.astro');
+    assert.match(src, /application\/ld\+json/);
+    assert.match(src, /renderJsonLd\(buildAboutJsonLd\(\)\)/);
+  });
+  test('トップの「どこまで無料で、どこから有料か」は同じ単一源から出し、項目を書き写さない', () => {
+    const src = read('src/pages/index.astro');
+    assert.match(src, /const \[, freeTier, paidTier\] = SERVICE_TIERS;/);
+    const cards = src.split('<div class="tier-card card').slice(1);
+    assert.equal(cards.length, 3, 'プランのカードが 3 枚ではない');
+    const own = (card) => [...card.matchAll(/<li>✅ ([^<{]+)<\/li>/g)].map((m) => m[1]);
+    assert.deepEqual(own(cards[1]), ['未登録でできること全部']);
+    assert.match(cards[1], /freeTier\.items\.map/);
+    assert.deepEqual(own(cards[2].split('</ul>')[0]), ['無料会員でできること全部']);
+    assert.match(cards[2], /paidTier\.items\.map/);
+  });
   test('開催日ページの description に無料会員の案内がある', () => {
     for (const p of ['src/pages/free-prediction/jra/[date].astro', 'src/pages/free-prediction/nankan/[slug].astro']) {
       assert.match(read(p), /DAY_PAGE_SCOPE_NOTE/, p);
