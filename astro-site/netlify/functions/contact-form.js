@@ -81,6 +81,14 @@ export const handler = async (event, context) => {
         body: JSON.stringify({ error: 'メールアドレスの形式をご確認ください' })
       };
     }
+    // 🔴 受信を拒否する差出人（MK 2026-12-19）: 受け付けたように返すだけで、自動返信・運営への通知・ASE への控えを出さない
+    {
+      const { isBlockedSender } = await import('../../src/lib/support/blockedSenders.js');
+      if (isBlockedSender(email)) {
+        console.log('🚫 Contact form: blocked sender (no mail sent)');
+        return { statusCode: 200, headers, body: JSON.stringify({ success: true, message: 'お問い合わせを受け付けました。' }) };
+      }
+    }
     const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const h = { name: esc(name), email: esc(email), category: esc(category), message: esc(message) };
     const viaLabel = fromChat ? 'サイト内チャット' : 'お問い合わせフォーム';
