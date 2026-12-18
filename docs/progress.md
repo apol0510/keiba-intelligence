@@ -7,6 +7,11 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-12-19 AI モードの「完全無料」誤認の評価（KAO 8bd4784e） / **評価済み・維持**
+
+- AI モードの回答 8 回で、KI を「完全無料」「有料誘導なし」とした説明は 0 回。`/pricing`・`/faq` が引用され、「南関競馬 AI予想 無料 サイト」でも紹介された。本番の `/about` と開催日ページの description も確認済み。
+- 検索からの新規ユーザーは 28 日で 143 → 202、その後の 15 日で 276。詳細: `docs/measurements/AI_SEARCH_2026_11.md` §6.1。**残り**: なし。
+
 ### 2026-12-18 活性化率（加入後 48 時間以内に有料の予想を開いたか）の計測（KAO eaaf922a） / **PR 作成・merge 待ち**
 
 - 有料ページの閲覧を会員 × 日 で記録し（メールアドレスは保存しない）、Stripe の契約の開始・終了と突き合わせて件数だけを週次で `docs/measurements/activation.json` に出す。GA4 には `ki_premium_prediction_view`。画面・価格・会員権利・実績表示・決済の処理は不変。
@@ -101,7 +106,7 @@
 - **実装**: `/about` に無料と有料の範囲の本文と Organization / WebSite の JSON-LD、開催日ページの description に有料の範囲。`serviceScope.test.mjs` で `/pricing` の表との一致を固定。
 - **実測で修正不要**: sitemap 639 URL はすべて 200。GSC の 404 は過去の `/free-prediction/jra/detail/*`。末尾スラッシュ違いは canonical が一致。
 - **不変**: 的中率・回収率・実績表示・価格・商品・会員権利。`trackRecordFreeze` の 38 ファイルは未変更（guard green）。
-- **未完了**: 固定ファイル側の FAQ・無料予想ハブ・ホームの JSON-LD（同文書 §5）。本番反映と評価（2026-11-06〜12-03）。
+- **評価**: 2026-12-19 に完了（同文書 §5・§6.1）。
 
 ### 2026-10-22 集客: 技術 SEO の欠陥修正と登録導線（正本: `docs/measurements/TRAFFIC_GROWTH_2026_10.md`）
 
