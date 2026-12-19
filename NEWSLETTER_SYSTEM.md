@@ -1,5 +1,7 @@
 # メルマガ配信システム設計書
 
+> 【廃止 2026-12-19 → `docs/decisions.md`「2026-12-19 — メルマガの配信経路は SendGrid の直接利用」】現行の配信経路ではない。`/admin/newsletter` の設計の記録。
+
 **KEIBA Intelligence - 二重送信防止メルマガ配信システム**
 
 ---

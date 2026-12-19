@@ -10,6 +10,24 @@
 
 ---
 
+## 2026-12-19 — メルマガの配信経路は SendGrid の直接利用（**MK 確定 2026-09-18** の反映）
+
+- **決定**: KI のメルマガ・販促メールは **SendGrid を直接使って送る**。KMA（`keiba-marketing-automation`）は凍結で、KI の配信経路ではない。
+  MK 確定は 2026-09-18（analytics-keiba `docs/MARKETING_PLATFORM.md` §2・§9・§10、`docs/decisions.md` 2026-09-18「AK も KI も SendGrid を直接使う」）。
+- **現行の経路**:
+
+| メール | 送る仕組み |
+|---|---|
+| 登録・ログイン・購入の確認 | KI の Netlify Functions → SendGrid Mail Send |
+| 登録者の連携 | `register-free.js`・`bank-transfer-application.js` → SendGrid Marketing Campaigns の Contacts |
+| 購入経験者への週 1 回のお便り・無料会員への施策 | AI SALES ENGINE（`ops/envelope-mail.py`）→ SendGrid Mail Send（KI のキー・配信停止 group 29174）。宛先は KI の Airtable `Customers` |
+
+- **配信経路ではないもの**: `/admin/newsletter` と `create-broadcast` / `send-broadcast`。本番 Airtable に `Broadcasts` テーブルが無い（2026-11-07 実測）。PR #184（2026-12-01 merge）はステージ選択の不具合の修復で、経路を変えるものではない。
+- **KMA のコード**: `src/lib/kma/client.js` は `KMA_*` が本番に無いため何もしない（2026-12-19 に本番の env 名で確認）。変数は設定しない。
+- **置き換える決定**: 2026-08-28 の Decision 5。
+
+---
+
 ## 2026-12-10 — 景品交換を終了し、KIポイントを KEIBA OWNER のご購入代金に使う（**MK 決定**）
 
 - **MK 決定（2026-12-10）**: KI の実物の景品交換（米・コーヒー等）を**即時に終了**する。ポイント制度の目的を、実物の景品から **KEIBA OWNER の販売促進**へ変える。KIポイントは KEIBA OWNER のご購入代金に使う。
@@ -550,7 +568,7 @@ branch-deploy の `STRIPE_WEBHOOK_SECRET` は `KI Test Webhook` の署名シー�
 - 既存の関連決定: 「2026-08-30 — ライトプランを保留し、会場別アクセスを廃止する」
 - fail-closed の先例: 「2026-07-20 — 契約外の `computerIndex` を有効値として使わない」
 
-## 2026-08-28 — 大改修の方針を確定する（無料開放 / 文章化 / Stripe / サーバー側認可 / KMA / ライトデザイン） 【一部廃止 2026-09-03 → 2026-09-03「予想ページを URL で無料 / 有料に分ける」: 無料 / 有料の URL を分けない判断】
+## 2026-08-28 — 大改修の方針を確定する（無料開放 / 文章化 / Stripe / サーバー側認可 / KMA / ライトデザイン） 【一部廃止 2026-09-03 → 2026-09-03「予想ページを URL で無料 / 有料に分ける」: 無料 / 有料の URL を分けない判断】【一部廃止 2026-09-18 → 「2026-12-19 — メルマガの配信経路は SendGrid の直接利用」: Decision 5 のメルマガを KMA で配信する判断】
 
 ### Status
 Accepted（`feat/ki-renewal-2026-08`。スコープの正本は `docs/RENEWAL_2026_08.md`）

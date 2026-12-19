@@ -794,63 +794,19 @@ Stripe 課金の開始には **サーバー側認可が前提**である（§7�
 
 ---
 
-## 8. メルマガ / DRM（KMA 連携）
+## 8. メルマガ / DRM
 
-### 8.1 調査結果
+メルマガ・販促メールは **SendGrid を直接使って送る**。KMA は凍結で、配信経路ではない（MK 確定 2026-09-18）。
+現行の経路の正本は `docs/decisions.md`「2026-12-19 — メルマガの配信経路は SendGrid の直接利用」。
 
-`keiba-marketing-automation`（KMA）は **マルチブランド・マルチチャネルの共通 MA 基盤の正本**であり、
-`keiba-intelligence` ブランドが**既に登録済み**である。
+本改修で入れたもののうち:
 
-確認できた事実:
+- `src/lib/kma/client.js` と `register-free.js` / `stripe-webhook.js` からの呼び出しは、`KMA_*` を設定しないため何もしない。
+- 配信停止ページ `/unsubscribe` は `KMA_UNSUBSCRIBE_TOKEN_SECRET_KEIBA_INTELLIGENCE` で署名した token の検証側。SendGrid 経由のメールの配信停止は SendGrid の group 29174 で受ける。
 
-- ブランド設定に `keiba-intelligence` が存在（From: `newsletter@em8410.keiba-intelligence.jp`、
-  解除フィールド `UnsubscribedKeibaIntelligence`、シーケンス `keiba-intelligence:signup-onboarding`）
-- 無料登録 → シーケンス投入の入口 `netlify/functions/signup-enroll.js` が実装済み
-  （POST 限定・admin token 必須・`SIGNUP_ENROLL_ENABLED` / `SIGNUP_ENROLL_WRITE_ENABLED` の二重フラグ・
-  `eventId` による冪等性）
-- ただし **全自動化フラグは false**、KI 向けの `contentUrls` は `null`、`race` 設定も `null`
-  （＝ KI のレース配信・本文組み立ては現時点では不可能）
+### 8.3 日次ダイジェスト素材（K-3）
 
-### 8.2 方針
-
-**メルマガの自動配信は KMA で行う。KI 側に配信エンジンを新設しない。**
-
-理由: KMA は二重送信防止・頻度制御・解除・ブランド誤送信防止をすでに設計として持っており、
-KI 側に同等品を作ると仕様が二重化して必ず乖離する。
-
-### 8.3 本改修で KI 側が実装する範囲
-
-| # | 実装 | 状態 |
-|---|---|---|
-| K-1 | `src/lib/kma/client.js` — KMA `signup-enroll` を呼ぶクライアント。**既定 disabled**（`KMA_ENROLL_ENABLED` 未設定なら何もしない） | 本改修で実装 |
-| K-2 | `register-free.js` / `stripe-webhook.js` から K-1 を呼ぶ（無料登録・課金開始・解約の 3 イベント） | 本改修で実装 |
-| K-3 | 日次ダイジェスト素材の生成（注目馬・穴馬・メインレース詳細を JSON 化） | 本改修で実装 |
-| K-4 | 解除 endpoint の URL 確定（KMA の `contentUrls.unsubscribeUrlBase` が必要とする値） | 本改修で確定・記録 |
-
-### 8.4 KMA 側に必要な変更（**本改修では実施しない・依存として記録**）
-
-`CLAUDE.md`「Repository isolation」に従い、KMA リポジトリは本改修で変更しない。
-以下は依存事項として記録し、別途 KMA 側のタスクとして扱う。
-
-- `brands/index.js` の KI `contentUrls` を確定値で埋める（`loginUrl` / `unsubscribeUrlBase`。§8.3 K-4 の値）
-- KI の `plans` を本書 §3 の tier（`free` / `light` / `premium`）へ更新する
-  （現状は analytics-keiba 由来の `premium-combo` / `premium-tan` を含む）
-- `keiba-intelligence:signup-onboarding` の本文コンテンツ作成
-- `race` 設定（レース配信）の定義
-- 各自動化フラグの有効化（**高リスク境界。承認必須**）
-
-### 8.5 DRM シーケンス設計（KI が KMA へ渡す想定・コンテンツは KMA 側で作成）
-
-| 対象 | タイミング | 内容 |
-|---|---|---|
-| 無料会員 | 登録直後 | 印の見方・当日の注目レース |
-| 無料会員 | D+1〜D+5 | 的中実績の根拠 → 買い目の考え方 → 有料の価値 → オファー |
-| 無料会員 | 開催日 | **注目馬 1 頭・穴馬 1 頭・メインレース展望**（＝ 報酬コンテンツ） |
-| 有料会員 | 開催日 | メインレース詳細＋買い目の狙い |
-| 有料会員 | 月次 | 回収率レポート |
-
-**買い目の馬番組み合わせをメール本文に載せるかは KMA 側のコンテンツ判断**であり、本書では決めない。
-ただし `CLAUDE.md` の「AI 振り返りに買い目を含めない」ルールは KI 側の生成物すべてに適用される。
+注目馬・穴馬・メインレース詳細を JSON にする（`generate-daily-digest.yml`）。メールは送らず、配信経路に依存しない。買い目（馬番の組み合わせ）は含めない。
 
 ---
 

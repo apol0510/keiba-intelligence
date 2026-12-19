@@ -1,5 +1,7 @@
 # 配配メール → SendGrid 段階移行システム
 
+> 【廃止 2026-12-19 → `docs/decisions.md`「2026-12-19 — メルマガの配信経路は SendGrid の直接利用」】現行の配信経路ではない。`/admin/newsletter` の設計の記録。
+
 **KEIBA Intelligence - 15,000件を安全に移行する完全設計**
 
 ---
