@@ -7,6 +7,11 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-12-19 メルマガの配信経路の正本をそろえた（KAO c8ec776c）
+
+- 経路は SendGrid の直接利用・KMA は凍結（MK 確定 2026-09-18）。KMA で配信すると書いていた decisions 2026-08-28 の Decision 5 と `RENEWAL_2026_08.md` §8 を置き換えた。正本: decisions「2026-12-19 — メルマガの配信経路は SendGrid の直接利用」。
+- 画面・配信・会員権利・価格は不変。**残り**: なし。
+
 ### 2026-12-19 AI モードの「完全無料」誤認の評価（KAO 8bd4784e） / **評価済み・維持**
 
 - AI モードの回答 8 回で、KI を「完全無料」「有料誘導なし」とした説明は 0 回。`/pricing`・`/faq` が引用され、「南関競馬 AI予想 無料 サイト」でも紹介された。本番の `/about` と開催日ページの description も確認済み。
@@ -93,7 +98,7 @@
 - **原因**: `/admin/newsletter` の作成・Dry-Run・本番送信が `stage` を送らず、`create-broadcast` / `send-broadcast` が 400。Dry-Run の完了表示も `recipient_count`（API は `recipient_count_planned`）で `undefined件` だった。
 - **実装**: `src/lib/newsletter/broadcastStage.js`。選択肢は `NEWSLETTER_MIGRATION.md` の 50〜15,000 の 8 段階、既定値なし。未選択では API を呼ばない。本番送信は同じステージの Dry-Run の後だけ（画面の確認）。`get-broadcast` が `stage`・`recipient_count_planned` を返す。API の検証は不変。
 - **test**: `test:admin-auth` に追加。本番には送らず、ローカルの実ブラウザで API を mock して確認。
-- **未確認**: 本番 Airtable の `Broadcasts` の列名（`AIRTABLE_SCHEMA.md` は `Stage` = 1〜8、コードと `NEWSLETTER_MIGRATION.md` は `stage` = 件数で食い違う）。KMA 配信方針（decisions 2026-08-28）との関係で、この画面を使い続けるかは運用判断。
+- **未確認**: 本番 Airtable の `Broadcasts` の列名（`AIRTABLE_SCHEMA.md` は `Stage` = 1〜8、コードと `NEWSLETTER_MIGRATION.md` は `stage` = 件数で食い違う）。この画面は現行の配信経路ではない（decisions 2026-12-19）。
 
 ### 2026-11-05 KI の説明を無料中心へ修正（MK 確定・`docs/spec.md` §10.6）
 
