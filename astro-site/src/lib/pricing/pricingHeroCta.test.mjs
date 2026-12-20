@@ -24,3 +24,15 @@ test('料金ページのヒーローから月額プランの箱へ直接進め�
   // ヘッダーの下に隠れないよう、着地位置をナビの高さぶん下げる
   assert.match(src, /\.pr-plans \{[^}]*scroll-margin-top/, '#pr-plans の着地位置がヘッダーに隠れる');
 });
+
+test('料金比較表はスマホ幅でも4列を横スクロールなしで収める', () => {
+  const src = read('src/pages/pricing.astro');
+  const matrix = src.slice(src.indexOf('<table class="pr-matrix">'), src.indexOf('</table>'));
+  assert.equal((matrix.match(/<th(?:\s|>)/g) || []).length, 4, '比較表が4列ではない');
+  assert.match(src, /\.pr-matrix \{[^}]*min-width: 0;[^}]*table-layout: fixed;/,
+    '比較表が内容幅に固定されている');
+  assert.match(src, /\.pr-matrix th:first-child,[\s\S]*?\.pr-matrix td:first-child \{ width: 42%; \}/,
+    '項目列の幅がスマホ向けに確保されていない');
+  assert.match(src, /@media \(max-width: 640px\)[\s\S]*?\.pr-matrix th,[\s\S]*?\.pr-matrix td \{[\s\S]*?padding: 8px 3px;/,
+    'スマホ幅のセル余白が詰められていない');
+});

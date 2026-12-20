@@ -593,7 +593,8 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 
   .pr-matrix {
     width: 100%;
-    min-width: 520px;
+    min-width: 0;
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
     background: var(--bg-secondary);
@@ -633,6 +634,12 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   }
 
   .pr-m-label { text-align: left !important; font-weight: 600; }
+
+  .pr-matrix th:first-child,
+  .pr-matrix td:first-child { width: 42%; }
+
+  .pr-matrix th:not(:first-child),
+  .pr-matrix td:not(:first-child) { width: 19.333%; }
 
   /* 🔴 ○ が細くて沈んでいたので、太さと大きさを上げてクッキリさせる */
   .pr-matrix .ok { color: var(--success); font-weight: 900; font-size: 1.05rem; }
@@ -1143,5 +1150,14 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   @media (max-width: 640px) {
     .pr-hero h1 { font-size: 1.5rem; }
     .pr-hero-lead { font-size: 0.88rem; }
+
+    /* 390px幅でも「できること」＋3つの会員区分を同時に見せる。 */
+    .pr-matrix th,
+    .pr-matrix td {
+      padding: 8px 3px;
+      font-size: 0.78rem;
+    }
+
+    .pr-matrix .pr-m-paid { border-left-width: 2px; border-right-width: 2px; }
   }
 </style>
