@@ -14,7 +14,7 @@ import {
   raceDeepLink, recentHitsForVenue, topHitWithin, hubTitle, hubDescription, hubFaq, hubJsonLd,
   HUB_CACHE_HEADERS, applyHubCacheHeaders,
 } from './venueHubs.js';
-import { ARIMA_KINEN, findArimaRace, extractArimaHistory, summarizeArimaHistory } from './arimaKinen.js';
+import { ARIMA_KINEN, findArimaRace, extractArimaHistory, summarizeArimaHistory, isArimaEntryVisible } from './arimaKinen.js';
 import { HUB_PATHS, STATS_VENUE_SLUGS, buildSitemapEntries, SITE_ORIGIN } from './sitemap.js';
 import { NANKAN_VENUES } from '../course/courseStats.js';
 
@@ -171,6 +171,11 @@ describe('有馬記念', () => {
   test('開催日は日曜（2026-12-27）', () => {
     assert.equal(new Date(`${ARIMA_KINEN.date}T00:00:00Z`).getUTCDay(), 0);
   });
+  test('サイト内入口は有馬記念の発走後に自動で非表示になる', () => {
+    assert.equal(isArimaEntryVisible('2026-12-27T15:39:59+09:00'), true);
+    assert.equal(isArimaEntryVisible('2026-12-27T15:40:00+09:00'), false);
+    assert.equal(isArimaEntryVisible('2026-12-28T00:00:00+09:00'), false);
+  });
 });
 
 describe('配信経路（Functions を増やさない・末尾スラッシュなしで 200）', () => {
@@ -215,5 +220,12 @@ describe('配信経路（Functions を増やさない・末尾スラッシュな
     for (const p of ['src/pages/free-prediction/nankan/[slug].astro', 'src/pages/free-prediction/jra/[date].astro', 'src/pages/free-prediction/nankan/index.astro', 'src/pages/free-prediction/jra/index.astro']) {
       assert.match(read(p), /<VenueHubLinks /, p);
     }
+  });
+  test('有馬記念入口はトップ・南関無料予想・料金ページに置き、登録後の戻り先を付ける', () => {
+    for (const p of ['src/pages/index.astro', 'src/pages/free-prediction/nankan/index.astro', 'src/pages/pricing.astro']) {
+      assert.match(read(p), /<SeasonalRaceEntry \/>/, p);
+    }
+    const arima = read('src/pages/g1/arima-kinen.astro');
+    assert.match(arima, /href=\{`\/register\?next=\$\{encodeURIComponent\(A\.path\)\}`\}/);
   });
 });

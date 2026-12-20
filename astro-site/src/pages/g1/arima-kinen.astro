@@ -173,7 +173,7 @@ const jsonLd = {
     <section class="join">
       <p>無料会員に登録すると、{A.name}を含む全レースの印（◎○▲△）も見られます。</p>
       <div class="join-btns">
-        <a class="btn primary" href="/register" data-cta="arima_register">無料会員に登録する</a>
+        <a class="btn primary" href={`/register?next=${encodeURIComponent(A.path)}`} data-cta="arima_register">無料会員に登録する</a>
         <a class="btn" href="/pricing" data-cta="arima_pricing">AI指数と馬単の買い目（月額プレミアム）</a>
       </div>
     </section>

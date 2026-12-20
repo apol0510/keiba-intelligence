@@ -1,0 +1,42 @@
+---
+import { formatRaceDate } from '../lib/prediction/raceDayDate.js';
+import { ARIMA_KINEN, isArimaEntryVisible } from '../lib/seo/arimaKinen.js';
+
+const entry = ARIMA_KINEN;
+const visible = isArimaEntryVisible(new Date(), entry);
+---
+
+{visible && (
+  <a
+    class="seasonal-race-entry"
+    href={entry.path}
+    data-seasonal-race-entry
+    data-entry-expires-at={entry.entryExpiresAt}
+  >
+    {entry.name} {formatRaceDate(entry.date)}（日）{entry.venue} 無料AI予想 →
+  </a>
+)}
+
+<script>
+  const entries = document.querySelectorAll('[data-seasonal-race-entry]');
+  const now = Date.now();
+  for (const entry of entries) {
+    const expires = Date.parse(entry.dataset.entryExpiresAt || '');
+    if (!Number.isFinite(expires) || now >= expires) entry.remove();
+  }
+</script>
+
+<style>
+  .seasonal-race-entry {
+    display: block;
+    margin: 0.75rem 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    border-radius: 10px;
+    background: rgba(254, 243, 199, 0.72);
+    color: var(--text-primary);
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .seasonal-race-entry:hover { text-decoration: underline; }
+</style>

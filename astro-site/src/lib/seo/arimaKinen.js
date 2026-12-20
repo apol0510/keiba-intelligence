@@ -20,7 +20,16 @@ export const ARIMA_KINEN = Object.freeze({
   venueSlug: 'nakayama',
   surface: '芝',
   distance: 2500,
+  // 発走後はサイト内の入口を自動で閉じる。表示日・行き先はこの定義を正本にする。
+  entryExpiresAt: '2026-12-27T15:40:00+09:00',
 });
+
+/** @param {Date|string|number} now @param {object} spec */
+export function isArimaEntryVisible(now = new Date(), spec = ARIMA_KINEN) {
+  const current = now instanceof Date ? now : new Date(now);
+  const expires = new Date(spec.entryExpiresAt);
+  return Number.isFinite(current.getTime()) && Number.isFinite(expires.getTime()) && current < expires;
+}
 
 /**
  * JRA の 1 開催日データ（loadJraRaceDayByDate の戻り値）から有馬記念のレースを探す。

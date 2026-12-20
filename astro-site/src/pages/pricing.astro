@@ -22,6 +22,7 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SeasonalRaceEntry from '../components/SeasonalRaceEntry.astro';
 import { publicPlans, BANK_YEARLY_PRICE_YEN } from '../lib/billing/plans.js';
 import { checkedEntitlementFromAstro, viewFlags } from '../lib/auth/entitlement.js';
 import { PRICING_BENEFITS, RANK_LADDER } from '../lib/membership/membershipView.js';
@@ -78,6 +79,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
         <a class="pr-btn pr-btn-ghost" href="/prediction/nankan">今日の予想を見る（無料）</a>
         {!view.authenticated && <a class="pr-btn pr-btn-primary" href="/register">無料会員に登録</a>}
       </div>
+      <SeasonalRaceEntry />
     </header>
 
     <!-- 何がどこまで見えるか -->
