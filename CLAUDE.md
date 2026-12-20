@@ -405,7 +405,7 @@ concurrency:
 | フロントエンド | Astro 5.16+ + Sass（SSR mode） |
 | ホスティング | Netlify Pro（Functions/Blobs含む） |
 | 決済 | Stripe 月額（カード・自動更新）＋ 銀行振込（年払い） |
-| メルマガ | SendGrid Marketing Campaigns |
+| メルマガ | SendGrid Mail Send（宛先は Airtable `Customers`・docs/decisions.md 2026-12-19 / 2026-12-20） |
 | 顧客管理 | Airtable Pro |
 | バックエンド | Netlify Functions (Node.js 20) |
 | セッション管理 | Netlify Blobs（7日間TTL） |
@@ -483,9 +483,6 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 GITHUB_REPO_OWNER=apol0510
 GITHUB_REPO_NAME=keiba-intelligence
 GITHUB_BRANCH=main
-
-# SendGrid Marketing Campaigns（必須）
-SENDGRID_CUSTOM_FIELD_INTELLIGENCE=e2_T
 
 # ── 2026-08-28 追加（docs/RENEWAL_2026_08.md）。🔴 いずれも未設定＝fail-closed ──
 # セッション署名鍵（未設定なら全閲覧者が guest 扱いになり、印・買い目が出ない）

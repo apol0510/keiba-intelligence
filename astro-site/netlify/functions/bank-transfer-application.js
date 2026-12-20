@@ -488,58 +488,6 @@ exports.handler = async (event, context) => {
       // Airtableエラーでも処理は続行（メール送信は成功しているため）
     }
 
-    // ========================================
-    // SendGrid Marketing Campaigns読者登録
-    // ========================================
-    try {
-      const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
-      const CUSTOM_FIELD_INTELLIGENCE = process.env.SENDGRID_CUSTOM_FIELD_INTELLIGENCE || 'e2_T';  // デフォルト値
-
-      if (!SENDGRID_API_KEY) {
-        console.warn('⚠️ SendGrid API key not configured, skipping Marketing Campaigns registration');
-      } else {
-        // SendGrid Marketing Campaigns API v3: Add or Update Contact
-        // PUT /v3/marketing/contacts (upsert: 既存コンタクトは自動更新)
-        const url = 'https://api.sendgrid.com/v3/marketing/contacts';
-        // 🔴 新規と確認できた申込だけ氏名を書く。既存（または照会失敗）の連絡先の氏名を
-        //    未認証の入力で上書きしない（registry 65c799ef）。
-        const contact = {
-          email: email,
-          custom_fields: {
-            [CUSTOM_FIELD_INTELLIGENCE]: 'true'  // カスタムフィールド: registered_intelligence = 'true'
-          }
-        };
-        if (customerLookup === 'new') {
-          contact.first_name = fullName.split(' ')[0] || fullName;  // 姓名分割（スペース区切り）
-          contact.last_name = fullName.split(' ')[1] || '';
-        }
-        const payload = { contacts: [contact] };
-
-        console.log('📧 SendGrid Marketing Campaigns: Registering contact:', maskEmail(email));
-
-        const response = await fetch(url, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${SENDGRID_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('❌ SendGrid Marketing Campaigns error:', response.status, redactEmails(errorText));
-          throw new Error(`SendGrid Marketing Campaigns error: ${response.status} - ${errorText}`);
-        }
-
-        const result = await response.json();
-        console.log('✅ SendGrid Marketing Campaigns registered:', maskEmail(email));
-      }
-    } catch (sendGridMarketingError) {
-      console.error('❌ SendGrid Marketing Campaigns registration error:', redactEmails(sendGridMarketingError));
-      // SendGridエラーでも処理は続行（メール送信・Airtable登録は成功しているため）
-    }
-
     // 🔴 アドレスはマスク、氏名は出さない
     console.log('✅ Bank transfer application submitted:', {
       email: maskEmail(email),

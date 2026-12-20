@@ -176,7 +176,7 @@ GitHub Actions ──▶ main への commit ──▶ Netlify build（npm run bu
 | `keiba-data-shared-admin` | `repository_dispatch` の送出元 | `.github/workflows/*-on-dispatch.yml` |
 | Netlify（Pro, Functions, Blobs） | ホスティング・SSR・セッション | `netlify.toml`, `@astrojs/netlify` |
 | Airtable | 顧客・会員管理 | `airtable` パッケージ / Netlify Functions |
-| SendGrid（Mail + Marketing Campaigns） | 認証メール・メルマガ・アラート | `@sendgrid/mail` / `send-*.js` |
+| SendGrid（Mail） | 認証メール・メルマガ・アラート | `@sendgrid/mail` / `send-*.js` |
 | Google Gemini | チャットボット・レース解説 | `@google/generative-ai` / `gemini-*.js` |
 
 ### 主な依存パッケージ（`astro-site/package.json`）
@@ -188,7 +188,7 @@ devDependency: `netlify-cli ^23.5.0`。Node は `netlify.toml` で `NODE_VERSION
 ### シークレット・環境変数（**名前のみ。値は記載しない**）
 
 - GitHub Actions secrets: `KEIBA_DATA_SHARED_TOKEN`, `GITHUB_TOKEN`, `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `ALERT_EMAIL`
-- ランタイム（Netlify 環境変数）: `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`, `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `ALERT_EMAIL`, `GEMINI_API_KEY`, `SENDGRID_CUSTOM_FIELD_INTELLIGENCE`, `ADMIN_EMAIL(S)`, `ALERT_ENDPOINT`
+- ランタイム（Netlify 環境変数）: `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`, `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `ALERT_EMAIL`, `GEMINI_API_KEY`, `ADMIN_EMAIL(S)`, `ALERT_ENDPOINT`
 - `KEIBA_DATA_SHARED_TOKEN` が **唯一の正式トークン**。旧 fallback（`GITHUB_TOKEN_KEIBA_DATA_SHARED` / `GITHUB_TOKEN`）は廃止済み（`sharedFetch.mjs`）。
 - `.env.example` は **存在しない**（証拠未確認のため新設の要否は未確定）。
 

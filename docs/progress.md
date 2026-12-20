@@ -7,6 +7,11 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-12-20 登録者の連絡先を Airtable だけに保存（MK 承認・MKD-0137・**PR 作成・merge 待ち**）
+
+- 無料登録・振込申込で SendGrid の Marketing Contacts へ書くのをやめた（Marketing プランを使わないため）。`Customers` への保存・メール・画面・配信停止は不変。正本: decisions「2026-12-20」。
+- **残り**: merge 後に本番の登録フォームの動作を確認。
+
 ### 2026-12-19 メルマガの配信経路の正本をそろえた（KAO c8ec776c）
 
 - 経路は SendGrid の直接利用・KMA は凍結（MK 確定 2026-09-18）。KMA で配信すると書いていた decisions 2026-08-28 の Decision 5 と `RENEWAL_2026_08.md` §8 を置き換えた。正本: decisions「2026-12-19 — メルマガの配信経路は SendGrid の直接利用」。
@@ -91,7 +96,7 @@
 
 ### 2026-11-07 BlastMail の記述を削除（MK 確定）
 
-- BlastMail は解約済みで今後使わない。現行文書の記述を削除し、本番 Netlify の `BLASTMAIL_*` 3 件を削除した。KI のコードに参照は無い。登録者の連携先は SendGrid Marketing Campaigns。
+- BlastMail は解約済みで今後使わない。現行文書の記述を削除し、本番 Netlify の `BLASTMAIL_*` 3 件を削除した。KI のコードに参照は無い。
 
 ### 2026-11-07 メルマガ管理画面のステージ選択（2026-10-19 の既存不具合の修復）
 

@@ -1,3 +1,5 @@
+> 【廃止 2026-12-20 → `docs/decisions.md`「2026-12-20 — 登録者の連絡先は Airtable `Customers` だけに保存する」】以下は当時の記録。
+
 # SendGrid Marketing Campaigns 移行ガイド
 
 ## 📋 概要
