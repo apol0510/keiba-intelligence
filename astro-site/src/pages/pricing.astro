@@ -278,7 +278,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 <script>
   import { storeIntent } from '../lib/billing/purchaseIntent.js';
   // GA4 の購入ファネル計測（PII なし。docs/measurements/FUNNEL_2026_10.md）
-  import { trackFunnel, FUNNEL_EVENTS, checkoutErrorResultOf } from '../lib/analytics/funnelEvents.js';
+  import { trackFunnel, FUNNEL_EVENTS, checkoutErrorResultOf, plansViewPlacementOf } from '../lib/analytics/funnelEvents.js';
 
   // 価格は Stripe から取得する（金額をコードに持たない）
   async function loadPrices() {
@@ -482,6 +482,20 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     startCheckout(plan, btn, true);
   }
 
+  /** 申込ボタンが画面に入ったことを 1 表示 1 回だけ数える（料金ページ → 申込ボタン → 申込クリックの中段）。 */
+  function watchPlansView() {
+    const target = document.querySelector('[data-checkout]');
+    if (!target || typeof IntersectionObserver !== 'function') return;
+    const hash = window.location.hash;
+    let heroClicked = false;
+    document.querySelector('[data-hero-plan-cta]')?.addEventListener('click', () => { heroClicked = true; });
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      trackFunnel(FUNNEL_EVENTS.PLANS_VIEW, { placement: plansViewPlacementOf({ heroClicked, hash }) });
+    }, { threshold: 0.5 });
+    observer.observe(target);
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     if (document.querySelector('[data-price-for]')) loadPrices();
@@ -493,6 +507,8 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     if (new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
       trackFunnel(FUNNEL_EVENTS.CHECKOUT_CANCELLED);
     }
+
+    watchPlansView();
 
     // 認証から戻ってきたら、そのまま Checkout を開く
     resumeCheckout();
