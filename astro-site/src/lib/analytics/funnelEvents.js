@@ -26,6 +26,8 @@ export const FUNNEL_EVENTS = Object.freeze({
   SIGNUP_RESULT: 'ki_signup_result',
   /** 登録後の画面で「確認メールを再送」を押した結果 `{result: sent|error}`（SIGNUP_COMPLETION_2026_10.md） */
   SIGNUP_RESEND_RESULT: 'ki_signup_resend_result',
+  /** 料金ページで申込ボタンが画面に入った（1 表示 1 回）`{placement: hero|link|scroll}`（PRICING_HERO_CTA_2026_12.md） */
+  PLANS_VIEW: 'ki_plans_view',
   /** 「このプランを申し込む」を押した（認証から戻った自動再開を含む）`{plan, resumed}` */
   CHECKOUT_CLICK: 'ki_checkout_click',
   /** 未ログインのためメール確認フォームを開いた `{plan}` */
@@ -128,6 +130,15 @@ export function placementOf(link) {
     if (link.closest('footer')) return 'footer';
   } catch { /* 古いブラウザ */ }
   return 'body';
+}
+
+/**
+ * 料金ページの申込ボタンへどう届いたか（固定の列挙値・2026-12-20・KAO 22de399c）。
+ * ヒーローの CTA を押した → hero、`/pricing#pr-plans` へのリンクで来た → link、それ以外 → scroll。
+ */
+export function plansViewPlacementOf({ heroClicked = false, hash = '' } = {}) {
+  if (heroClicked) return 'hero';
+  return hash === '#pr-plans' ? 'link' : 'scroll';
 }
 
 /** `/pricing` 宛ての同一サイト内リンクか（クエリ・ハッシュ付きを含む）。 */

@@ -14,7 +14,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import {
-  FUNNEL_EVENTS, sanitizeFunnelParams, trackFunnel, placementOf, isPricingHref, isRegisterHref, registerPlacementOf, verifyResultOf, checkoutErrorResultOf,
+  FUNNEL_EVENTS, sanitizeFunnelParams, trackFunnel, placementOf, isPricingHref, isRegisterHref, registerPlacementOf, plansViewPlacementOf, verifyResultOf, checkoutErrorResultOf,
   STANDARD_PARAM_OF, withStandardParams,
 } from './funnelEvents.js';
 import { sanitizeAnalyticsUrl, ga4BootstrapScript, renameReservedParams } from './pageLocation.js';
@@ -237,10 +237,18 @@ test('verifyResultOf: 応答を列挙値にする（文言・token を使わな�
   assert.equal(verifyResultOf(500, false, undefined), 'error');
 });
 
+test('申込ボタンへの届き方は hero / link / scroll の 3 つだけ（ヒーローの CTA を押した人を優先）', () => {
+  assert.equal(plansViewPlacementOf({ heroClicked: true, hash: '' }), 'hero');
+  assert.equal(plansViewPlacementOf({ heroClicked: true, hash: '#pr-plans' }), 'hero');
+  assert.equal(plansViewPlacementOf({ heroClicked: false, hash: '#pr-plans' }), 'link');
+  assert.equal(plansViewPlacementOf({ hash: '#other' }), 'scroll');
+  assert.equal(plansViewPlacementOf(), 'scroll');
+});
+
 // ---------------------------------------------------------------- 配線（計測の欠落を再発させない）
 
 const WIRING = {
-  'src/pages/pricing.astro': ['CHECKOUT_CLICK', 'PURCHASE_AUTH_OPEN', 'PURCHASE_EMAIL_RESULT', 'CHECKOUT_REDIRECT', 'CHECKOUT_ERROR', 'CHECKOUT_CANCELLED'],
+  'src/pages/pricing.astro': ['PLANS_VIEW', 'CHECKOUT_CLICK', 'PURCHASE_AUTH_OPEN', 'PURCHASE_EMAIL_RESULT', 'CHECKOUT_REDIRECT', 'CHECKOUT_ERROR', 'CHECKOUT_CANCELLED'],
   'src/pages/register.astro': ['SIGNUP_RESULT', 'SIGNUP_RESEND_RESULT'],
   'src/pages/auth/verify.astro': ['LOGIN_VERIFY_RESULT', 'VERIFY_FALLBACK'],
   'src/pages/mypage.astro': ['CHECKOUT_RETURN', 'CHECKOUT_SYNCED'],
