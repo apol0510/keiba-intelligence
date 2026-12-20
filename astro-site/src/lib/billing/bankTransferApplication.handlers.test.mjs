@@ -187,12 +187,8 @@ describe('🔴 未認証の申込で既存顧客のレコードを変更しな�
       // 申請者向けには顧客レコードの状態を出さない
       assert.doesNotMatch(user.content[0].value, /既存|顧客レコード/);
 
-      // マーケティング連絡先の氏名を未認証の入力で上書きしない
-      const [mk] = marketingPuts();
-      assert.ok(mk, 'マーケティング登録が呼ばれていない');
-      const contact = JSON.parse(mk.body).contacts[0];
-      assert.equal('first_name' in contact, false);
-      assert.equal('last_name' in contact, false);
+      // 連絡先の保存先は Airtable Customers だけ（SendGrid の連絡先へは書かない・2026-12-20）
+      assert.deepEqual(marketingPuts(), []);
     });
   }
 
@@ -228,9 +224,7 @@ describe('新規のアドレスは従来どおり pending で作成する', () =
     const [admin] = sentMails();
     assert.match(admin.content[0].value, /新規の申込として Airtable に Status=pending で登録します/);
 
-    const contact = JSON.parse(marketingPuts()[0].body).contacts[0];
-    assert.equal(contact.first_name, '攻撃');
-    assert.equal(contact.last_name, '太郎');
+    assert.deepEqual(marketingPuts(), []);
   });
 
   test('メール送信が先に失敗したら Airtable へ書かない（従来どおり 500）', async () => {
@@ -300,8 +294,7 @@ describe('🔴 照会に失敗したら書き込まない（fail-closed）', () 
       assert.deepEqual(airtableWrites(), []);
       const [admin] = sentMails();
       assert.match(admin.content[0].value, /照会に失敗したため、顧客レコードは登録・変更していません/);
-      const contact = JSON.parse(marketingPuts()[0].body).contacts[0];
-      assert.equal('first_name' in contact, false);
+      assert.deepEqual(marketingPuts(), []);
     });
   }
 });

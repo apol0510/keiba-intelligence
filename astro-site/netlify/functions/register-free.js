@@ -3,8 +3,7 @@
  *
  * 処理フロー:
  * 1. Airtableに登録 (plan: free-registered, status: pending)
- * 2. SendGrid Marketing Campaignsに登録 (カスタムフィールド: registered_intelligence)
- * 3. マジックリンク送信 (既存のsend-magic-link.js流用)
+ * 2. マジックリンク送信 (既存のsend-magic-link.js流用)
  */
 
 const https = require('https');
@@ -164,61 +163,6 @@ async function registerToAirtable(email) {
   } catch (error) {
     console.error('❌ Airtable error:', redactEmails(error));
     throw error;
-  }
-}
-
-// SendGrid Marketing Campaignsに登録（upsert: 既存コンタクトは自動更新）
-async function registerToSendGridMarketing(email) {
-  const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
-  const CUSTOM_FIELD_INTELLIGENCE = process.env.SENDGRID_CUSTOM_FIELD_INTELLIGENCE || 'e2_T';  // デフォルト値
-
-  if (!SENDGRID_API_KEY) {
-    console.log('⚠️ SendGrid API key not configured, skipping Marketing Campaigns registration');
-    return null;
-  }
-
-  try {
-    // SendGrid Marketing Campaigns API v3: Add or Update Contact
-    // PUT /v3/marketing/contacts (upsert: 既存コンタクトは自動更新)
-    const url = 'https://api.sendgrid.com/v3/marketing/contacts';
-    const payload = {
-      contacts: [
-        {
-          email: email,
-          custom_fields: {
-            [CUSTOM_FIELD_INTELLIGENCE]: 'true'  // カスタムフィールド: registered_intelligence = 'true'
-          }
-        }
-      ]
-    };
-
-    console.log('📧 SendGrid Marketing Campaigns: Registering contact:', maskEmail(email));
-    console.log('📧 Custom field ID:', CUSTOM_FIELD_INTELLIGENCE);
-
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Authorization': `Bearer ${SENDGRID_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ SendGrid Marketing Campaigns error:', response.status, redactEmails(errorText));
-      throw new Error(`SendGrid Marketing Campaigns error: ${response.status} - ${errorText}`);
-    }
-
-    const result = await response.json();
-    console.log('✅ SendGrid Marketing Campaigns registered:', maskEmail(email));
-    console.log('✅ Result:', result);
-    return result;
-
-  } catch (error) {
-    console.error('❌ SendGrid Marketing Campaigns registration error:', redactEmails(error));
-    // SendGridエラーでも処理は続行（マジックリンク送信を優先）
-    return null;
   }
 }
 
@@ -488,20 +432,11 @@ exports.handler = async (event) => {
 
     const isResend = !!(airtable && airtable.existed);
 
-    // 2. SendGrid Marketing Campaignsに登録
-    try {
-      await registerToSendGridMarketing(email);
-      console.log('✅ SendGrid Marketing Campaigns登録完了');
-    } catch (error) {
-      console.error('⚠️ SendGrid Marketing Campaigns登録エラー:', redactEmails(error.message));
-      // SendGridエラーは警告のみ（登録は継続）
-    }
-
-    // 3. マジックリンク送信
+    // 2. マジックリンク送信
     const token = await sendMagicLink(email, intent);
     console.log('✅ マジックリンク送信完了');
 
-    // 4. AuthTokensテーブルにトークン保存
+    // 3. AuthTokensテーブルにトークン保存
     try {
       await saveAuthToken(email, token);
       console.log('✅ AuthToken保存完了');
@@ -510,7 +445,7 @@ exports.handler = async (event) => {
       // トークン保存失敗は警告のみ（メールは既に送信済み）
     }
 
-    // 5. KMA（keiba-marketing-automation）へ無料登録イベントを送る
+    // 4. KMA（keiba-marketing-automation）へ無料登録イベントを送る
     //    🔴 既定 disabled。KMA_ENROLL_ENABLED が 'true' でなければ何もしない。
     //    🔴 失敗しても登録処理は成功として返す（メールは既に送信済みのため）。
     //    正本: docs/RENEWAL_2026_08.md §8

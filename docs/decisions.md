@@ -10,6 +10,17 @@
 
 ---
 
+## 2026-12-20 — 登録者の連絡先は Airtable `Customers` だけに保存する（**MK 承認**・MKD-0137）
+
+- **決定**: 無料登録・銀行振込の申込のときに SendGrid Marketing Campaigns の Contacts へ書くのをやめる。SendGrid の Marketing プラン（月 15 ドル）を使わないため。
+- **根拠**: 連絡先は登録と同時に Airtable `Customers` に保存している。メールの宛先も `Customers` から作っていて、SendGrid の Contacts を読む処理は無い（配信に使うセグメントは 0 件・2026-12-20 実測）。
+- **変えないもの**: 登録・ログイン・振込のメール、週 1 回のお便り、配信停止（group 29174）、画面。
+- **既存の連絡先**: SendGrid にある全件を手元に控えた（Git の外）。
+- **置き換える決定**: 2026-12-19 の表の「登録者の連携」の行。
+- **戻し方**: この PR の revert。
+
+---
+
 ## 2026-12-19 — メルマガの配信経路は SendGrid の直接利用（**MK 確定 2026-09-18** の反映）
 
 - **決定**: KI のメルマガ・販促メールは **SendGrid を直接使って送る**。KMA（`keiba-marketing-automation`）は凍結で、KI の配信経路ではない。
@@ -19,7 +30,7 @@
 | メール | 送る仕組み |
 |---|---|
 | 登録・ログイン・購入の確認 | KI の Netlify Functions → SendGrid Mail Send |
-| 登録者の連携 | `register-free.js`・`bank-transfer-application.js` → SendGrid Marketing Campaigns の Contacts |
+| 登録者の連携 | 【廃止 2026-12-20 → Airtable `Customers` だけ】`register-free.js`・`bank-transfer-application.js` → SendGrid Marketing Campaigns の Contacts |
 | 購入経験者への週 1 回のお便り・無料会員への施策 | AI SALES ENGINE（`ops/envelope-mail.py`）→ SendGrid Mail Send（KI のキー・配信停止 group 29174）。宛先は KI の Airtable `Customers` |
 
 - **配信経路ではないもの**: `/admin/newsletter` と `create-broadcast` / `send-broadcast`。本番 Airtable に `Broadcasts` テーブルが無い（2026-11-07 実測）。PR #184（2026-12-01 merge）はステージ選択の不具合の修復で、経路を変えるものではない。
