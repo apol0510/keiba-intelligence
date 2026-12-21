@@ -11,6 +11,7 @@
  *   - 価格をトップに書かない（金額の正本は Stripe。docs/RENEWAL_2026_08.md §6.1）。
  */
 
+import { AI_INDEX_PATH } from '../lib/seo/aiIndex.js';
 import { buildAboutJsonLd, renderJsonLd, SERVICE_TIERS } from '../lib/seo/serviceScope.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SeasonalRaceEntry from '../components/SeasonalRaceEntry.astro';
@@ -269,7 +270,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
     <div class="container">
       <h2 class="section-title text-center">対応競馬場</h2>
       <p class="section-subtitle text-center">
-        南関東・中央競馬の両方に対応。全レースAI予想を提供
+        南関東・中央競馬の両方に対応。全レースを独自の<a href={AI_INDEX_PATH}>競馬AI指数</a>で評価した、AI予想を提供
       </p>
 
       <div class="grid grid-2" style="max-width: 900px; margin: 0 auto;">

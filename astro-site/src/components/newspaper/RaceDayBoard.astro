@@ -111,10 +111,12 @@ const venueViews = venues.map((venue: any, venueIndex: number) => {
   <div class="raceday" data-category={category} data-tier={view?.tier}>
     <!-- 日付・会場ヘッダー -->
     <header class="rdb-head">
-      <div class="rdb-date">
+      {/* ページの主見出し（h1）。無料の見え方だけ「AI予想（無料）」まで付ける（docs/measurements/SEARCH_HUBS_2026_12.md §6） */}
+      <h1 class="rdb-date">
         <span class="rdb-cat">{categoryLabel}</span>
         <strong>{formatDate(day?.date)}</strong>
-      </div>
+        <span class="rdb-title-tail">{category === 'jra' ? '' : '競馬'}{isPaidView ? 'AI予想' : 'AI予想（無料）'}</span>
+      </h1>
       {/*
         🔴 有料表示ではこのリード文を **描画しない**（要素ごと出さない）。
            「無料で公開しています」は有料会員に対して意味を成さないため。
@@ -414,6 +416,12 @@ const venueViews = venues.map((venue: any, venueIndex: number) => {
   }
 
   .rdb-date {
+    margin: 0;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: inherit;
+    letter-spacing: normal;
     display: flex;
     align-items: baseline;
     gap: 10px;
@@ -438,6 +446,12 @@ const venueViews = venues.map((venue: any, venueIndex: number) => {
   .rdb-date strong {
     font-family: var(--font-serif);
     font-size: 1.5rem;
+    color: var(--text-primary);
+  }
+
+  .rdb-title-tail {
+    font-size: 1.1rem;
+    font-weight: 800;
     color: var(--text-primary);
   }
 
