@@ -62,3 +62,16 @@ describe('開催日ページの主見出しと AI指数ページへの入口', (
     }
   });
 });
+
+describe('トップの title と主見出し（SEARCH_HUBS_2026_12 §7）', () => {
+  const src = read('src/pages/index.astro');
+  test('title が検索語（競馬AI予想・無料・中央競馬・南関東競馬）を受ける', () => {
+    const title = src.match(/<BaseLayout\s+title="([^"]+)"/)?.[1] ?? '';
+    for (const word of ['競馬AI予想', '無料', '中央競馬', '南関東競馬']) assert.ok(title.includes(word), word);
+  });
+  test('h1 は 1 つで、中央競馬・南関東競馬・AI予想を含む', () => {
+    const h1s = src.match(/<h1[\s\S]*?<\/h1>/g) || [];
+    assert.equal(h1s.length, 1);
+    assert.match(h1s[0], /中央競馬・南関東競馬のAI予想/);
+  });
+});
