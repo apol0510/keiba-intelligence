@@ -41,6 +41,7 @@ const ALLOWED = [
   { kind: 'mypage', re: /^\/mypage\/?$/ },
   { kind: 'prediction', re: new RegExp(`^/prediction(?:/${SEG})*/?$`) },
   { kind: 'free_prediction', re: new RegExp(`^/free-prediction(?:/${SEG})*/?$`) },
+  { kind: 'g1', re: new RegExp(`^/g1/${SEG}/?$`) },
   { kind: 'results', re: new RegExp(`^/results(?:-jra)?/?$`) },
   { kind: 'results', re: new RegExp(`^/results(?:/${SEG})+/?$`) },
 ];
@@ -71,7 +72,7 @@ export function returnToQuery(value) {
 
 /**
  * GA4 用の分類（固定の列挙値。パスそのものは送らない）。
- * @returns {'mypage'|'prediction'|'free_prediction'|'results'|'none'}
+ * @returns {'mypage'|'prediction'|'free_prediction'|'g1'|'results'|'none'}
  */
 export function returnToKind(value) {
   const v = normalizeReturnTo(value);

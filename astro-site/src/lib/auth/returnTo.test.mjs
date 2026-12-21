@@ -37,6 +37,8 @@ describe('許可リストのパスは受け付ける', () => {
     '/free-prediction/nankan/2026-10-19',
     '/free-prediction/jra/2026-10-19/',
     '/free-prediction',
+    '/g1/arima-kinen',
+    '/g1/arima-kinen/',
     '/results',
     '/results-jra',
     '/results/2026/10/19',
@@ -128,6 +130,7 @@ describe('マジックリンク用クエリ・GA4 分類・/login リンク', ()
   test('returnToKind は固定の列挙値だけ（パスは送らない）', () => {
     assert.equal(returnToKind('/prediction/jra'), 'prediction');
     assert.equal(returnToKind('/free-prediction/nankan/2026-10-19'), 'free_prediction');
+    assert.equal(returnToKind('/g1/arima-kinen'), 'g1');
     assert.equal(returnToKind('/results/2026/10/19'), 'results');
     assert.equal(returnToKind('/results-jra'), 'results');
     assert.equal(returnToKind('/mypage'), 'mypage');
@@ -136,6 +139,7 @@ describe('マジックリンク用クエリ・GA4 分類・/login リンク', ()
 
   test('loginHrefFor: 許可リストのページだけ ?next= を付ける（/mypage は既定なので付けない）', () => {
     assert.equal(loginHrefFor('/prediction/nankan'), '/login?next=%2Fprediction%2Fnankan');
+    assert.equal(loginHrefFor('/g1/arima-kinen'), '/login?next=%2Fg1%2Farima-kinen');
     assert.equal(loginHrefFor('/mypage'), '/login');
     assert.equal(loginHrefFor('/archive/nankan'), '/login');
   });
