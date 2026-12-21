@@ -1,19 +1,18 @@
 ---
 import { formatRaceDate } from '../lib/prediction/raceDayDate.js';
-import { ARIMA_KINEN, isArimaEntryVisible } from '../lib/seo/arimaKinen.js';
+import { nearestVisibleSeasonalRace } from '../lib/seo/seasonalRaces.js';
 
-const entry = ARIMA_KINEN;
-const visible = isArimaEntryVisible(new Date(), entry);
+const entry = nearestVisibleSeasonalRace(new Date());
 ---
 
-{visible && (
+{entry && (
   <a
     class="seasonal-race-entry"
     href={entry.path}
     data-seasonal-race-entry
     data-entry-expires-at={entry.entryExpiresAt}
   >
-    {entry.name} {formatRaceDate(entry.date)}（日）{entry.venue} 無料AI予想 →
+    {entry.name} {formatRaceDate(entry.date)} {entry.venue} 無料AI予想 →
   </a>
 )}
 
