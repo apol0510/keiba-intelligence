@@ -22,6 +22,7 @@ import {
 import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
+import { TOKYO_DAISHOTEN, isSeasonalRaceVisible } from '../../lib/seo/seasonalRaces.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 import {
   listNankanPredictionFiles, listJraPredictionDates, jraDay, nankanDay, venueIndexOf, venueRaceSummaries, firstRaceHref, readArchive,
@@ -101,6 +102,9 @@ const jsonLd = hubJsonLd(hub, faq, SITE_ORIGIN);
 
 const sameCategory = VENUE_HUBS.filter((h) => h.category === hub.category && h.slug !== hub.slug);
 const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
+const isOoi = hub.slug === TOKYO_DAISHOTEN.venueSlug;
+const showTokyoDaishoten = isOoi && isSeasonalRaceVisible(new Date(), TOKYO_DAISHOTEN);
+const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register';
 ---
 
 <BaseLayout title={title} description={description} canonicalPath={hubPath(hub.slug)}>
@@ -120,6 +124,15 @@ const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
         {hub.name}競馬の全レースを AI が予想。馬柱・過去走・AI短評・展開予想を<b>登録なし</b>で見られます。開催前日の夜に更新します。
       </p>
     </header>
+
+    {showTokyoDaishoten && (
+      <section class="seasonal-ooi" aria-labelledby="tokyo-daishoten-h">
+        <h2 id="tokyo-daishoten-h">東京大賞典 12月29日(火) 大井 無料AI予想</h2>
+        <p>ダート2000m</p>
+        <p class="seasonal-ooi-hits">大井の馬単的中：10月6日 1R 9,010円・12月4日 8R 3,280円</p>
+        <a class="btn primary" href={registerHref} data-cta="ooi_seasonal_register">無料会員に登録する</a>
+      </section>
+    )}
 
     {featured ? (
       <section class="today" aria-labelledby="today-h">
@@ -147,7 +160,7 @@ const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
           ))}
         </ol>
         <div class="top-register">
-          <a class="btn primary" href={`/register?next=${encodeURIComponent(`/free-prediction/${hub.slug}`)}`} data-cta="venue_hub_register_top">{hub.name}の印（◎○▲△）を無料で見る</a>
+          <a class="btn primary" href={isOoi ? registerHref : `/register?next=${encodeURIComponent(`/free-prediction/${hub.slug}`)}`} data-cta="venue_hub_register_top">{hub.name}の印（◎○▲△）を無料で見る</a>
           <p>メールアドレスだけで登録できます</p>
         </div>
         {moreUpcoming.map((u) => (
@@ -211,7 +224,7 @@ const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
     <section class="join">
       <p>無料会員に登録すると、全レースの印（◎○▲△）も見られます。</p>
       <div class="join-btns">
-        <a class="btn primary" href="/register" data-cta="venue_hub_register">無料会員に登録する</a>
+        <a class="btn primary" href={registerHref} data-cta="venue_hub_register">無料会員に登録する</a>
         <a class="btn" href="/pricing" data-cta="venue_hub_pricing">AI指数と馬単の買い目（月額プレミアム）</a>
       </div>
     </section>
@@ -244,6 +257,10 @@ const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
   .hub-kicker { margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 700; color: var(--text-tertiary); letter-spacing: 0.04em; }
   .hub-head h1 { font-size: 2rem; line-height: 1.3; margin: 0 0 0.6rem; color: var(--primary-start); }
   .hub-lead { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  .seasonal-ooi { margin-bottom: 2.25rem; padding: 1.1rem 1.25rem; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 12px; background: rgba(245, 158, 11, 0.1); }
+  .seasonal-ooi h2 { margin-bottom: 0.45rem; }
+  .seasonal-ooi p { margin: 0 0 0.45rem; color: var(--text-secondary); }
+  .seasonal-ooi-hits { font-weight: 700; }
   section, nav.others { margin-bottom: 2.25rem; }
   h2 { font-size: 1.3rem; margin: 0 0 0.9rem; color: var(--text-primary); }
   a { color: var(--primary-start); }
