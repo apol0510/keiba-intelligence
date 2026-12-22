@@ -278,6 +278,7 @@ exports.handler = async (event, context) => {
       <ol style="margin: 0; padding-left: 20px; color: #78350f;">
         <li>振込確認（PayPay銀行 本店営業部 普通 8307337）</li>
         <li><a href="https://keiba-intelligence.jp/admin/payments">入金確認の画面</a>で「入金を確認した」を押す（会員の有効化と、${email} へのログイン案内のメールまで自動で行います）</li>
+        <li>画面の管理キーが手元にないときは、これまでどおり Airtable の Customers で Status を active にする（ログイン案内のメールは自動で届きます）</li>
       </ol>
     </div>
 
