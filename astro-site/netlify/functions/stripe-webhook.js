@@ -39,7 +39,11 @@ import { notifyKma, buildEventId } from '../../src/lib/kma/client.js';
 import { resolveMembershipStore, isWriteEnabled, STORE_RESULT } from '../../src/lib/membership/store.js';
 import { contractPriceFromCheckoutSession } from '../../src/lib/membership/priceLock.js';
 import { buildPaidPeriodEntry, PERIOD_MONTHS } from '../../src/lib/membership/rewards.js';
+import { updateRevocation } from '../../src/lib/auth/revocation.js';
 import { CUSTOMER_FIELDS, toAirtableDate } from '../../src/lib/membership/airtableStore.js';
+import { escapeFormulaString } from '../../src/lib/airtable/formula.js';
+import { expiryState } from '../../src/lib/auth/paidEntitlement.js';
+import { mirrorSdkBase } from '../../src/lib/ops/airtableMirror.js';
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
@@ -48,13 +52,8 @@ const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
 const ACTIVE_STATUSES = new Set(['active', 'trialing']);
 
 function customersTable() {
-  const base = new Airtable({ apiKey: AIRTABLE_API_KEY }).base(AIRTABLE_BASE_ID);
+  const base = mirrorSdkBase(new Airtable({ apiKey: AIRTABLE_API_KEY }).base(AIRTABLE_BASE_ID));
   return base('Customers');
-}
-
-/** Airtable のフォーミュラ用に " をエスケープする。 */
-function escapeFormulaValue(v) {
-  return String(v).replace(/"/g, '\\"');
 }
 
 /**
@@ -241,12 +240,15 @@ async function markProcessed(event, eventId) {
 async function findCustomer(email) {
   if (!email) return null;
   const rows = await customersTable()
-    .select({ filterByFormula: `{Email} = "${escapeFormulaValue(email)}"`, maxRecords: 1 })
+    .select({ filterByFormula: `{Email} = "${escapeFormulaString(email)}"`, maxRecords: 1 })
     .firstPage();
   return rows.length ? rows[0] : null;
 }
 
-async function applyPlan(email, { planType, status, accessEnabled }) {
+/** 有効期限の列（どちらの名前でも読まれる・paidEntitlement.customerSessionTier と同じ）。 */
+const EXPIRY_FIELDS = ['ExpirationDate', '有効期限'];
+
+async function applyPlan(email, { planType, status, accessEnabled, clearPastExpiry = false }) {
   const record = await findCustomer(email);
   if (!record) {
     console.warn('⚠️ stripe-webhook: customer record not found (skipped)');
@@ -256,6 +258,16 @@ async function applyPlan(email, { planType, status, accessEnabled }) {
   if (planType != null) fields.PlanType = planType;
   if (status != null) fields.Status = status;
   if (accessEnabled != null) fields.AccessEnabled = accessEnabled;
+  // 🔴 再契約（契約終了した元会員が Stripe で払った）では、過去の有効期限が残ると
+  //    customerSessionTier が expired → free にしてしまい、払ったのに有料にならない。
+  //    過去の日付だけを外す。未来の日付（買い切りの 2099-12-31 等）と値の無い列は触らない。
+  if (clearPastExpiry) {
+    const nowMs = Date.now();
+    for (const key of EXPIRY_FIELDS) {
+      const raw = record.fields?.[key];
+      if (raw != null && raw !== '' && expiryState(raw, nowMs) === 'expired') fields[key] = null;
+    }
+  }
 
   if (!Object.keys(fields).length) return false;
   await customersTable().update([{ id: record.id, fields }]);
@@ -703,6 +715,22 @@ function identityFromSubscription(sub) {
   return { plan, email };
 }
 
+/**
+ * 退会記録（docs/WITHDRAWAL_2026_10.md §4）。
+ *   - 契約終了: 発行済みの有料セッションを全端末で無効にする（confirmed=true）
+ *   - 新規契約: 退会直後の「有料を発行しない」状態を解く（Airtable が正に戻る）
+ * 🔴 書けなければ throw する（呼び出し側の catch で 500 → Stripe の再送で書き直す）。
+ *    認可（Airtable）は先に反映済みで、再送時は同じ値で冪等に上書きされる。
+ */
+async function recordRevocation(event, email, kind, subscriptionId = null) {
+  try {
+    await updateRevocation(email, { kind, nowMs: Date.now(), subscriptionId }, { event });
+  } catch (err) {
+    console.error('❌ stripe-webhook: revocation not recorded:', kind, err?.name || 'error');
+    throw err;
+  }
+}
+
 export async function handler(event) {
   const headers = { 'Cache-Control': 'no-store' };
 
@@ -761,8 +789,13 @@ export async function handler(event) {
           planType: plan.id,
           status: 'active',
           accessEnabled: true,
+          clearPastExpiry: true,
         });
         console.log('✅ stripe-webhook: plan granted:', plan.id);
+        // 🔴 新規契約側は失敗しても止めない（決済の付与を巻き込まない）。
+        //    記録が残るのは退会直後〜webhook 反映前だけで、その間も Blobs が読めなければ
+        //    発行側は Airtable の tier をそのまま使うため、再契約者を free に閉じ込めない。
+        await recordRevocation(event, email, 'started').catch(() => {});
 
         // 🔴 ここから下は会員継続制度。既定では実行されない（フラグ off）
         track(await recordContractPrice(email, session));
@@ -793,6 +826,7 @@ export async function handler(event) {
             planType: plan.id,
             status: 'active',
             accessEnabled: true,
+            clearPastExpiry: true,
           });
           console.log('✅ stripe-webhook: subscription active:', plan.id);
           track(await recordCancellation(email, null)); // 再開したので解約日を消す
@@ -803,6 +837,7 @@ export async function handler(event) {
             accessEnabled: false,
           });
           console.log('✅ stripe-webhook: subscription ended, downgraded to free');
+          await recordRevocation(event, email, 'ended', sub.id);
           track(await recordCancellation(email, stripeEventTimeIso(stripeEvent)));
         } else {
           console.log('ℹ️ stripe-webhook: subscription status ignored:', sub.status);
@@ -823,6 +858,7 @@ export async function handler(event) {
           accessEnabled: false,
         });
         console.log('✅ stripe-webhook: downgraded to free');
+        await recordRevocation(event, email, 'ended', sub.id);
         track(await recordCancellation(email, stripeEventTimeIso(stripeEvent)));
 
         await notifyKma({

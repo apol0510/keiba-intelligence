@@ -15,6 +15,17 @@
  *    正本: docs/MEMBERSHIP_REWARDS.md §7.6 / §7.7
  */
 
+// 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
+const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
+
+/** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
+async function mirrorWrite(url, method, res) {
+  try {
+    const { mirrorFetchResponse } = await import('../../src/lib/ops/airtableMirror.js');
+    await mirrorFetchResponse(url, { method }, res);
+  } catch { /* 写せなくても本体は続ける */ }
+}
+
 /**
  * 入金確認を会員継続制度へ反映する（best-effort）。
  *
@@ -62,6 +73,7 @@ async function recordBankMembership({ recordId, fields, expirationDate, confirme
         // 🔴 MembershipStartedAt は日付だけの列。日時を送ると 422 になる
         body: JSON.stringify({ fields: { MembershipStartedAt: toAirtableDate(plan.startedAtIso) } }),
       });
+      await mirrorWrite(`https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers/${recordId}`, 'PATCH', res);
       console.log(res.ok
         ? `✅ membership: MembershipStartedAt=${plan.startedAtIso}`
         : `⚠️ membership: MembershipStartedAt not written (${res.status})`);
@@ -192,16 +204,21 @@ exports.handler = async (event, context) => {
     const paymentAmount = fields['入金金額'] || fields.transferAmount || null;
     const paymentEmailSent = fields.PaymentEmailSent || false;
 
-    console.log('📋 Record info:', { email, fullName, planDisplayName, planType, paymentEmailSent });
+    // 🔴 アドレスはマスク、氏名は有無だけ
+    console.log('📋 Record info:', { email: maskEmail(email), hasName: !!fullName, planDisplayName, planType, paymentEmailSent });
 
     if (!email || !fullName) {
-      console.error('⚠️ Missing required fields:', { email, fullName });
+      console.error('⚠️ Missing required fields:', { hasEmail: !!email, hasName: !!fullName });
       return {
         statusCode: 400,
         headers,
+        // 🔴 応答にメールアドレス・氏名を入れない（registry 6e72645d）。
+        //    Airtable Automation の「Send webhook request」は応答本文を使わない。
+        //    切り分け用に「どの項目が空か」と record id だけ返す。
         body: JSON.stringify({
           error: 'Missing required fields in Airtable record',
-          details: { email, fullName }
+          details: { hasEmail: !!email, hasName: !!fullName },
+          airtableRecordId
         })
       };
     }
@@ -216,7 +233,7 @@ exports.handler = async (event, context) => {
     //    再実行で Step 5 だけ回復できるように先へ進む。
     const alreadyConfirmed = paymentEmailSent === true;
     if (alreadyConfirmed) {
-      console.log('ℹ️ Payment email already sent — skip mail/update, try membership only:', email);
+      console.log('ℹ️ Payment email already sent — skip mail/update, try membership only:', maskEmail(email));
     }
 
     // ========================================
@@ -282,11 +299,11 @@ exports.handler = async (event, context) => {
 
       if (!userResponse.ok) {
         const errorText = await userResponse.text();
-        console.error('SendGrid user email error:', errorText);
+        console.error('SendGrid user email error:', redactEmails(errorText));
         throw new Error(`Failed to send user email: ${userResponse.status}`);
       }
 
-      console.log('✅ Payment confirmation email sent:', email);
+      console.log('✅ Payment confirmation email sent:', maskEmail(email));
     }
 
     // ========================================
@@ -320,12 +337,13 @@ exports.handler = async (event, context) => {
         },
         body: JSON.stringify(updatePayload)
       });
+      await mirrorWrite(recordUrl, 'PATCH', updateResponse);
 
       if (updateResponse.ok) {
         console.log('✅ Airtable updated:', airtableRecordId);
       } else {
         const errorText = await updateResponse.text();
-        console.error('⚠️ Airtable update failed:', errorText);
+        console.error('⚠️ Airtable update failed:', redactEmails(errorText));
       }
     }
 
@@ -356,7 +374,7 @@ exports.handler = async (event, context) => {
         message: alreadyConfirmed
           ? 'Payment email already sent (membership reconciled)'
           : 'Payment confirmation email sent successfully',
-        email: email,
+        // 🔴 応答にメールアドレスを入れない（registry 6e72645d）
         planType: planType,
         expirationDate: expirationDate,
         airtableRecordId: airtableRecordId
@@ -364,13 +382,14 @@ exports.handler = async (event, context) => {
     };
 
   } catch (error) {
-    console.error('Error sending payment confirmation:', error);
+    console.error('Error sending payment confirmation:', redactEmails(error));
     return {
       statusCode: 500,
       headers,
       body: JSON.stringify({
         error: 'Internal Server Error',
-        message: error.message
+        // 🔴 外部 API のエラー本文が混ざりうるため、アドレスはマスクして返す（registry 6e72645d）
+        message: redactEmails(error && error.message ? error.message : '')
       })
     };
   }

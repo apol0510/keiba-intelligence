@@ -7,6 +7,394 @@
 > **本書は PR #69 で新規追加された、KI リポジトリにおける進捗の正本である。**
 
 
+### 2026-12-23 決済画面から戻った人に「お申し込みの続き」を出す（KAO d66ce8e3・ASE ase-20261222-7f7a6f2e）
+
+- 決済画面から戻った人の料金ページの上部に、続きの申込ボタンと年払いへのリンクを出す。使えるプロモーションコードが無いときは、決済画面のコード入力欄を出さない。価格・商品内容・会員権利・実績表示・二重契約の防止は不変。
+- 正本・計測: `docs/measurements/CHECKOUT_RETURN_2026_12.md`。
+- **残り**: 2027-01-19 に新規契約で評価。
+
+### 2026-12-23 会員データの D1 への移行: 入金確認の画面と二重書き込み（KAO a9c299c9・MKD-0145） / **PR 作成・merge 待ち**
+
+- `/admin/payments` で銀行振込の入金確認ができる。Airtable への書き込みは D1 の写しへも送る。正本は Airtable のまま（decisions 同日）。画面・価格・会員権利・実績表示は不変。
+- 写しには 2026-12-23 に全 1,650 件を入れ、内容の差 0・本番の問い合わせ 49 種の差 0。
+- **残り**: 反映後に本番の書き込みが写しに入ることを確認 → 毎日の全件照合を 2 週間 → 差 0 が続いたら切り替え（切り替えのときに Airtable の Automation を止め、AI SALES ENGINE の会員の読み先も変える）。
+
+### 2026-12-22 トップの title と主見出しを検索語に合わせる（KAO f6287ca6）
+
+- トップは「南関東ai」「南関東競馬ai予想」などで 5〜8 位に出ているのに、15 日で 301 表示・4 クリックだった。title を「南関東競馬」にし、h1 に「中央競馬・南関東競馬のAI予想」を足した。価格・会員権利・実績表示は不変。
+- 正本・baseline: `docs/measurements/SEARCH_HUBS_2026_12.md` §7。
+- **残り**: 反映 +28 日（2027-01-20 目安）に順位とクリックを評価。
+
+### 2026-12-22 無料予想の見出しと中身を検索語に合わせる・AI指数ページへの入口（KAO 06677de2）
+
+- `/free-prediction` の h1 を「競馬AI予想（無料）」にし、最新の開催のメインレースと AI展望・FAQ（中央競馬・コンピューター予想）・印を見る無料登録への導線を追加。h1 が無かった開催日ページにも h1 を付け、トップと開催日ページから `/ai-index` へリンクした。価格・会員権利・実績表示は不変。
+- 正本・baseline: `docs/measurements/SEARCH_HUBS_2026_12.md` §6。
+- **残り**: 反映 +28 日（2027-01-20 目安）に順位とクリックを評価。
+
+### 2026-12-20 料金ページのヒーロー CTA（#226）の 14 日評価（KAO 22de399c） / **維持**
+
+- 申込クリックは反映前 54 人中 5 人・反映後 44 人中 2 人で、差は偶然の範囲（p = 0.45）。CTA は維持する。
+- 申込ボタンが画面に入った人を数える `ki_plans_view` を追加した（画面・文言・価格・会員権利・実績表示は不変）。正本: `docs/measurements/PRICING_HERO_CTA_2026_12.md`。
+- **残り**: 反映後 28 日で、料金ページ → 申込ボタン → 申込クリックのどこで落ちているかを読む。
+
+### 2026-12-20 登録者の連絡先を Airtable だけに保存（MK 承認・MKD-0137・**PR 作成・merge 待ち**）
+
+- 無料登録・振込申込で SendGrid の Marketing Contacts へ書くのをやめた（Marketing プランを使わないため）。`Customers` への保存・メール・画面・配信停止は不変。正本: decisions「2026-12-20」。
+- **残り**: merge 後に本番の登録フォームの動作を確認。
+
+### 2026-12-19 メルマガの配信経路の正本をそろえた（KAO c8ec776c）
+
+- 経路は SendGrid の直接利用・KMA は凍結（MK 確定 2026-09-18）。KMA で配信すると書いていた decisions 2026-08-28 の Decision 5 と `RENEWAL_2026_08.md` §8 を置き換えた。正本: decisions「2026-12-19 — メルマガの配信経路は SendGrid の直接利用」。
+- 画面・配信・会員権利・価格は不変。**残り**: なし。
+
+### 2026-12-19 AI モードの「完全無料」誤認の評価（KAO 8bd4784e） / **評価済み・維持**
+
+- AI モードの回答 8 回で、KI を「完全無料」「有料誘導なし」とした説明は 0 回。`/pricing`・`/faq` が引用され、「南関競馬 AI予想 無料 サイト」でも紹介された。本番の `/about` と開催日ページの description も確認済み。
+- 検索からの新規ユーザーは 28 日で 143 → 202、その後の 15 日で 276。詳細: `docs/measurements/AI_SEARCH_2026_11.md` §6.1。**残り**: なし。
+
+### 2026-12-18 活性化率（加入後 48 時間以内に有料の予想を開いたか）の計測（KAO eaaf922a） / **PR 作成・merge 待ち**
+
+- 有料ページの閲覧を会員 × 日 で記録し（メールアドレスは保存しない）、Stripe の契約の開始・終了と突き合わせて件数だけを週次で `docs/measurements/activation.json` に出す。GA4 には `ki_premium_prediction_view`。画面・価格・会員権利・実績表示・決済の処理は不変。
+- 正本・判定の方法: `docs/measurements/ACTIVATION_2026_12.md`（判定日 2027-01-14）。
+- **残り**: 集計を読む `activation-weekly.yml` は main への書き込み権限を持つため別 PR（人の merge）。merge 後に 1 回動かし、baseline を確かめる。記録は本 PR の反映から始まる。
+
+### 2026-12-18 無料予想に買い目への入口（KAO c0079c71） / **PR 作成・merge 待ち**
+
+- 未登録の人の帯と、最新開催日の各レースの出馬表の直後に「馬単買い目とAI結論を見る」を追加し、`/pricing#pr-plans` へつないだ。押された場所は GA4 の `contentId` で読める。価格・会員権利・実績表示・無料登録の導線は不変。
+- baseline と評価の方法: `docs/measurements/FREE_TO_PRICING_2026_12.md`。
+- **残り**: 本番で南関・中央の表示と遷移を確認。反映後 28 日で評価。
+
+### 2026-12-17 集客（TRAFFIC_GROWTH_2026_10）の評価と、ログイン会員の流入元が消える計測の修正（KAO a905d1b5） / **PR 作成・merge 待ち**
+
+- 検索のクリックは 28 日で 218 → 282 → 404、検索からの新しい訪問者は 146 → 172 → 335。canonical・sitemap（#179）と登録フォームへの直通（#180）は維持。
+- `ki_login_verify_result` 等の `source` を GA4 が流入元として読み、会員の再訪と購入が「Unassigned」に入っていた。gtag の入口で改名した（評価 §5.3）。画面・導線は不変。
+- **残り**: 本番反映後、新しいログインで `login` / `signup` の流入元が増えないことを GA4 で確認。
+
+### 2026-12-17 トップの「どこまで無料で、どこから有料か」を実際の商品に合わせる（KAO bffdd25d） / **PR 作成・merge 待ち**
+
+- 無料会員・有料プランの項目を `/pricing` と同じ単一源（`serviceScope.js` の `SERVICE_TIERS`）から出す。廃止済みの「注目馬・穴馬メール」「詳細レポート」を外し、AI結論を有料へ。価格・会員権利・実績表示は不変。
+- 再発防止: `serviceScope.test.mjs`（トップが単一源を使う）・`membershipCopy.guard`（廃止した訴求の検査にトップを追加）。
+- **残り**: 本番のトップで表を確認し、トップ → `/pricing` → checkout の推移を GA4 で見る。
+
+### 2026-12-16 申込・認証の失敗理由を GA4 の API で読めるようにする（KAO e3b353db） / **PR 作成・merge 待ち**
+
+- `result`・`plan`・`intent` を GA4 標準のキー（`method`・`content_type`・`content_id`）にも写して送る。custom dimension の登録なしで Data API から読める（FUNNEL_2026_10 §2.2）。画面・導線は不変。
+- 直近 28 日の件数: `ki_login_verify_result` 201・`ki_verify_fallback` 103（内訳は未登録のため不明）。
+- **残り**: 本番反映後に、イベント別の内訳を API で読む。
+
+### 2026-12-10 景品交換を終了し、KIポイントは KEIBA OWNER のご購入代金へ（MK 決定） / **PR 作成・merge 待ち**
+
+- `redeem-reward` は何も書かずに 410 `gift_closed`。`/mypage` はプレゼントカタログ・申込フォーム・記念品を外し、KEIBA OWNER の欄を会員クラブの先頭に。`/pricing`・`/terms` 第5条・サポートの回答も更新（decisions 同日・MEMBERSHIP_REWARDS §0.6）。
+- **残り**: merge → 本番で `/mypage`（PC・スマホ）・`/pricing`・`/terms` と `redeem-reward` の 410 を確認。承認済みで未発送の申込の扱いは別の判断。
+
+### 2026-12-09 実績ページを新しいデザインに（MK「黄色が茶色に変わっただけ？悲しいです」） / **本番反映・確認済み**
+
+- 濃紺→紫の帯（回収率ミント・配当は白）・白い日別カード＋チップ・淡い藍の配当バッジ（金色・黄色は MK 却下、的中の行の緑の縦線は削除）。共通 `src/styles/results-theme.scss`。トップの最新の的中結果・実績の月 / 年 / 一覧・結果の月 / 日・競馬場別（decisions 同日）。
+- ローカルで 9 ページを PC・375px で確認（横はみ出しなし）。本番: #234 merge 13:17 JST（c9a28c9e）→ 13:19 反映。9 ページで新デザイン・金色なし・的中の行の縦線なしを確認（実績の月ページとトップは画面でも確認）。**残り**: なし。
+
+### 2026-12-09 実績ページの配色を白背景で読める濃さに（MK 指示「配色が見ずらい 特に黄色 全体を改善して」） / **本番反映・確認済み**
+
+- 実績の月 / 年 / 一覧・結果の月 / 日・競馬場別・統計の 11 ページ: 黄色・水色・灰色の帯を濃い色と淡い背景に、未定義の CSS 変数をテーマの変数に、月カードのはみ出しを修正。数値・文言・項目は不変（decisions 同日）。
+- ローカルで 10 ページを PC・375px で確認（横はみ出しなし）。本番: #232 merge 12:27 JST（4c332dc5）→ 12:29 反映。実績の月ページ・結果の日ページ・南関の実績一覧を本番の画面で確認。**残り**: なし。
+
+### 2026-12-09 日別・最新の開催日の回収率を月間累積回収率に・トップに最新の的中結果（MK 指示「KIも回収率表示しましょう」→「AK と同じにする」/ **本番反映・確認済み**）
+
+- **実装**: 実績の月ページ（南関・中央）の日別カードと結果の月 / 日ページの回収率を月間累積回収率に（日別の配当は外す）。トップに「🏆 最新の的中結果」（南関・中央・月間累積回収率つき）を追加。
+  計算 `src/lib/stats/monthToDateRecovery.js`・test `monthToDateRecovery.test.mjs`・実績固定の manifest は decisions 2026-12-09 の見出しで更新。
+- **値（2026-12-09 時点の archive）**: 南関 12/8 は 287%（その日だけ）→ **149.1%**（＝12 月の月間回収率）。中央 12/6 は 176.2% → **196.1%**（＝12 月の月間回収率）。
+- **本番**: #230 merge 11:59 JST（ccf869e2）→ 12:00 反映。トップの最新の的中結果 南関 149.1%・中央 196.1%、実績の月ページ（12 月・11 月）と結果の月 / 日ページの日別は月間累積回収率で、最新の日 = 月間回収率。
+  日別の回収率・日別の配当は残っていない。PC・375px はローカルの build と deploy preview で確認（横はみ出しなし）。
+- **残り**: なし。
+
+### 2026-12-07 ログイン後に元のページへ戻す（#168）の評価（LOGIN_RETURN_TO_2026_10 §5）
+
+- **維持**。ログイン直後に予想ページへ着地した回数が §2 の前 0 回 → 評価期間 79 回（35%）→ 11-17 以降 134 回（51%）。会員がマイページを経由せずに見ていた予想へ戻れている。
+- 購入導線は減っていない（`purchase` 0 → 1 → 2 回）。着地はすべてサイト内のページ。KAO registry 9df2db1b。
+
+### 2026-12-06 ログイン 2 実験の評価（LOGIN_RECOVERY_2026_10 §5・LOGIN_GUIDANCE_2026_10 §5）
+
+- **LOGIN_RECOVERY（#162）: 維持**。使えなかったリンク 86 回のうち約 68 回が「ログイン済み」としてそのままマイページ・予想へ進んだ（以前は失敗の画面で止まっていた）。403 になる会員は 0 人（cancelled / suspended 0 件）。有料の権限が戻る記録も 0 件。
+- **LOGIN_GUIDANCE（#163）: 維持**。リンクを受け取ってもログインできずに終わった人が 22% → 8%（11-17 以降 2%）。帯のログインリンクは主要 CTA のクリックを奪っていない。
+- **別件**: 予想ページ → `/register` が 11-17 の週から減っている（週 25 前後 → 11・9・4）。KAO registry に登録した。
+
+### 2026-12-05 検索からの訪問: 競馬場別 AI 予想の入口・有馬記念・CTR（MK 指示・正本: `docs/measurements/SEARCH_HUBS_2026_12.md`）
+
+- **問題**: 検索からの訪問が週 116。日付ごとの無料予想 URL は「クロール済み - インデックス未登録」が多く、「川崎競馬 ai予想 無料」は 8.8 位で CTR 0.8%。
+- **実装**: 恒久 URL の入口 `/free-prediction/<場>`（14 場）と `/g1/arima-kinen`（SSR ＋ CDN の durable キャッシュ 1 時間・netlify.toml は不変）、title / description の修正、日付ページ・トップ・フッター・`/course` からの内部リンク、sitemap 15 URL 追加、test `venueHubs.test.mjs`（test:seo）。
+- **不変**: 的中率・回収率・実績表示（`trackRecordFreeze` green）・価格・会員権利・無料登録導線。`/venues/<場>` と結果ページは固定対象のため変えていない。
+- **評価**: 有馬記念は 2026-12-28、入口は 2027-01-02 に GSC で baseline と比べる。
+
+### 2026-11-07 BlastMail の記述を削除（MK 確定）
+
+- BlastMail は解約済みで今後使わない。現行文書の記述を削除し、本番 Netlify の `BLASTMAIL_*` 3 件を削除した。KI のコードに参照は無い。
+
+### 2026-11-07 メルマガ管理画面のステージ選択（2026-10-19 の既存不具合の修復）
+
+- **原因**: `/admin/newsletter` の作成・Dry-Run・本番送信が `stage` を送らず、`create-broadcast` / `send-broadcast` が 400。Dry-Run の完了表示も `recipient_count`（API は `recipient_count_planned`）で `undefined件` だった。
+- **実装**: `src/lib/newsletter/broadcastStage.js`。選択肢は `NEWSLETTER_MIGRATION.md` の 50〜15,000 の 8 段階、既定値なし。未選択では API を呼ばない。本番送信は同じステージの Dry-Run の後だけ（画面の確認）。`get-broadcast` が `stage`・`recipient_count_planned` を返す。API の検証は不変。
+- **test**: `test:admin-auth` に追加。本番には送らず、ローカルの実ブラウザで API を mock して確認。
+- **未確認**: 本番 Airtable の `Broadcasts` の列名（`AIRTABLE_SCHEMA.md` は `Stage` = 1〜8、コードと `NEWSLETTER_MIGRATION.md` は `stage` = 件数で食い違う）。この画面は現行の配信経路ではない（decisions 2026-12-19）。
+
+### 2026-11-05 KI の説明を無料中心へ修正（MK 確定・`docs/spec.md` §10.6）
+
+- #182 の文面が「有料」を強く出していたため、`serviceScope.js`・`/about`・開催日ページの description を無料が主役の文へ修正。ホームと `/pricing` は自然な表現のため変更なし。
+- 料金、会員権利、実績表示、無料登録導線は変更なし。
+
+### 2026-11-05 AI モードの「完全無料」誤認の改善（正本: `docs/measurements/AI_SEARCH_2026_11.md`）
+
+- **問題**: AI モードが KI を「登録なし・完全無料」「有料誘導なし」と説明した。baseline は GSC 28 日で 221 クリック・1,510 表示・平均 17.4 位、登録 404・未登録 2,150。
+- **実装**: `/about` に無料と有料の範囲の本文と Organization / WebSite の JSON-LD、開催日ページの description に有料の範囲。`serviceScope.test.mjs` で `/pricing` の表との一致を固定。
+- **実測で修正不要**: sitemap 639 URL はすべて 200。GSC の 404 は過去の `/free-prediction/jra/detail/*`。末尾スラッシュ違いは canonical が一致。
+- **不変**: 的中率・回収率・実績表示・価格・商品・会員権利。`trackRecordFreeze` の 38 ファイルは未変更（guard green）。
+- **評価**: 2026-12-19 に完了（同文書 §5・§6.1）。
+
+### 2026-10-22 集客: 技術 SEO の欠陥修正と登録導線（正本: `docs/measurements/TRAFFIC_GROWTH_2026_10.md`）
+
+- **問題**: 28 日 455 users（GA4 2026-09-23〜10-20）。本番監査で、無料予想ページの canonical が `/prediction/*`（未ログインは 302 で戻る）を指す循環、
+  sitemap（`@netlify/plugin-sitemap`）に `/free-prediction/{jra,nankan}`・`/pricing`・`/register`・開催日別予想が無い、静的ページの末尾スラッシュ 301、
+  存在しない開催日が 200（soft 404）、タイトル二重を確認。`/register` はフォームが帯から来た直後に画面外（スマホで 2 画面下）・`#registerForm` は固定ヘッダーが覆う。
+- **実装（PR A・SEO）**: canonical を自分自身に・sitemap を `src/lib/seo/sitemap.js` ＋ prerender の `sitemap.xml.js` に一本化（plugin 削除・335 → 608 URL・Preview で全 URL 200 かつ canonical 一致）・予想 JSON を SSR Function へ明示同梱（旧 sitemap の依存トレースで偶然同梱されていた）・
+  netlify.toml に prerender ページの rewrite（200）・データの無い日付は 404・タイトル修正。`test:seo` を build に組込み。
+- **実装（PR B・登録導線）**: `html { scroll-padding-top: 6rem }`、帯の無料会員導線を `/register#registerForm` に。文言・価格・特典は不変。
+- **不変**: 的中率・回収率・実績表示・価格・商品・会員権利。`trackRecordFreeze` の固定ファイルは未変更（guard green）。
+- **他サイト送客**: 他 repo は変更せず、提案（repo・ページ・配置）を正本 §2.3 に記録。評価期間 2026-10-23 〜 2026-11-19（索引は 2026-12-17 にも再評価）。
+
+### 2026-10-21 🔴 再契約しても有料にならない不具合の修正（Stripe webhook）
+
+- **問題**: 契約終了した元会員（過去の ExpirationDate / 有効期限が残る・期限切れ 7 件が該当）が Stripe で再契約すると、webhook は PlanType・Status・AccessEnabled だけを書き、
+  過去の期限が残るため `customerSessionTier` が expired → free にしていた。決済は成功するのに有料にならない（#172 のマイページ導線「プランを見る」→ 決済の先で発生）。
+- **実装**: `checkout.session.completed` と `customer.subscription.updated(active/trialing)` のときだけ、**過去の**期限を null にする。未来の期限（買い切り 2099-12-31）・値の無い列・
+  payment_failed・解約は触らない。価格・会員権利・実績表示は不変。
+- **検証**: `stripeWebhook.test.mjs` に 7 件（修正前のコードで 4 件 fail を確認）・`npm run build` green。計測: Stripe `ki_entry=lapsed` の決済後に有料セッションが出ること。
+
+### 2026-10-21 🔴 二重契約・二重課金の防止（Checkout 作成前の確認）
+
+- **問題**: 料金ページの「このプランを申し込む」は契約中の会員にも出て、`stripe-create-checkout` は既存の Stripe 契約を確認していなかった。押すと 2 本目の subscription が作れた（二重課金）。
+- **実装**: Checkout 作成前に同じ email の Stripe 顧客の subscription を読み（読み取りのみ・`stripe-subscription.js` と同じ API）、active / trialing / past_due があれば 409 `already_subscribed`。
+  確認できなければ作らない（502・fail-closed）。料金ページは 409 で「すでにご契約中です。…マイページの『お支払い管理』から」を表示。終了した契約（canceled / unpaid / incomplete_expired）だけなら再契約できる。
+  価格・会員権利・実績表示は不変。
+- **検証**: `stripeCheckout.test.mjs` に 7 件・`npm run build` green。計測: 409 の件数（`ki_checkout_error`）。
+
+### 2026-10-20 Checkout の申込元を metadata `ki_entry` で分類（正本: `docs/measurements/CHECKOUT_ATTRIBUTION_2026_10.md`）
+
+- **問題**: 購入が新規・無料会員・元会員（期限切れ / 退会）のどこから来たかを Stripe 側で集計できなかった（GA4 は読めない）。
+- **実装**: `checkoutEntry.js`（new|free|pending|lapsed|withdrawn の固定値・分類できなければ付けない）。`stripe-create-checkout` が
+  セッションの email で顧客を 1 件読み（読み取りのみ・失敗しても Checkout は止めない）、session / subscription の metadata に足す。PII なし。
+- **検証**: `checkoutEntry.test.mjs`・`stripeCheckout.test.mjs`（実ハンドラ）・`npm run build` green。
+
+### 2026-10-20 マイページで契約終了を示す（正本: `docs/measurements/CONTRACT_ENDED_VISIBILITY_2026_10.md`）
+
+- **問題**: 期限切れの元会員 7 件（Status active のまま）・inactive 5 件に、マイページが無料会員と同じ表示で契約終了も終了日も示していなかった。
+- **実装**: `contractState.js`（純関数・active は `customerSessionTier` を呼ぶだけ）・`contractFields.js`（本人 1 件の読み取りのみ・失敗は非表示）。
+  `/mypage` のお支払い欄に「ご契約期間はYYYY年M月D日に終了しました。」。導線は既存の /pricing 1 つ。権限・価格・実績表示は不変。
+- **検証**: `contractState.test.mjs`（`test:billing`）・`npm run build` green。評価期間 2026-10-21 〜 2026-11-17。
+
+### 2026-10-20 無料登録の確認メール送信後の案内（正本: `docs/measurements/SIGNUP_COMPLETION_2026_10.md`）
+
+- **問題**: 顧客 186 件中 34 件が pending（10 月登録の約 4 割）。送信後は 1 行の完了表示だけで、送信先・迷惑メール・期限・再送の手段が無かった。
+- **実装**: `/register` 送信後に案内パネル（伏せた送信先・件名・迷惑メール・期限 15 分・`/login` と同じメールアプリ内ブラウザの注意・本人が押す再送〔既存 send-magic-link・60 秒の待ち〕）。
+  確認リンクに固定の `&src=signup`、GA4 `ki_login_verify_result.source`（signup|login）・`ki_signup_resend_result` を追加（PII なし）。
+  価格・会員権利・有効期限・実績表示は不変（frozen guard green）。新しいメールの種類・自動送信なし。
+- **検証**: `signupGuidance.test.mjs`・`returnTo.handlers.test.mjs`（実ハンドラ）・`npm run build` green。評価期間 2026-10-21 〜 2026-11-17。
+
+### 2026-10-19 ログイン後に元のページへ戻す（正本: `docs/measurements/LOGIN_RETURN_TO_2026_10.md`・registry e52a3c07）
+
+- **問題**: ログイン後は常に `/mypage`。セッション切れの有料会員が `/prediction/*` からログインしても予想ページへ戻れなかった。
+- **実装**: `src/lib/auth/returnTo.js`（許可リストの相対パスだけ・open redirect 拒否）。帯のログインリンク → `/login?next=`（無ければ同一オリジンの referrer）
+  → send-magic-link（`intentQuery || returnToQuery`）→ `/auth/verify` → verify-magic-link（`resumePathFor(intent, next || '/mypage')`・購入意図が優先）。
+  GA4 `return_to`（分類名のみ）。tier・価格・会員権利・実績表示は不変（frozen ファイル未変更）。
+- **検証**: `returnTo.test.mjs`・`returnTo.handlers.test.mjs`（実ハンドラ）・`npm run build` green。評価期間 2026-10-20 〜 2026-11-16。
+
+### 2026-10-19 銀行振込申込フォームで既存顧客を書き換えない（registry 65c799ef・security）
+
+- **欠陥**: `bank-transfer-application.js` は本人確認をしないのに、email が既存顧客と一致すると Name / Plan / PlanType / Status を pending へ上書きしていた。
+  有料の閲覧権は Status ∈ {active, payment_failed}（#162）なので、有料会員のアドレスを知っていれば誰でも無料へ落とせた（pending → active の Automation 誤作動の恐れも）。
+- **修正**: メール送信前に照会（読み取りのみ）。**既存顧客は Customers を一切更新しない**。管理者メールに「既存顧客・レコード未変更・入金と本人確認後に手動更新」を明記。
+  照会失敗・応答の形が不正なら書き込まない（fail-closed）。マーケティング連絡先の氏名は新規と確認できたときだけ書く。新規は従来どおり Status=pending / AccessEnabled=false で作成。
+  応答・申請者向けメールは既存 / 新規で同一（アカウント列挙なし）。価格・プラン・会員権利・顧客向け文言は不変。
+- 🟡 **運用**: 無料登録済みの人が銀行振込で申し込んだ場合も自動では pro / pending にならない。入金確認時に運営が Airtable で PlanType / Status を設定する（従来も入金確認は手動）。
+- **検証**: `test:bank-transfer-application`（実ハンドラ・fetch 差し替え 18 件。旧コードでは 11 件失敗）を `npm run build` に組込み。
+
+### 2026-10-19 的中率・回収率・実績表示の固定（MK 最終決定・正本: `docs/decisions.md` 2026-10-19）
+
+- **決定**: 的中率・回収率・実績表示は現行のまま（数値・撤去・再計算・表示方法・配置の変更なし）。#149 / #150 / #151 / #158 は保留（close しない）。
+  売上改善は導線・価格 / 購入 / ログインの経路・継続 / 解約・スマホ UI・GA4 の PII 修正・計測で行う。AI は MK の明示指示なしに商品仕様・実績表示・価格・会員権利を変えない。
+- **実装**: `CLAUDE.md` 冒頭に保護仕様を追加。`astro-site/src/lib/stats/trackRecordFreeze.guard.test.mjs` ＋ `trackRecordFreeze.manifest.json`
+  （表示 30・計算 8 の計 38 ファイル。実績専用ファイルは全体、混在ファイルは実績の語を含む行と前後 2 行の sha256）を `test:track-record-freeze` として `npm run build` に組込み。
+  顧客向けの出力は不変。
+- 🔴 **影響**: 保護対象を変える open PR（#148 KI_EXACTA 表示準備・#149 / #150 / #151）は、MK が明示指示して manifest を更新しない限りこの guard で build が落ちる。
+
+### 2026-10-19 ログインの行き止まり解消（正本: `docs/measurements/LOGIN_RECOVERY_2026_10.md`）
+
+- **監査**: 本番を実ブラウザ（375 / 1280px・解析通信は遮断・関数応答は差し替え）で通した。
+  確認リンクの期限切れ（pending）・契約終了 / 退会（inactive）・決済失敗（payment_failed）の人が `send-magic-link` の 403
+  「アカウントが無効です」でログインできず、退会者は再契約もできなかった（`start-purchase` → 502）。同じリンクの 2 回目はログイン済みでも失敗表示。
+- **実装**: ログイン可能な Status を active / pending / inactive / payment_failed に（`loginEligibility.js`・他は 403 のまま）。
+  認証時は本人確認の完了だけを書き、契約終了・決済失敗の記録は保持。確認リンクから `&email=` を外した（token の乱数化は #161）。
+  `/auth/verify` は失敗時に get-session でログイン済みなら先へ進め、未ログインなら理由と「新しいログインリンクを受け取る」を出す。GA4 `ki_verify_fallback` を追加。
+- **検証**: `test:login-eligibility` 14 件（verify-magic-link 実ハンドラ）・`verifyRecovery` 5 件・`magicLinkBase` 21 件・funnelEvents 14 件、`npm run build` green。localhost Playwright 38 項目。
+- **ログイン可否と有料権限の分離（MK 2026-10-19 指示）**: 発行 tier が Status を見ておらず、inactive・PlanType=premium 残存（退会記録なし）や
+  銀行振込の入金確認前（pending・premium）がログインで premium になる漏れを検出・修正。`paidEntitlement.js` の `customerSessionTier`
+  （PlanType 有料 ∧ Status ∈ {active, payment_failed} ∧ 有効期限が無い or 未来、読めない値は free）を verify-magic-link / refresh-session で共通化。
+  pending・有料 PlanType は認証で active にしない。`paidEntitlement.test.mjs` 33 件（216 組 × ログイン / refresh / ゲート）。正本 §2.1。
+- **評価期間**: 2026-10-20 〜 2026-11-16。
+- **範囲外（KAO registry）**: 無料予想ページの HTML 1.4MB / 3.5MB、ゲスト帯にログイン導線なし、`/login` の未登録案内が料金ページ、robots.txt の旧ホスト。
+  `/free-prediction/nankan` の 375px 横スクロールは 2026-10-19 に再現せず。
+
+### 2026-10-07 本番 build が断続的に落ちる（`test:refresh-session` の flake）— 原因確定・修正
+
+- **事象**: 2026-10-06 15:06 UTC（`0545d441`・docs のみ）と 2026-10-07 12:17 UTC（`105e5f50`・horseStats 自動取込）の
+  production deploy が `Build script returned non-zero exit code: 2` で失敗。前後の deploy は ready で、本番は直前の版のまま稼働（停止なし）。
+- **原因（deploy log で確定）**: build チェーン内の `test:refresh-session` が
+  `uncaughtException: Unable to deserialize cloned data due to invalid or unsupported version.`（2 回とも同一）。
+  `node --test` は test ファイルを子プロセスで動かし、結果を stdout 上の直列化データで親へ返す。
+  実ハンドラ `refresh-session.js` の `console.log` が同じ stdout に混ざり、Node 20（Netlify の `NODE_VERSION`）では
+  境界の取り方次第で親が逆シリアライズに失敗する。コードや data の問題ではない。
+- **再現（Node 20.20.2・8 並列）**: 元の script 24/300 失敗。`--test` を外した直接実行 0/600 失敗。
+  意図的に assert を落とすと直接実行でも exit 1（build ゲートは維持）。Node 24 では未発生。
+- **修正**: `test:refresh-session` から `--test` を外し、`test:stripe` と同じ直接実行にそろえた（`astro-site/package.json` 1 行）。
+  build チェーンの他の `test:*` は Node 20・80 回並列実行で失敗 0（`--test` を使う他ファイルは stdout へ出力しない）。
+- 🔴 **再発防止の目安**: 実ハンドラを動かしてログを出す test を build に足すときは `--test` を付けず直接実行にする。
+
+### 2026-10-07 退会（即時のみ）の本番反映と Stripe 側の設定
+
+- **本番反映**: PR #152 を 2026-10-06 14:41 UTC に squash merge。`post-deploy-billing-smoke` が 14:43 に新版を検出し 10 項目すべて PASS
+  （resume=400 / withdraw 未ログイン 401 / portal 401 / mypage・トップ・pricing・terms の文言）。
+- **既存の予約停止契約（Stripe ダッシュボード・live・read-only）**: 有効 **7 件中 4 件が解約予約中**（終了日 10/15・10/19・10/27・10/28）。
+  10-06 監査の 8 件 / 5 件から 1 件が期間末で終了済み。🔴 いずれも変更していない（終了日まで利用可）。
+- **アカウント既定のポータル構成**: 「キャンセル（期間末）」が ON だったため **OFF に変更・保存**（再読み込みで確認）。
+  請求書・顧客情報・決済手段の設定は触っていない。ノーコードのログインリンクは無効のまま。顧客向け Billing メール設定も未変更。
+  KI 管理の構成（`ki_portal=no-cancel-v1`）は、本番で最初にお支払い管理ページが開かれたときに関数が作る。
+- **運用スクリプト**: ローカルの `netlify dev:exec --context production` では STRIPE_SECRET_KEY が Stripe に拒否された（StripeAuthenticationError）。
+  実行例に `--` が抜けていた誤りも修正（`netlify dev:exec --context production -- node …`）。今後の確認は Stripe ダッシュボードで行う。
+- **未確認**: 本番での実際の退会操作（実顧客の契約を終了させることになるため行っていない）。次に実際の退会が起きたとき、
+  webhook 200・Airtable free・退会記録を Stripe / Netlify のログで確認する。
+
+### 2026-10-19 ログイン画面と予想ページの帯の案内（正本: `docs/measurements/LOGIN_GUIDANCE_2026_10.md`）
+
+- **問題**: `/login` の未登録案内が「料金プランからご登録ください」（無料登録ではなく有料へ）。ゲストの帯にログイン導線が無く、セッション切れの有料会員は無料版で「無料会員に登録」しか見えない。送信後にアプリ内ブラウザ・15 分の説明が無い。
+- **実装**: 404 → 無料会員登録の案内とリンク、画面下も `/register`。送信成功時にブラウザの補足。帯はゲストだけ「登録済みの方はログイン」（主要 CTA は 1 つのまま）。GA4 `ki_login_link_result`。
+- **検証**: `loginGuidance.test.mjs` 5 件ほか、`npm run build` green。localhost Playwright 375 / 1280px 26 項目。評価 2026-10-20 〜 11-16。
+
+### 2026-10-19 Airtable 式インジェクション対策（KAO registry 5a5dd591）
+
+- **事象**: `verify-magic-link` が URL の token を `{Token} = "<token>"` へ検証・エスケープなしで埋め込んでいた（顧客検索の
+  `{Email} = "<保存済み Email>"` も同様）。`"` を含む値で文字列リテラルを閉じ、`TRUE()` / `OR(...)` 等を足せる。
+- **注入点（全件）**: 未エスケープ = `verify-magic-link`（Token・Email）/ `send-magic-link`（Email）/ `register-free`（Email）/
+  `bank-transfer-application`（Email。一致した既存顧客を更新する経路）/ `get-broadcast`・`send-test`・`send-broadcast`（broadcast_id・email）。
+  `"` だけエスケープ（`\"` で破れる）= `refresh-session` / `start-purchase` / `stripe-webhook` / `src/lib/membership/airtableStore.js`。
+  `paypal-webhook.js.disabled` は未デプロイのため対象外（有効化するなら同じ helper を使う）。
+- **修正**: 共通 helper `src/lib/airtable/formula.js`（`escapeFormulaString` = `\` → `"` の順でエスケープ・`isValidEmail` = WHATWG
+  type="email" 相当＋ドメインに `.`＋254 文字上限）を全箇所で使う。token は `src/lib/auth/magicLinkToken.js` で発行側の 2 形式
+  （send-magic-link の uuid v4 / register-free の小文字英数字 1〜26 文字）だけ通し、それ以外は Airtable へ問い合わせず 400。
+  email を受け取る 4 関数は形式外を問い合わせ前に 400。`send-magic-link` が token 値をログへ出していたのも `[redacted]` にした。
+  正規 token の挙動（1 回限り・15 分）は不変。
+- **test**: `npm run test:airtable-formula`（build に組込み）— helper・形式検証・未エスケープ埋め込みの静的ガード（31）と、
+  実ハンドラの回帰（58: 注入 payload で 400＋問い合わせ 0・正規 token の 200/使用済み 403/期限切れ 403・発行 token が検証を通る）。
+  旧コードに戻すと 23 件失敗することを確認。`npm run build` green。
+- **範囲外（別 task・未修正）**: (1) newsletter 管理 API（`create-broadcast` / `send-broadcast` / `send-test`）の管理者判定が
+  リクエスト本文の自己申告 email だけ・`get-broadcast` は認証なし (2) `register-free` の token が `Math.random`（非 CSPRNG）
+  (3) `bank-transfer-application` は本人確認なしで既存顧客の Status を pending に上書きできる。
+
+### 2026-10-19 購入ファネル計測と GA4 の URL 浄化（正本: `docs/measurements/FUNNEL_2026_10.md`）
+
+- **診断**: 2026-09 売上 ¥31,840（目標の 3.2%・Stripe 8 件）。実測できる最大の落ち込みは継続（8 件中 6 件が解約操作・RETENTION §1）で、
+  主因の仮説は事業判断（PR #150 / #151 が MK 確認待ち）。決済より上流（料金ページ到達・申し込み・メール確認・Checkout）は **GA4 イベントが 0 で 1 段も数えられない**。
+  🔴 さらに `/auth/verify?token=…&email=…` の page_view が **email と token を GA4 の page_location / page_referrer へ送っていた**。
+- **実装**: GA4 初期化で page_location / page_referrer を許可リスト（utm_* / 広告 ID / ref / checkout / resume）で浄化してから
+  `set` → `config`。ファネルイベント 11 種（`ki_pricing_link_click` 〜 `ki_checkout_synced`）を PII なしで追加。表示・導線・価格は不変。
+- **検証**: `funnelEvents.test.mjs` 14 件（`test:billing` → `npm run build`）、`npm run build` green。
+  Playwright（localhost・関数と GA 通信は差し替え）1280 / 375px で 22 項目 PASS（verify の URL 浄化・購入導線の発火順・登録結果・料金リンク）。
+- **評価期間**: 2026-10-20 〜 2026-11-16（28 日）。段ごとの通過率で次の 1 変更を選ぶ。
+- **未実施（理由）**: GA4 / Search Console の API 読み取り（KI プロパティへの権限が無い）・過去データの削除リクエスト（GA4 管理画面）・
+  確認メールのリンクから `&email=` を外す（認証経路の変更として別 task）。KAO の unmet に登録。
+
+### 2026-10-19 robots.txt の Sitemap を本番ドメインへ（正本: `docs/measurements/ROBOTS_SITEMAP_2026_10.md`）
+
+- 旧ホスト（`*.netlify.app`）を指していた `Sitemap:` を `https://keiba-intelligence.jp/sitemap.xml` へ。guard test を `siteOrigin.test.mjs` に追加。KAO registry `f032ad08`。
+
+### 2026-10-19 メルマガ配信 API の管理者認証（registry e1f0c2ce）と register-free token の乱数（registry 7a7522ac）
+
+- **欠陥（origin/main で確認・実リクエストは送っていない）**: `create-broadcast` / `send-broadcast` / `send-test` は
+  body のメールアドレスが `ADMIN_EMAILS` に含まれるかだけで管理者を判定していた。さらに本番には `ADMIN_EMAILS` が
+  **未設定**（Netlify env 名で確認）で、`''.split(',')` = `['']` のため **`user_email: ""` で誰でも有料会員への一斉配信を起動できた**。
+  `get-broadcast` / `get-broadcasts` は認証なし・CORS `*` で、配信本文と作成者アドレスを誰でも読めた。
+- **実装**: `src/lib/auth/adminAuth.js`（純関数）。管理者の証明は env `KI_ADMIN_API_KEY` と `X-KI-Admin-Key` ヘッダーの
+  timing-safe 照合（SHA-256 にそろえて比較）だけ。body / クエリ / メールアドレスは証明に使わない。未設定・32 文字未満は常に 403。
+  CORS は本番 / www と同一ホストの origin だけ（`*` を返さない）。許可外 Origin は鍵があっても 403。
+  5 関数（`get-broadcasts` を含む）すべてで、body を読む前・Airtable / SendGrid に触れる前に止める。
+  `send-test` の宛先は `ADMIN_EMAILS` ∪ `ADMIN_EMAIL` に制限（認証ではなく宛先制限・空文字は含めない）。
+  管理画面（`/admin/newsletter`）は `adminKeyClient.js` で鍵を一度入力させ、タブの sessionStorage にだけ置いてヘッダーで送る。
+  `register-free` の token は `crypto.randomUUID()`（`send-magic-link` と同じ UUID v4。PR #157 の形式検証器と互換）。
+- **test**: `npm run test:admin-auth`（`test:auth` から連鎖・`npm run build` に含まれる）。未認証・偽装 body・空文字・違う鍵・
+  env 未設定・body に鍵・プレビュー・許可外 Origin で 403 かつ送信 / 書き込み 0、認証済みは従来どおり、CORS、get 系の拒否。
+- **残り（人の操作）**: Netlify に `KI_ADMIN_API_KEY`（32 文字以上のランダム値・Functions scope・production）を設定するまで、
+  配信 API は常に 403（fail-closed）。設定値は管理画面で入力する。
+- **既存の不具合（本件と無関係・未修正）**: 管理画面の作成・送信フォームは `stage` を送らないため、`create-broadcast` /
+  `send-broadcast` は 400 を返す（本件以前から）。段階値の入力 UI は運用判断が要るため別 task。
+
+### 2026-10-06 退会は即時のみ（MK 確定。正本: `docs/WITHDRAWAL_2026_10.md`）
+
+- **仕様**: 期間末解約・予約停止・予約取り消し・ポータル解約を廃止。マイページ「アカウント管理」→「退会する」→ 確認画面 →
+  「退会を確定する」で Stripe 契約を即時終了し、残り期間があっても有料権限を **全端末で即時停止**。返金・日割りなし。
+  確認画面に MK 指定文言「退会すると、現在の利用期限を待たずにすぐ利用できなくなります。残り期間の利用を希望する場合は、
+  退会手続きを行わずそのままご利用ください。」。既存の予約停止契約は変更しない。退会完了メールは新設しない。
+- **実装**: `stripe-subscription`（status / withdraw。resume は 400）・退会記録（Blobs `ki-entitlement-revocations`、
+  有料ページ / ナビ / get-session / gemini / magic-link / refresh-session に適用）・webhook で記録を反映済みに・
+  ポータルは KI 管理の解約不可構成でのみ開く・pricing / terms（最終更新 2026-10-06）/ tokushoho の文言・
+  smoke workflow（新版判定を resume=400 に）・運用スクリプト `scripts/stripeWithdrawalAudit.mjs`（既定 read-only）。
+- **検証**: `npm run build` green（stripe 63+21+69+6・refresh-session 12・audit 3 ほか全 suite）。
+  localhost ブラウザ（Playwright・Stripe 関数のみ差し替え）desktop/375px: 2 段階・指定文言・戻るで送信なし・二重クリック 1 回・
+  完了表示・free 表示・`/prediction/nankan` 直打ち → 無料版へ。
+- **未実施（理由）**:
+  - Stripe Test Mode 実 API での E2E: Test の鍵がローカルに無く、本番 env からの鍵取得は harness が拒否（credential materialization）。
+    Stripe の振る舞いはモックで固定。UAT（`uat--…`）は `uat` branch への反映と UAT ログイン合言葉が要る。
+  - 本番の予約停止件数の再確認・アカウント既定ポータル構成の解約無効化: 同じ理由で未実施。
+    → **2026-10-07 に Stripe ダッシュボードで実施済み**（下記）。ローカルの `netlify dev:exec` 経由は鍵が Stripe に拒否されて使えなかった。
+- **Open**: (1) 再契約直後に旧契約の deleted が遅れて届くと Airtable を free に戻しうる（既存挙動。本件で悪化はしない）
+  (2) `/free-prediction/nankan` が 375px で横スクロール（427px。本件と無関係・既存）
+  (3) terms 第4条・tokushoho の「お支払いは銀行振込」表記が Stripe 月額と不一致（既存・事業文言）。
+- **現在地**: PR #152（branch `feat/immediate-withdrawal`）mergeable・Deploy Preview で関数（resume=400 / withdraw 未ログイン 401）と
+  pricing / terms / tokushoho の文言を確認済み。billing 変更のため merge は owner（KAO mediumHandoff 対象外）。
+  merge 後は `post-deploy-billing-smoke.yml` が本番を自動確認する。
+- **merge 後の残り（順序厳守）**: 本番反映を確認してから、アカウント既定ポータル構成の解約を無効化する
+  （先に無効化すると、新しい退会導線が本番に出る前に解約手段が無くなる）。
+
+### 2026-10-06 解約監査とマイページ継続導線（正本: `docs/RETENTION_2026_10.md`）
+
+- **監査**: 有効 8 件中 5 件が解約予約、1 件は予約→自力取り消し。全件カスタマーポータル経由の本人操作で、webhook 200・Airtable 正常。
+  期間中の成績は解約者と継続者で差がない。
+- **主因の仮説**: 公開回収率（5 点基準・234%）と、会員パネルの実点数（約 16 点・全点購入なら約 79%）の乖離。
+  `/pricing` FAQ「5点固定」。🔴 文言・集計方針は事業判断のため未変更（RETENTION §4）。
+- **実装**: `stripe-subscription`（status / resume）＋マイページの解約予約表示・1 クリック取り消し・次回支払日・GA4 計測。
+  解約導線と「いつでも解約」は不変。値引きなし。
+- **検証**: `stripeSubscription.test.mjs` 19 件、`npm run build` green、Stripe サンドボックスで `cancel_at=""` の予約解除を実測（テスト顧客削除済み）、localhost ブラウザ確認。
+- **Open**: 公開成績の投資基準（RETENTION §4-1）/ セッション 7 日の再ログイン負担 / 評価期間 2026-11-30 まで。
+- **現在地**: PR #146（branch `feat/mypage-retention-2026-10-06`）CI green・mergeable。billing 変更のため owner の merge 待ち
+  （KAO mediumHandoff は billing を対象外とする）。merge 後は `post-deploy-billing-smoke.yml` が本番を自動確認する。
+
+### 2026-09-30 JRA 予想の会場公開は racebook を必須条件にする（MK 決定）
+
+- **事象**: 2026-09-21 中山が開催中止（9/22 へ順延）となり racebook は保存されなかったが、`importPredictionJra.js` の
+  優先順位2（computer）だけで会場が成立し、中止の中山 12R が会員向けに公開された（keiba-data-shared-admin progress 2026-09-20）。
+- **MK 決定**: racebook を会場公開の必須条件とする。racebook が無い・整合しない（中身 date 不一致・レース 0）会場は**その会場だけ公開しない**。
+  警告付きで出す方式にはしない。健全な他会場は継続して公開する（異常の範囲を会場単位に限定する）。
+- **実装**: `gateVenuesByRacebook` / `fetchRacebookVenueIndex`。取得元（統合ファイル・computer・racebook）に関係なく適用し、
+  除外会場と理由を `[VENUE-GATE]` でログに残す。整合する会場が 0 ならその日は公開しない。日ファイルは毎回丸ごと書き直すため、除外会場は再実行で消える。
+- **test**: `importPredictionJra.test.mjs` 17〜21（9/21 再現・全会場除外・date 不一致・統合ファイル経路・理由表）。
+- ⚠️ 既存の失敗（本件と無関係・origin/main でも再現）: test 16 `fetchJraResultDay: 429 → retry → 200`。別 task。
+
+### 2026-10-06 買い目画面・成績ページから購入点数の表示を撤去（MK 決定）
+
+- **監査**（点数を出していた箇所）: 買い目パネルの見出し「推奨 N点 / ¥金額」（`RaceEntryTable.astro`）、
+  結果ページ回収率カードの「N点/R」、アーカイブ月ページの「購入点数 N点」。メール・配信文には無し（ログ出力のみ）。
+- **修正**: 上記 3 種を撤去。買い目パネルは「馬単 買い目」＋組み合わせ＋軸の内訳だけにした。`bettingPlan.points/amountYen` は内部値として残す。
+- **test**: `bettingPlan.test.mjs`（パネルに点数・購入額・「推奨」を出さない／成績ページに購入点数を出さない）、
+  `entitlementRoutes.test.mjs` の配色ガードを更新。`npm run build` green。localhost で premium の買い目パネルを目視。
+- **追加（MK 決定・購入点数は顧客向け画面で非表示）**: `/pricing` FAQ「買い目は何点ですか？（5点固定）」を撤去。
+  回収率の算出根拠（FAQ「払戻 ÷ 投資 × 100」・結果ページの投資額）は残す（テストで固定）。
+- **残置（別項目・事業判断）**: 成績ページ・FAQ・規約の「表示点数と集計上の基準点数」注記と公開回収率の整合。
+
 ### 2026-09-02 購入導線の ReferenceError 修正（`3de357a7`）
 
 - **症状**: 未ログインで「このプランを申し込む」を押すと、メール確認フォームが出ず
@@ -139,7 +527,7 @@
 - **テスト**: 実ペイロードの形をそのまま固定した回帰テストを追加（stripe 63→64 件）。
   ガードも `periodMonthsFromRecurring` 側へ付け替え、
   「請求期間の差から月数を推測していない」ことを追加で固定。
-- **未解決（要判断）**: 既に処理済みの今回の invoice は
+- **未解決（要判断）** → 2026-09-03 解消済（下の「2026-09-03 E2E 実施」#9: 新しいテスト購入で `RewardLedger` +1 行・`PeriodMonths=1` を実測）: 既に処理済みの今回の invoice は
   `markProcessed` 済みのため **再送しても復旧しない**。
   Test Mode なので、新しいテスト購入で確認するのが最短
   （processed 記録の削除は禁止のため行わない）。
@@ -3944,6 +4332,7 @@ Stripe 経由の付与は Stripe 設定後に動き出す。
 3. **JRA の過去走データに上がり3F・通過順が無い**（`horseHistories` の全レコードで空）。
    そのため JRA では脚質判定・上がり比較・展開予想が出せない（推測で埋めない方針）。
    → **上流（`keiba-data-shared-admin` / jv-link-cli）での補完が必要**。Open Questions Q11。
+   （2026-11-29 解消: 取込 `importHorseHistoriesJra.js` が keiba-data-shared の確定成績 jra/results の cornerPass・lastFurlong を開催日 × 競馬場 × 馬名で付ける。中央の展開予想が出る）
 4. `free-prediction/jra/detail/[slug]`（旧 JRA 遅延フラグメント）は新レイアウトが過去走を
    インラインで描画するため **参照元が無くなった**。削除はしていない（外部リンク保護）。Q12。
 

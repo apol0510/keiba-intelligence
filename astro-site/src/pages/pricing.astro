@@ -17,18 +17,19 @@
  *     柱1: 予想サービスの価値（マトリクス ＋ 月額プラン）
  *     柱2: **続けるほど会員価値が積み上がる**（KI 会員クラブ）
  *   🔴 柱2 に出してよい数値は **docs/MEMBERSHIP_REWARDS.md §7.1 の確定値だけ**
- *      （100 pt/月・0/3/12/24 か月・600/1,200 pt・記念品 12/24 か月・解約後 90 日）。
- *      **景品の品目は未確定**なので書かない（カタログはデータ駆動）。
+ *      （ログイン 10 pt・7 日 100 pt・30 日 500 pt・有料 1,000 pt/月・0/3/12/24 か月・365 日）。
+ *      ポイントの使い道は KEIBA OWNER のご購入代金（§0.1）。景品交換は 2026-12-10 に終了（MK 決定）。
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SeasonalRaceEntry from '../components/SeasonalRaceEntry.astro';
 import { publicPlans, BANK_YEARLY_PRICE_YEN } from '../lib/billing/plans.js';
-import { entitlementFromAstro, viewFlags } from '../lib/auth/entitlement.js';
+import { checkedEntitlementFromAstro, viewFlags } from '../lib/auth/entitlement.js';
 import { PRICING_BENEFITS, RANK_LADDER } from '../lib/membership/membershipView.js';
 
 export const prerender = false;
 
-const entitlement = entitlementFromAstro(Astro);
+const entitlement = await checkedEntitlementFromAstro(Astro);
 const view = viewFlags(entitlement);
 
 // 🔴 サーバー側では Price ID の有無だけを見る（金額は取得しない＝ページを速く返す）
@@ -50,6 +51,12 @@ const TIER_MATRIX = [
   { label: '中央競馬（JRA）の馬単買い目', guest: false, free: false, paid: true },
 ];
 
+// Stripe Checkout から申し込まずに戻った人（cancel_url）に「お申し込みの続き」を出す。
+// 契約中の人と、購入できない状態（Price 未設定）には出さない（KAO d66ce8e3）
+const resumePlan = !view.showBetting && Astro.url.searchParams.get('checkout') === 'cancelled'
+  ? plans.find((p) => p.purchasable) || null
+  : null;
+
 const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 ---
 
@@ -58,6 +65,21 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   description="KEIBA Intelligence の料金プラン。馬柱・過去走・AI短評・展開予想は登録不要で無料公開。印は無料会員、馬単買い目は月額プランで提供します。"
 >
   <div class="container pricing">
+    {resumePlan && (
+      <section class="pr-resume" aria-labelledby="pr-resume-title" data-checkout-return>
+        <h2 class="pr-resume-title" id="pr-resume-title">お申し込みの続き</h2>
+        <p class="pr-resume-lead">プレミアムで、今日からご覧いただけます。</p>
+        <ul class="pr-plan-features pr-resume-features">
+          <li><b>南関東4場と中央競馬（JRA）、全レースの馬単買い目</b></li>
+          <li>AI指数の数値</li>
+          <li>AI結論（推奨理由の解説）</li>
+        </ul>
+        <button class="pr-btn pr-btn-action pr-resume-cta" type="button" data-checkout-resume={resumePlan.id}>お支払いへ進む</button>
+        <p class="pr-resume-msg" id="pr-resume-msg" role="status" hidden></p>
+        <p class="pr-resume-bank"><a href="/apply">銀行振込の年払いで申し込む</a></p>
+      </section>
+    )}
+
     <!-- ヒーロー -->
     <header class="pr-hero">
       <h1>まず無料で、中身を確かめてください</h1>
@@ -67,9 +89,18 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
         <b>続けていただくほど、会員としての価値も積み上がります。</b>
       </p>
       <div class="pr-hero-actions">
+        {/*
+          料金ページへ来た人の多くは購入を考えている。プランの箱は「どこまで見えるか」の表の下にあり、
+          スマホでは数画面ぶん下になるので、ヒーローから月額プランへ直接進める（2c6ba09f・料金→申込の通過率）。
+          契約中の人（showBetting）と、まだ購入できない状態（Price 未設定）には出さない。
+        */}
+        {!view.showBetting && plans.some((p) => p.purchasable) && (
+          <a class="pr-btn pr-btn-action pr-hero-plan" href="#pr-plans" data-hero-plan-cta>月額プレミアムを申し込む</a>
+        )}
         <a class="pr-btn pr-btn-ghost" href="/prediction/nankan">今日の予想を見る（無料）</a>
         {!view.authenticated && <a class="pr-btn pr-btn-primary" href="/register">無料会員に登録</a>}
       </div>
+      <SeasonalRaceEntry />
     </header>
 
     <!-- 何がどこまで見えるか -->
@@ -100,9 +131,9 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     </section>
 
     <!-- 月額プラン -->
-    <section class="pr-plans">
+    <section class="pr-plans" id="pr-plans">
       <h2 class="pr-h2">月額プラン</h2>
-      <p class="pr-plans-note">いつでも解約できます。解約後も無料会員として印までご覧いただけます。</p>
+      <p class="pr-plans-note">退会はマイページからいつでも行えます。退会するとその時点で有料機能はご利用いただけなくなり、退会後も無料会員として印までご覧いただけます。</p>
 
       <div class="pr-plan-grid pr-plan-single">
         {plans.map((plan) => (
@@ -179,7 +210,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 
       {view.showBetting && (
         <p class="pr-manage">
-          <button class="pr-link-btn" type="button" id="pr-portal">お支払い方法の変更・解約はこちら</button>
+          <button class="pr-link-btn" type="button" id="pr-portal">お支払い方法の変更・請求履歴はこちら</button>
         </p>
       )}
     </section>
@@ -191,7 +222,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
       <p class="pr-club-lead">
         KEIBA Intelligence は、予想を出すだけのサービスではありません。<br>
         プレミアムを続けていただくあいだ、<b>KIリワード</b>が自動で積み上がり、
-        会員ランクが上がり、プレゼントをお選びいただけるようになります。
+        会員ランクが上がります。貯まったポイントは <b>KEIBA OWNER のご購入代金</b>にお使いいただけます。
       </p>
 
       <!-- 会員ランク（昇格月数は確定値・§7.1） -->
@@ -207,7 +238,6 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
         ))}
       </div>
       <p class="pr-rank-note">
-        ランクで変わるのは<b>リワードとプレゼントの待遇</b>だけです。
         予想の精度・買い目の内容・有料情報の質にランクによる差はありません。
       </p>
 
@@ -221,9 +251,6 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
         ))}
       </ul>
 
-      <p class="pr-club-pending">
-        <b>準備中</b>：プレゼントの品目は選定中です。決まりしだい、このページとマイページでご案内します。
-      </p>
       <p class="pr-club-legal">
         KIリワードは会員特典のポイントです。現金・預金ではなく、換金・払い戻し・第三者への譲渡はできません。
       </p>
@@ -252,17 +279,14 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
       <details><summary>無料でどこまで見られますか？</summary>
         <p>登録なしで、全レースの馬柱・過去走・AI短評・レース展望・展開予想・特徴量をご覧いただけます。無料会員登録をすると、これに印（◎○▲△）が加わります。1頭に複数の印が付き、該当しない馬は空欄です。AI指数の数値・AI結論・買い目は月額プレミアムです。</p>
       </details>
-      <details><summary>買い目は何点ですか？</summary>
-        <p>馬単で、1レースあたりの投資は5点固定です。点数を後から増やしたり、高配当だけを選んで実績に載せたりはしていません。</p>
-      </details>
-      <details><summary>解約はできますか？</summary>
-        <p>いつでも解約できます。解約手続きはマイページから行えます。解約後も無料会員として印までご覧いただけます。</p>
+      <details><summary>解約（退会）はできますか？</summary>
+        <p>いつでも退会できます。マイページの「アカウント管理」から「退会する」を選び、確認画面で「退会を確定する」を押すと手続きが完了します。退会すると、現在の利用期限を待たずにすぐ有料機能をご利用いただけなくなります（残り期間分の返金・日割り精算はありません）。残り期間の利用を希望する場合は、退会手続きを行わずそのままご利用ください。退会後も無料会員として印までご覧いただけます。</p>
       </details>
       <details><summary>KIリワードとは何ですか？</summary>
-        <p>プレミアムを続けていただくと毎月100ptずつ自動で積み上がる、会員特典のポイントです。ログインや操作は必要ありません。600ptと1,200ptの2段階でプレゼントとお引き換えいただけます。抽選はありません。現金・預金ではなく、換金・払い戻し・第三者への譲渡はできません。プレゼントの品目は準備中です。</p>
+        <p>サイトを開くたびに貯まる会員特典のポイントです。朝・昼・夜にそれぞれ10pt、3つそろえば10pt、7日続ければ100pt、30日続ければ500pt。プレミアム会員は毎月1,000ptが加わります。無料会員の方も貯められます。貯まったポイントは、KEIBA OWNER のご購入代金に1pt＝1円でお使いいただけます。現金・預金ではなく、換金・払い戻し・第三者への譲渡はできません。</p>
       </details>
       <details><summary>ポイントの有効期限はありますか？</summary>
-        <p>ご契約が続いている間は失効しません。解約された場合は90日以内に再開されるとポイントが戻ります。それを過ぎると失効します。</p>
+        <p>獲得した日から365日有効です。期限の近いポイントから使われます。</p>
       </details>
       <details><summary>あとから値上げされませんか？</summary>
         <p>ご契約中は、加入されたときの価格のまま続けていただけます（継続価格ロック）。新規のお申し込み価格を変更する場合でも、契約中の会員さまの金額は上がりません。解約後90日以内に再開された場合は以前の価格が戻り、それを過ぎた場合はその時点の価格になります。</p>
@@ -276,6 +300,8 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 
 <script>
   import { storeIntent } from '../lib/billing/purchaseIntent.js';
+  // GA4 の購入ファネル計測（PII なし。docs/measurements/FUNNEL_2026_10.md）
+  import { trackFunnel, FUNNEL_EVENTS, checkoutErrorResultOf, plansViewPlacementOf } from '../lib/analytics/funnelEvents.js';
 
   // 価格は Stripe から取得する（金額をコードに持たない）
   async function loadPrices() {
@@ -311,13 +337,24 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     }
   }
 
-  async function startCheckout(planId, button) {
-    const msg = document.getElementById('pr-plan-msg');
+  /** Stripe Checkout へ移動したか（ブラウザの「戻る」で復元されたときに使う）。 */
+  let leftForCheckout = false;
+
+  async function startCheckout(planId, button, resumed = false) {
+    // 「お申し込みの続き」の箱から押したときは placement で分け、案内も箱の中に出す
+    const fromReturn = button.hasAttribute('data-checkout-resume');
+    trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, {
+      plan: planId, resumed: resumed ? 'yes' : 'no', ...(fromReturn ? { placement: 'checkout_return' } : {}),
+    });
+    const msg = document.getElementById(fromReturn ? 'pr-resume-msg' : 'pr-plan-msg');
     const original = button.textContent;
     button.disabled = true;
     button.textContent = '手続きへ移動中…';
     if (msg) msg.hidden = true;
 
+    // 失敗の理由（GA4 の result）。通信自体が失敗したら 0 のまま
+    let errorStatus = 0;
+    let errorCode;
     try {
       const res = await fetch('/.netlify/functions/stripe-create-checkout', {
         method: 'POST',
@@ -329,18 +366,35 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
       if (res.status === 401) {
         // 🔴 「まず無料会員登録を」ではなく、購入手続きの続きとして扱う
         openPurchaseAuth(planId);
+        trackFunnel(FUNNEL_EVENTS.PURCHASE_AUTH_OPEN, { plan: planId });
         button.disabled = false;
         button.textContent = original;
         return;
       }
 
       const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && data.error === 'already_subscribed') {
+        // 🔴 二重契約の防止。新しい申込は作らず、お支払い管理へ案内する
+        trackFunnel(FUNNEL_EVENTS.CHECKOUT_ERROR, { plan: planId, result: checkoutErrorResultOf(res.status, data.error) });
+        if (msg) {
+          msg.hidden = false;
+          msg.textContent = 'すでにご契約中です。お支払いの確認・カードの変更はマイページの「お支払い管理」から行えます。';
+        }
+        button.disabled = false;
+        button.textContent = original;
+        return;
+      }
       if (res.ok && data.url) {
+        trackFunnel(FUNNEL_EVENTS.CHECKOUT_REDIRECT, { plan: planId });
+        leftForCheckout = true;
         window.location.href = data.url;
         return;
       }
+      errorStatus = res.status;
+      errorCode = data.error;
       throw new Error(data.error || 'unavailable');
     } catch {
+      trackFunnel(FUNNEL_EVENTS.CHECKOUT_ERROR, { plan: planId, result: checkoutErrorResultOf(errorStatus, errorCode) });
       if (msg) {
         msg.hidden = false;
         msg.textContent = '現在お申し込みを受け付けられません。しばらくしてからお試しください。';
@@ -419,6 +473,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.sent) {
+        trackFunnel(FUNNEL_EVENTS.PURCHASE_EMAIL_RESULT, { plan: pendingPlan, result: 'sent' });
         // 🔴 メールのリンクから intent が落ちても購入へ戻れるように控えを残す。
         //    保存するのはプラン id だけ。認可には使わない。
         try { storeIntent(window.localStorage, pendingPlan); } catch { /* 使えなくても続行 */ }
@@ -433,6 +488,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
       }
       throw new Error(data.error || 'failed');
     } catch {
+      trackFunnel(FUNNEL_EVENTS.PURCHASE_EMAIL_RESULT, { plan: pendingPlan, result: 'error' });
       if (msg) {
         msg.hidden = false;
         msg.className = 'pr-purchase-msg is-error';
@@ -454,15 +510,49 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     const btn = document.querySelector(`[data-checkout="${CSS.escape(plan)}"]`);
     // ボタンが無い＝未ログイン（Price 未設定 or 認証されていない）なら何もしない
     if (!btn) return;
-    startCheckout(plan, btn);
+    startCheckout(plan, btn, true);
   }
 
+  /** 申込ボタンが画面に入ったことを 1 表示 1 回だけ数える（料金ページ → 申込ボタン → 申込クリックの中段）。 */
+  function watchPlansView() {
+    const target = document.querySelector('[data-checkout]');
+    if (!target || typeof IntersectionObserver !== 'function') return;
+    const hash = window.location.hash;
+    let heroClicked = false;
+    document.querySelector('[data-hero-plan-cta]')?.addEventListener('click', () => { heroClicked = true; });
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      trackFunnel(FUNNEL_EVENTS.PLANS_VIEW, { placement: plansViewPlacementOf({ heroClicked, hash }) });
+    }, { threshold: 0.5 });
+    observer.observe(target);
+  }
+
+  // ブラウザの「戻る」で決済画面から戻ると、ページが移動直前の状態（「手続きへ移動中…」で押せない）のまま復元される。
+  // 読み込み直して、もう一度申し込める「お申し込みの続き」を出す
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && leftForCheckout) window.location.replace('/pricing?checkout=cancelled');
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     if (document.querySelector('[data-price-for]')) loadPrices();
 
     const purchaseForm = document.getElementById('pr-purchase-form');
     if (purchaseForm) purchaseForm.addEventListener('submit', submitPurchaseAuth);
+
+    // Stripe Checkout からキャンセルで戻ってきた（cancel_url）
+    if (new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
+      trackFunnel(FUNNEL_EVENTS.CHECKOUT_CANCELLED);
+    }
+
+    // 決済画面から戻った人への「お申し込みの続き」
+    const resumeBtn = document.querySelector('[data-checkout-resume]');
+    if (resumeBtn) {
+      trackFunnel(FUNNEL_EVENTS.CHECKOUT_RETURN_BOX_VIEW, { plan: resumeBtn.getAttribute('data-checkout-resume') });
+      resumeBtn.addEventListener('click', () => startCheckout(resumeBtn.getAttribute('data-checkout-resume'), resumeBtn));
+    }
+
+    watchPlansView();
 
     // 認証から戻ってきたら、そのまま Checkout を開く
     resumeCheckout();
@@ -563,7 +653,8 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 
   .pr-matrix {
     width: 100%;
-    min-width: 520px;
+    min-width: 0;
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
     background: var(--bg-secondary);
@@ -604,6 +695,12 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 
   .pr-m-label { text-align: left !important; font-weight: 600; }
 
+  .pr-matrix th:first-child,
+  .pr-matrix td:first-child { width: 42%; }
+
+  .pr-matrix th:not(:first-child),
+  .pr-matrix td:not(:first-child) { width: 19.333%; }
+
   /* 🔴 ○ が細くて沈んでいたので、太さと大きさを上げてクッキリさせる */
   .pr-matrix .ok { color: var(--success); font-weight: 900; font-size: 1.05rem; }
   .pr-matrix .no { color: var(--text-tertiary); }
@@ -642,7 +739,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   .pr-matrix tbody tr:last-child td { border-bottom: none; }
 
   /* プラン */
-  .pr-plans { margin-bottom: 40px; }
+  .pr-plans { margin-bottom: 40px; scroll-margin-top: calc(var(--nav-height, 64px) + 12px); }
 
   .pr-plans-note {
     text-align: center;
@@ -898,16 +995,6 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     margin: 0;
   }
 
-  .pr-club-pending {
-    font-size: 0.82rem;
-    line-height: 1.75;
-    color: var(--text-secondary);
-    background: var(--bg-muted);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-    margin-bottom: 10px;
-  }
-
   .pr-club-legal {
     font-size: 0.74rem;
     line-height: 1.7;
@@ -935,6 +1022,65 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     width: 100%;
     font-size: 1.05rem;
     padding: 15px 26px;
+  }
+
+  /* 決済画面から戻った人への「お申し込みの続き」 */
+  .pr-resume {
+    max-width: 560px;
+    margin: 0 auto 28px;
+    padding: 24px 22px 18px;
+    background: var(--bg-secondary);
+    border: 2px solid #c084fc;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+
+  .pr-resume-title {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+  }
+
+  .pr-resume-lead {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .pr-resume-features {
+    max-width: 420px;
+    margin: 0 auto 16px;
+  }
+
+  .pr-resume-cta {
+    width: 100%;
+    max-width: 420px;
+    padding: 15px 26px;
+    font-size: 1.05rem;
+  }
+
+  .pr-resume-msg {
+    max-width: 420px;
+    margin: 12px auto 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(220, 38, 38, 0.08);
+    color: #991b1b;
+    font-size: 0.86rem;
+  }
+
+  .pr-resume-bank {
+    margin: 14px 0 0;
+    font-size: 0.86rem;
+  }
+
+  .pr-resume-bank a {
+    display: inline-block;
+    padding: 6px 4px;
+    color: var(--primary-start);
+    font-weight: 700;
+    text-decoration: underline;
   }
 
   /* 押したあと、どこへ進むのかを CTA 自身に出す */
@@ -1123,5 +1269,14 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   @media (max-width: 640px) {
     .pr-hero h1 { font-size: 1.5rem; }
     .pr-hero-lead { font-size: 0.88rem; }
+
+    /* 390px幅でも「できること」＋3つの会員区分を同時に見せる。 */
+    .pr-matrix th,
+    .pr-matrix td {
+      padding: 8px 3px;
+      font-size: 0.78rem;
+    }
+
+    .pr-matrix .pr-m-paid { border-left-width: 2px; border-right-width: 2px; }
   }
 </style>

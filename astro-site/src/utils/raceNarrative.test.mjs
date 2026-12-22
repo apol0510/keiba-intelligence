@@ -124,6 +124,16 @@ test('detectRunningStyle: 頭数比で先行/差し/追込を分ける', () => {
   assert.equal(detectRunningStyle(oikomi).style, STYLE_OIKOMI);
 });
 
+test('detectRunningStyle: 前で運ぶ馬を差しにしない（少頭数の 2 番手・逃げと先行に票が割れた馬）', () => {
+  const runs = (list) => normalizePastRaces(list.map(([passingOrder, headCount]) => mkRace({ passingOrder, headCount })));
+  // 2026-12-15 川崎11R アームズレインの近 5 走
+  const st = detectRunningStyle(runs([['1-1-1-1', 14], ['2-2-1-1', 10], ['5-5-5-5', 14], ['2-2-2-2', 5], ['5-5-4-3', 11]]));
+  assert.equal(st.style, STYLE_SENKO);
+  assert.equal(st.samples, 5);
+  assert.equal(detectRunningStyle(runs([['3-3-3-2', 8]])).style, STYLE_SENKO);
+  assert.equal(detectRunningStyle(runs([['5-5-5-5', 14], ['7-7-8-8', 12], ['1-1-1-1', 9]])).style, STYLE_SASHI);
+});
+
 test('detectRunningStyle: 通過順が無ければ null（推測しない）', () => {
   const races = normalizePastRaces([mkRace({ passingOrder: null })]);
   const st = detectRunningStyle(races);

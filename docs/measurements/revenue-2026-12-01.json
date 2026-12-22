@@ -1,0 +1,26 @@
+{
+  "schema": "kao.revenue-month/v1",
+  "repo": "keiba-intelligence",
+  "month": "2026-12",
+  "currency": "JPY",
+  "generatedAt": "2026-12-22T00:45:55.880Z",
+  "target_jpy": 1000000,
+  "gross_jpy": 15920,
+  "refunds_jpy": 0,
+  "net_jpy": 15920,
+  "by_channel": {
+    "stripe": {
+      "net_jpy": 15920,
+      "payments": 4
+    }
+  },
+  "achieved": false,
+  "sustained_months": 0,
+  "data_quality": [
+    "月途中の速報値（2026-12-22 まで）— 月末の確定値ではない",
+    "年払いの銀行振込は入金日時の記録が無いため未計上（Stripe のみ）"
+  ],
+  "next_tasks": [],
+  "partial": true,
+  "period_end": "2026-12-22"
+}

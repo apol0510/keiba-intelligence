@@ -4,34 +4,46 @@
  *
  * 正本: docs/RENEWAL_2026_08.md
  * 🔴 2026-08-28 全面改修。理由と方針は free-prediction/nankan/[slug].astro と同じ。
+ *
+ * 🔴 2026-10-22（docs/measurements/TRAFFIC_GROWTH_2026_10.md §2.1）: タイトルの「 - KEIBA Intelligence」は
+ *   BaseLayout が「 | KEIBA Intelligence」を付けるため二重になっていたので外す。データの無い日付は 404。
  */
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { DAY_PAGE_SCOPE_NOTE } from '../../../lib/seo/serviceScope.js';
 import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
 import { loadJraRaceDayByDate } from '../../../lib/prediction/loadRaceDay.js';
-import { entitlementFromAstro, freePageViewFlags } from '../../../lib/auth/entitlement.js';
+import { checkedEntitlementFromAstro, freePageViewFlags } from '../../../lib/auth/entitlement.js';
+import VenueHubLinks from '../../../components/VenueHubLinks.astro';
+import { formatRaceDate } from '../../../lib/prediction/raceDayDate.js';
 
 export const prerender = false;
 
 const { date } = Astro.params;
 
-const entitlement = entitlementFromAstro(Astro);
+const entitlement = await checkedEntitlementFromAstro(Astro);
 // 🔴 無料ページは tier を問わず買い目を出さない（有料会員でも「無料の見え方」）
 const view = freePageViewFlags(entitlement);
 const day = loadJraRaceDayByDate(date, process.cwd());
 
+// 🔴 データが無い日付は 404（以前は 200 の空ページ＝soft 404 で、任意の日付 URL が索引対象になり得た）。
+//    画面の案内（「予想データが見つかりません」と最新予想への戻りリンク）は従来どおり出す。
+if (!day.date) Astro.response.status = 404;
+
 const venueNames = day.venues.map((v) => v.venueName).join('・');
+// 🔴 2026-12-05 CTR（docs/measurements/SEARCH_HUBS_2026_12.md）: 「中央競馬 AI予想 無料」に合わせる。
 const title = day.date
-  ? `${venueNames} ${day.date} の中央競馬予想 - KEIBA Intelligence`
-  : '中央競馬予想 - KEIBA Intelligence';
-const description = `${venueNames || '中央競馬'}${day.date || ''}の全レース馬柱・過去走・AI短評・展開予想を無料公開。`;
+  ? `中央競馬 ${formatRaceDate(day.date)}のAI予想【無料】${venueNames} 全レース`
+  : '中央競馬予想';
+const description = `${day.date ? `${formatRaceDate(day.date)} ` : ''}${venueNames || '中央競馬'}の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで無料公開。${DAY_PAGE_SCOPE_NOTE}`;
 ---
 
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
     <RaceDayBoard day={day} view={view} category="jra" />
+    <VenueHubLinks category="jra" venueNames={day.venues.map((v) => v.venueName)} />
     <p class="pp-back"><a href="/free-prediction/jra">← 最新の中央予想へ</a></p>
   </div>
 </BaseLayout>

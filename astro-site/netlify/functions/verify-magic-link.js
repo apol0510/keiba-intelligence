@@ -16,13 +16,20 @@
  */
 
 import Airtable from 'airtable';
-import { planTypeToTier, applyExpiry, TIER } from '../../src/lib/auth/tiers.js';
+import { customerSessionTier } from '../../src/lib/auth/paidEntitlement.js';
+import { canSeeBetting } from '../../src/lib/auth/tiers.js';
 import { signSession, serializeSessionCookie, SESSION_TTL_SECONDS } from '../../src/lib/auth/session.js';
+import { readRevocation, tierForNewSession } from '../../src/lib/auth/revocation.js';
+import { escapeFormulaString } from '../../src/lib/airtable/formula.js';
+import { mirrorSdkBase } from '../../src/lib/ops/airtableMirror.js';
+import { isValidMagicLinkToken } from '../../src/lib/auth/magicLinkToken.js';
+// 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
+import { redactEmails } from '../../src/lib/log/maskEmail.cjs';
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
 
-const base = new Airtable({ apiKey: AIRTABLE_API_KEY }).base(AIRTABLE_BASE_ID);
+const base = mirrorSdkBase(new Airtable({ apiKey: AIRTABLE_API_KEY }).base(AIRTABLE_BASE_ID));
 const authTokensTable = base('AuthTokens');
 const customersTable = base('Customers');
 
@@ -65,11 +72,17 @@ export async function handler(event) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Token is required' }) };
     }
 
+    // 🔴 発行側が作る形式以外は Airtable へ問い合わせずに 400（式インジェクション対策・registry 5a5dd591）
+    if (!isValidMagicLinkToken(token)) {
+      console.error('❌ Token format invalid');
+      return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid token' }) };
+    }
+
     console.log('🔐 Verifying token: [redacted]');
 
     // 1. トークン検証
     const tokens = await authTokensTable
-      .select({ filterByFormula: `{Token} = "${token}"`, maxRecords: 1 })
+      .select({ filterByFormula: `{Token} = "${escapeFormulaString(token)}"`, maxRecords: 1 })
       .firstPage();
 
     if (tokens.length === 0) {
@@ -96,7 +109,7 @@ export async function handler(event) {
 
     // 3. 顧客情報を取得
     const customers = await customersTable
-      .select({ filterByFormula: `{Email} = "${tokenData.Email}"`, maxRecords: 1 })
+      .select({ filterByFormula: `{Email} = "${escapeFormulaString(tokenData.Email)}"`, maxRecords: 1 })
       .firstPage();
 
     if (customers.length === 0) {
@@ -107,15 +120,26 @@ export async function handler(event) {
     const planExpiresAt = customer.ExpirationDate || customer['有効期限'] || null;
 
     // 3.5. 顧客ステータス更新（PlanType は上書きしない＝有料プランが消えるバグ防止）
+    // 🔴 本人確認の完了（pending → active）だけを書く。契約終了（inactive）・決済失敗（payment_failed）の
+    //    記録は消さない（loginEligibility.js）。有料プランの申込で入金確認前（pending）の人も
+    //    active にしない（入金確認は運営の操作）。tier は下の customerSessionTier で別に決める。
     const currentPlanType = customer.PlanType || 'free-registered';
-    const updateFields = { Status: 'active', AccessEnabled: true };
-    if (!customer.PlanType) updateFields.PlanType = 'free-registered';
-    await customersTable.update([{ id: customers[0].id, fields: updateFields }]);
-    console.log('✅ Customer status updated to active. PlanType:', currentPlanType);
+    const { verifiedCustomerUpdate } = await import('../../src/lib/auth/loginEligibility.js');
+    const updateFields = verifiedCustomerUpdate(customer);
+    if (updateFields) {
+      await customersTable.update([{ id: customers[0].id, fields: updateFields }]);
+    }
+    console.log('✅ Customer verified. status updated:', updateFields ? 'yes' : 'no', '| PlanType:', currentPlanType);
 
     // 4. tier を決めて署名付きセッションを発行
     const nowMs = Date.now();
-    const tier = applyExpiry(planTypeToTier(currentPlanType), planExpiresAt, nowMs);
+    // 🔴 退会直後で webhook の反映前（Airtable がまだ premium）なら有料を出さない
+    //    （docs/WITHDRAWAL_2026_10.md §4）
+    const { revocation } = await readRevocation(customer.Email, { event });
+    // 🔴 ログインできること（loginEligibility.js）と有料が見られることは別に判定する。
+    //    有料は PlanType が有料・Status が active / payment_failed・有効期限が読めて切れていない
+    //    ときだけ（paidEntitlement.js）。Status は **認証で書き換える前** の値で判定する。
+    const tier = tierForNewSession(customerSessionTier(customer, nowMs), revocation);
 
     const signed = signSession({
       email: customer.Email,
@@ -150,12 +174,21 @@ export async function handler(event) {
     //    `resumePathFor` が固定文字列で組み立てる（open redirect を作らない）。
     //    未知・空・URL 等はすべて無視され、従来の戻り先のままになる。
     const { resumePathFor, normalizeIntent } = await import('../../src/lib/billing/purchaseIntent.js');
+    // 🔴 ログイン前に見ていたページへ戻す（許可リストの相対パスだけ・src/lib/auth/returnTo.js）。
+    //    不正・未指定は従来の /mypage。購入意図があれば resumePathFor が購入の続きを優先する。
+    //    買い目を見られる会員が無料ページから来た場合は、対応する有料ページへ戻す
+    //    （未ログインの有料ページは無料ページへ 302 するため。権限の判定は有料ページ自身が Cookie で行う）。
+    const { normalizeReturnTo, returnToKind, paidEquivalentPath } = await import('../../src/lib/auth/returnTo.js');
+    const rawNext = event.queryStringParameters?.next;
+    const nextPath = normalizeReturnTo(rawNext);
+    redirectTo = (nextPath && canSeeBetting(tier) && paidEquivalentPath(nextPath)) || nextPath || redirectTo;
     const rawIntent = event.queryStringParameters?.intent;
     redirectTo = resumePathFor(rawIntent, redirectTo);
     // 🔴 値そのものは出さない（受け取ったか / 有効だったかだけ）
     console.log('↩︎ redirect:', redirectTo,
       '| intent received:', rawIntent ? 'yes' : 'no',
-      '| intent valid:', normalizeIntent(rawIntent) ? 'yes' : 'no');
+      '| intent valid:', normalizeIntent(rawIntent) ? 'yes' : 'no',
+      '| return_to:', returnToKind(rawNext));
 
     return {
       statusCode: 200,
@@ -174,7 +207,7 @@ export async function handler(event) {
       }),
     };
   } catch (error) {
-    console.error('❌ Verify magic link error:', error);
+    console.error('❌ Verify magic link error:', redactEmails(error));
     return {
       statusCode: 500,
       headers,

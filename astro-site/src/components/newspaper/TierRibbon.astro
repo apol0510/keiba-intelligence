@@ -8,6 +8,8 @@
  * 一目で分かるようにする。閉じている項目には次の一歩（登録 / プラン）を必ず添える。
  */
 
+import { loginHrefFor } from '../../lib/auth/returnTo.js';
+
 interface Props {
   view: {
     tier?: string; tierLabel?: string; showMarks?: boolean;
@@ -16,6 +18,9 @@ interface Props {
 }
 
 const { view } = Astro.props;
+
+// 🔴 ログイン後にこのページへ戻す（許可リストのパスだけ。src/lib/auth/returnTo.js）
+const loginHref = loginHrefFor(Astro.url.pathname);
 
 const paid = !!view?.showBetting;
 
@@ -42,9 +47,31 @@ const items = paid
       { label: '馬単の買い目', open: false },
     ];
 
+/**
+ * 🔴 無料会員の導線はフォームへ直接つなぐ（2026-10-22・docs/measurements/TRAFFIC_GROWTH_2026_10.md §2.2）。
+ *    `/register` のメール欄は特典カードの下にあり、帯から来た直後はスマホで 2 画面以上スクロールしないと見えなかった。
+ *    帯で「何が開くか」を既に示しているので、登録ページではフォームから見せる（特典はスクロールで上に残る）。
+ *    固定ヘッダーで隠れないよう global.scss の `scroll-padding-top` と組で使う。文言・特典・価格は不変。
+ */
+const REGISTER_FORM_HREF = '/register#registerForm';
+
 const nextStep = !view?.showMarks
-  ? { href: '/register', label: '無料会員に登録して印を見る', tone: 'free' }
+  ? { href: REGISTER_FORM_HREF, label: '無料会員に登録して印を見る', tone: 'free' }
   : (!view?.showBetting ? { href: '/pricing', label: 'プランを見て買い目を受け取る', tone: 'paid' } : null);
+
+/**
+ * 🔴 未ログイン（ゲスト）には「登録済みの方はログイン」を添える（2026-10-19 本番導線監査）。
+ *    セッション（7 日）が切れた有料会員が `/prediction/*` を開くと無料版へ移り、
+ *    帯には「無料会員に登録して印を見る」しか出ていなかった（ログインはメニューの中だけ）。
+ *    ログイン済み・プレビューでは出さない。正本: docs/measurements/LOGIN_GUIDANCE_2026_10.md
+ */
+const showLogin = !view?.authenticated && !view?.preview;
+
+/**
+ * 未登録の人に、買い目と AI 結論への入口も見せる（2026-12-18・docs/measurements/FREE_TO_PRICING_2026_12.md）。
+ * 帯の主要 CTA は無料登録のまま（1 つだけ）。こちらは文字リンクで、プランの箱へ直接つなぐ。
+ */
+const showBetsLink = !view?.showMarks && !paid;
 ---
 
 {view?.preview && (
@@ -76,7 +103,11 @@ const nextStep = !view?.showMarks
   </div>
 
   {nextStep && (
-    <a class="tr-cta" href={nextStep.href}>{nextStep.label}</a>
+    <div class="tr-actions">
+      <a class="tr-cta" href={nextStep.href} data-ki-placement={`tier_ribbon_${nextStep.tone}`}>{nextStep.label}</a>
+      {showBetsLink && <a class="tr-bets" href="/pricing#pr-plans" data-ki-placement="tier_ribbon_bets">馬単の買い目とAI結論を見る →</a>}
+      {showLogin && <a class="tr-login" href={loginHref}>登録済みの方はログイン</a>}
+    </div>
   )}
 </div>
 
@@ -172,8 +203,37 @@ const nextStep = !view?.showMarks
 
   .tr-cta:hover { color: var(--btn-ink); }
 
+  .tr-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* 買い目への入口（文字リンク。色は有料導線と同じ 桃→橙 の家族） */
+  .tr-bets {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #b4233c;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 6px 8px;
+  }
+
+  /* 既存会員向けの控えめな文字リンク（主要 CTA と競わせない） */
+  .tr-login {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-start);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding: 4px 8px;
+  }
+
   @media (max-width: 640px) {
     .tier-ribbon { flex-direction: column; align-items: stretch; }
+    .tr-actions { align-items: stretch; }
     .tr-cta { text-align: center; }
+    .tr-bets, .tr-login { text-align: center; }
   }
 </style>

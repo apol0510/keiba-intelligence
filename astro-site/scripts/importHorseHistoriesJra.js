@@ -20,6 +20,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createSharedClient, SharedFetchError, SHARED_FETCH_CODES } from './lib/sharedFetch.mjs';
+import { enrichHistoriesWithCorners } from './lib/jraCornerEnrich.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -143,6 +144,13 @@ export async function importHorseHistoriesJra({
       }
       validateHorseHistoriesJson(json, venue, args.date);
       const horseCount = Object.keys(json.horses || {}).length;
+      // 中央の過去走に確定成績の通過順・上がり 3F を付ける（展開予想・脚質・上がり比較）。読めなくても転記は続ける
+      try {
+        const e = await enrichHistoriesWithCorners(json, (p) => c.fetchJson(p, { required: false }), { date: args.date });
+        logger.log(`  ${venue}: 通過順・上がり ${e.matched}/${e.runs} 走（成績 ${e.files} ファイル）`);
+      } catch (err) {
+        logger.log(`  ${venue}: 通過順・上がりの付与を省略: ${err?.code ?? err?.message ?? 'error'}`);
+      }
       if (args.dryRun) {
         logger.log(`  ${venue}: OK (dry-run, horses=${horseCount}, would write ${localPath})`);
         savedCount++;

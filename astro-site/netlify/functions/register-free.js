@@ -3,11 +3,21 @@
  *
  * 処理フロー:
  * 1. Airtableに登録 (plan: free-registered, status: pending)
- * 2. SendGrid Marketing Campaignsに登録 (カスタムフィールド: registered_intelligence)
- * 3. マジックリンク送信 (既存のsend-magic-link.js流用)
+ * 2. マジックリンク送信 (既存のsend-magic-link.js流用)
  */
 
 const https = require('https');
+const crypto = require('crypto');
+// 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
+const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
+
+/** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
+async function mirrorWrite(url, method, res) {
+  try {
+    const { mirrorFetchResponse } = await import('../../src/lib/ops/airtableMirror.js');
+    await mirrorFetchResponse(url, { method }, res);
+  } catch { /* 写せなくても本体は続ける */ }
+}
 
 // SendGrid APIでメール送信 (nankan-analytics方式: fetchを使用)
 async function sendEmail(to, subject, body) {
@@ -20,7 +30,7 @@ async function sendEmail(to, subject, body) {
     throw new Error('SendGrid API key is not configured');
   }
 
-  console.log('📧 Sending email to:', to);
+  console.log('📧 Sending email to:', maskEmail(to));
   console.log('📧 From:', FROM_EMAIL);
   console.log('📧 Subject:', subject);
 
@@ -50,7 +60,7 @@ async function sendEmail(to, subject, body) {
   };
 
   console.log('📧 SendGrid payload (partial):', JSON.stringify({
-    to: to,
+    to: maskEmail(to),
     from: FROM_EMAIL,
     subject: subject,
     contentType: 'text/html',
@@ -59,7 +69,10 @@ async function sendEmail(to, subject, body) {
 
   // Debug: Full payload (without body content for readability)
   console.log('📧 SendGrid full payload structure:', JSON.stringify({
-    personalizations: payload.personalizations,
+    personalizations: payload.personalizations.map((p) => ({
+      ...p,
+      to: (p.to || []).map((t) => ({ ...t, email: maskEmail(t.email) }))
+    })),
     from: payload.from,
     content: [{ type: payload.content[0].type, valueLength: payload.content[0].value.length }]
   }, null, 2));
@@ -76,7 +89,7 @@ async function sendEmail(to, subject, body) {
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error('❌ SendGrid error:', response.status, errorText);
+    console.error('❌ SendGrid error:', response.status, redactEmails(errorText));
     throw new Error(`SendGrid error: ${response.status} ${errorText}`);
   }
 
@@ -96,7 +109,8 @@ async function registerToAirtable(email) {
   try {
     // Step 1: 既存レコード確認（重複登録防止）
     // 🚨 重要: Sourceフィールドでフィルタリング（keiba-intelligence登録者のみ）
-    const filterFormula = `AND({Email} = "${email}", OR({Source} = "keiba-intelligence", {Source} = BLANK()))`;
+    const { escapeFormulaString } = await import('../../src/lib/airtable/formula.js');
+    const filterFormula = `AND({Email} = "${escapeFormulaString(email)}", OR({Source} = "keiba-intelligence", {Source} = BLANK()))`;
     const searchUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers?filterByFormula=${encodeURIComponent(filterFormula)}`;
 
     const searchResponse = await fetch(searchUrl, {
@@ -113,7 +127,7 @@ async function registerToAirtable(email) {
     const searchData = await searchResponse.json();
 
     if (searchData.records && searchData.records.length > 0) {
-      console.log('ℹ️ Airtable customer already exists:', email);
+      console.log('ℹ️ Airtable customer already exists:', maskEmail(email));
       // 🔴 既存かどうかを呼び出し側へ伝える。
       //    以前は既存でも新規と同じ 200 を返し、
       //    **同じアドレスで何度でも「新規登録」できてしまっていた**（2026-09-03 指摘）。
@@ -143,77 +157,33 @@ async function registerToAirtable(email) {
       },
       body: JSON.stringify(createPayload)
     });
+    await mirrorWrite(createUrl, 'POST', createResponse);
 
     if (!createResponse.ok) {
       const errorText = await createResponse.text();
-      console.error('Airtable create error:', errorText);
+      console.error('Airtable create error:', redactEmails(errorText));
       throw new Error(`Airtable create failed: ${createResponse.status}`);
     }
 
     const createData = await createResponse.json();
-    console.log('✅ Airtable customer created:', email);
+    console.log('✅ Airtable customer created:', maskEmail(email));
     return { record: (createData.records && createData.records[0]) || null, existed: false };
 
   } catch (error) {
-    console.error('❌ Airtable error:', error);
+    console.error('❌ Airtable error:', redactEmails(error));
     throw error;
   }
 }
 
-// SendGrid Marketing Campaignsに登録（upsert: 既存コンタクトは自動更新）
-async function registerToSendGridMarketing(email) {
-  const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
-  const CUSTOM_FIELD_INTELLIGENCE = process.env.SENDGRID_CUSTOM_FIELD_INTELLIGENCE || 'e2_T';  // デフォルト値
-
-  if (!SENDGRID_API_KEY) {
-    console.log('⚠️ SendGrid API key not configured, skipping Marketing Campaigns registration');
-    return null;
-  }
-
-  try {
-    // SendGrid Marketing Campaigns API v3: Add or Update Contact
-    // PUT /v3/marketing/contacts (upsert: 既存コンタクトは自動更新)
-    const url = 'https://api.sendgrid.com/v3/marketing/contacts';
-    const payload = {
-      contacts: [
-        {
-          email: email,
-          custom_fields: {
-            [CUSTOM_FIELD_INTELLIGENCE]: 'true'  // カスタムフィールド: registered_intelligence = 'true'
-          }
-        }
-      ]
-    };
-
-    console.log('📧 SendGrid Marketing Campaigns: Registering contact:', email);
-    console.log('📧 Custom field ID:', CUSTOM_FIELD_INTELLIGENCE);
-
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Authorization': `Bearer ${SENDGRID_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ SendGrid Marketing Campaigns error:', response.status, errorText);
-      throw new Error(`SendGrid Marketing Campaigns error: ${response.status} - ${errorText}`);
-    }
-
-    const result = await response.json();
-    console.log('✅ SendGrid Marketing Campaigns registered:', email);
-    console.log('✅ Result:', result);
-    return result;
-
-  } catch (error) {
-    console.error('❌ SendGrid Marketing Campaigns registration error:', error);
-    // SendGridエラーでも処理は続行（マジックリンク送信を優先）
-    return null;
-  }
-}
+/**
+ * 登録確認リンクの有効期限（24 時間・registry a30c8ef6・2026-11-18）。
+ * 登録直後にメールを開かない人（あとで受信箱を見る人）が期限切れで登録を完了できないため、
+ * ログインリンク（send-magic-link・15 分）より長くする。token は従来どおり 1 回限り
+ * （verify-magic-link が Used を立てる）で、期限の判定も verify 側の ExpiresAt のまま。
+ * 表示用の値は src/lib/auth/signupGuidance.js の SIGNUP_LINK_VALID_HOURS（test で一致を固定）。
+ */
+const SIGNUP_LINK_VALID_HOURS = 24;
+const SIGNUP_LINK_TTL_MS = SIGNUP_LINK_VALID_HOURS * 60 * 60 * 1000;
 
 // トークンをAirtable AuthTokensテーブルに保存
 async function saveAuthToken(email, token) {
@@ -226,7 +196,7 @@ async function saveAuthToken(email, token) {
   }
 
   try {
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15分後
+    const expiresAt = new Date(Date.now() + SIGNUP_LINK_TTL_MS); // 24時間後
     const createUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/AuthTokens`;
     const createPayload = {
       records: [{
@@ -248,10 +218,11 @@ async function saveAuthToken(email, token) {
       },
       body: JSON.stringify(createPayload)
     });
+    await mirrorWrite(createUrl, 'POST', response);
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('AuthTokens save error:', errorText);
+      console.error('AuthTokens save error:', redactEmails(errorText));
       throw new Error(`AuthTokens save failed: ${response.status}`);
     }
 
@@ -260,14 +231,16 @@ async function saveAuthToken(email, token) {
     return data.records[0];
 
   } catch (error) {
-    console.error('❌ AuthToken save error:', error);
+    console.error('❌ AuthToken save error:', redactEmails(error));
     throw error;
   }
 }
 
 // マジックリンク生成とメール送信
 async function sendMagicLink(email, intent) {
-  const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+  // 🔴 ログイン用 token は暗号論的乱数で作る（registry 7a7522ac。従来は Math.random で推測可能だった）。
+  //    形式は send-magic-link と同じ UUID v4（verify-magic-link がそのまま受け付ける形式）。
+  const token = crypto.randomUUID();
 
   // 🔴 登録確認 URL の宛先は `magicLinkBase.js` の共有ポリシーで決める。
   //    ハードコードしていると Deploy Preview / ブランチデプロイで登録しても
@@ -275,12 +248,16 @@ async function sendMagicLink(email, intent) {
   //    （send-magic-link.js と同型の問題。2026-09-02 修正）。
   //    未設定・許可外ホストは **本番へ倒す**（fail-closed）。
   //    🔴 token の宛先なので、許可リスト外のホストへは絶対に向けない。
-  const { resolveMagicLinkBase } = await import('../../src/lib/auth/magicLinkBase.js');
+  const { resolveMagicLinkBase, buildMagicLinkUrl } = await import('../../src/lib/auth/magicLinkBase.js');
   const base = resolveMagicLinkBase(process.env);
   // 🔴 購入意図（プラン id）を持ち越す。URL は運ばない（open redirect を作らない）
   const { intentQuery } = await import('../../src/lib/billing/purchaseIntent.js');
-  const magicLink = `${base}/auth/verify?token=${token}&email=${encodeURIComponent(email)}`
-    + intentQuery(intent);
+  // 🔴 リンクに email を載せない（2026-10-19）。認証は token だけで行い、`/auth/verify` も
+  //    `verify-magic-link` も email を読まない。email 付きの URL はメールの転送・閲覧履歴・
+  //    アクセス解析に残る（docs/measurements/FUNNEL_2026_10.md §1）。ログインと同じ組み立てにそろえる。
+  // 🔴 登録からの確認であることを GA4 で区別するため固定の `&src=signup` を付ける（PII なし・signupGuidance.js）
+  const { signupSourceQuery } = await import('../../src/lib/auth/signupGuidance.js');
+  const magicLink = buildMagicLinkUrl(token, process.env) + intentQuery(intent) + signupSourceQuery('signup');
 
   /*
    * 🔴 購入導線から来た人に「無料会員登録ありがとうございます！」は出さない。
@@ -297,7 +274,7 @@ async function sendMagicLink(email, intent) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8fafc;">
-  <div style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
+  <div style="background-color: #1e40af; background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
     <h1 style="color: #ffffff; margin: 0; font-size: 28px;">KEIBA Intelligence</h1>
     <p style="color: rgba(255,255,255,0.95); margin: 10px 0 0 0; font-size: 16px;">AI競馬予想サービス</p>
   </div>
@@ -350,7 +327,7 @@ ${copy.showBenefits ? `    <hr style="border: none; border-top: 1px solid #e2e8f
     <div style="background-color: #fef2f2; border-left: 4px solid #ef4444; padding: 16px; margin: 24px 0; border-radius: 4px;">
       <p style="color: #991b1b; font-size: 14px; margin: 0; line-height: 1.6;">
         このメールに心当たりがない場合は、このメールを無視してください。<br>
-        リンクの有効期限は15分です。
+        リンクの有効期限は24時間です。
       </p>
     </div>
 
@@ -415,7 +392,9 @@ exports.handler = async (event) => {
     // `intent` は任意。購入導線から来たときだけ入る（通常の /register は送らない）
     const { email, intent } = JSON.parse(event.body);
 
-    if (!email || !email.includes('@')) {
+    // 🔴 形式検証（式インジェクション対策・registry 5a5dd591）。Airtable へ問い合わせる前に止める
+    const { isValidEmail } = await import('../../src/lib/airtable/formula.js');
+    if (!isValidEmail(email)) {
       return {
         statusCode: 400,
         headers,
@@ -423,7 +402,7 @@ exports.handler = async (event) => {
       };
     }
 
-    console.log('📧 無料会員登録:', email);
+    console.log('📧 無料会員登録:', maskEmail(email));
 
     // 1. Airtableに登録（既存なら作らずに返る）
     let airtable = null;
@@ -431,7 +410,7 @@ exports.handler = async (event) => {
       airtable = await registerToAirtable(email);
       console.log('✅ Airtable登録完了');
     } catch (error) {
-      console.error('⚠️ Airtable登録エラー:', error.message);
+      console.error('⚠️ Airtable登録エラー:', redactEmails(error.message));
       // Airtable失敗は警告のみ（登録は継続）
     }
 
@@ -450,7 +429,7 @@ exports.handler = async (event) => {
       : null;
 
     if (existedStatus === 'active') {
-      console.log('ℹ️ 認証済みの会員からの再登録 — メールは送らない:', email);
+      console.log('ℹ️ 認証済みの会員からの再登録 — メールは送らない:', maskEmail(email));
       return {
         statusCode: 200,
         headers,
@@ -463,29 +442,20 @@ exports.handler = async (event) => {
 
     const isResend = !!(airtable && airtable.existed);
 
-    // 2. SendGrid Marketing Campaignsに登録
-    try {
-      await registerToSendGridMarketing(email);
-      console.log('✅ SendGrid Marketing Campaigns登録完了');
-    } catch (error) {
-      console.error('⚠️ SendGrid Marketing Campaigns登録エラー:', error.message);
-      // SendGridエラーは警告のみ（登録は継続）
-    }
-
-    // 3. マジックリンク送信
+    // 2. マジックリンク送信
     const token = await sendMagicLink(email, intent);
     console.log('✅ マジックリンク送信完了');
 
-    // 4. AuthTokensテーブルにトークン保存
+    // 3. AuthTokensテーブルにトークン保存
     try {
       await saveAuthToken(email, token);
       console.log('✅ AuthToken保存完了');
     } catch (error) {
-      console.error('⚠️ AuthToken保存エラー:', error.message);
+      console.error('⚠️ AuthToken保存エラー:', redactEmails(error.message));
       // トークン保存失敗は警告のみ（メールは既に送信済み）
     }
 
-    // 5. KMA（keiba-marketing-automation）へ無料登録イベントを送る
+    // 4. KMA（keiba-marketing-automation）へ無料登録イベントを送る
     //    🔴 既定 disabled。KMA_ENROLL_ENABLED が 'true' でなければ何もしない。
     //    🔴 失敗しても登録処理は成功として返す（メールは既に送信済みのため）。
     //    正本: docs/RENEWAL_2026_08.md §8
@@ -515,8 +485,8 @@ exports.handler = async (event) => {
       }),
     };
   } catch (error) {
-    console.error('❌ エラー:', error);
-    console.error('❌ エラースタック:', error.stack);
+    console.error('❌ エラー:', redactEmails(error));
+    console.error('❌ エラースタック:', redactEmails(error && error.stack));
     return {
       statusCode: 500,
       headers,

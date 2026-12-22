@@ -2,6 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { readdirSync, existsSync, statSync } from 'fs';
 import { join } from 'path';
+import { VENUE_HUBS, hubPath } from '../../lib/seo/venueHubs.js';
+import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
+import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
+import { PREDICTION_ARCHIVE } from '../../lib/seo/predictionArchive.js';
+import { renderJsonLd } from '../../lib/seo/serviceScope.js';
+import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
+import { jraDay, nankanDay, listNankanPredictionFiles } from '../../lib/seo/hubData.js';
+import { FREE_HUB_H1, FREE_HUB_H1_SUB, FREE_HUB_FAQ, latestVenueCards, freeHubJsonLd } from '../../lib/seo/freePredictionHub.js';
 
 // 静的化（CDN即時配信）。データはbuild時に確定し、日次データpushの再ビルドで更新される。リクエスト依存なし。
 export const prerender = true;
@@ -61,18 +69,33 @@ const formatDate = (date: string | null): string => {
   return `${parseInt(m, 10)}月${parseInt(d, 10)}日`;
 };
 
-const pageTitle = '無料AI予想';
-const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想。XGBoost・LSTMによる高精度予想を毎日無料公開。';
+// 🔴 2026-12-05 CTR（docs/measurements/SEARCH_HUBS_2026_12.md）: 検索語「競馬 AI予想 無料」「中央競馬 AI予想 無料」「<場>競馬 AI予想 無料」に合わせる。
+const pageTitle = '競馬AI予想【無料】中央競馬・南関競馬 今日の全レース';
+const pageDescription = '中央競馬（JRA）と南関競馬（大井・川崎・船橋・浦和）の今日の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで無料公開。競馬場別のAI予想ページから最新の開催へ。';
+
+// 最新の開催（競馬場ごとのレース数・メインレース・AI展望）。日次データの commit ごとの build で入れ替わる。
+const nankanLatestSlugs = listNankanPredictionFiles().map((f) => f.replace(/\.json$/, '')).filter((s) => nankanLatest && s.startsWith(nankanLatest)).sort();
+const latestGroups = [
+  { label: '中央競馬', date: jraLatest, dayHref: '/free-prediction/jra', cards: jraLatest ? latestVenueCards(jraDay(jraLatest), { category: 'jra' }) : [] },
+  {
+    label: '南関競馬', date: nankanLatest, dayHref: '/free-prediction/nankan',
+    cards: nankanLatestSlugs.flatMap((slug) => latestVenueCards(nankanDay(slug), { category: 'nankan', venueSlug: slug.slice(11) })),
+  },
+].filter((g) => g.cards.length > 0);
+
+const nankanHubs = VENUE_HUBS.filter((h) => h.category === 'nankan');
+const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" set:html={renderJsonLd(freeHubJsonLd(SITE_ORIGIN))} />
   <div class="free-prediction-hub">
     <div class="page-header">
-      <h1 class="page-title">🎁 無料AI予想</h1>
+      <h1 class="page-title">{FREE_HUB_H1}<span class="page-title-sub">{FREE_HUB_H1_SUB}</span></h1>
       <p class="page-subtitle">中央競馬（JRA）と南関競馬の無料予想を毎日公開</p>
       <p class="page-description">
-        XGBoost・LSTM・ニューラルネットワークによる高精度AI予想。<br>
-        どちらのカテゴリの予想を見ますか？
+        出走全頭の馬柱・過去走・AI短評・展開予想を、登録なしで全レース見られます。<br>
+        開催前日の夜に更新。今日の狙い目を、AIの視点でつかめます。
       </p>
     </div>
 
@@ -80,7 +103,7 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
       <div class="category-card jra">
         <div class="card-header">
           <span class="card-icon">🏇</span>
-          <span class="card-title">中央競馬（JRA）</span>
+          <h2 class="card-title">中央競馬（JRA）のAI予想</h2>
         </div>
         <p class="card-summary">
           東京・中山・京都・阪神を中心とするJRA全10場の無料予想。重賞レースを含む全レースを毎週末公開。
@@ -97,13 +120,14 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
         )}
         <div class="card-actions">
           <a href="/free-prediction/jra/" class="btn-primary">🎯 JRA無料予想を見る</a>
+          <a href={PREDICTION_ARCHIVE.jra.path} class="archive-link" data-prediction-archive-link="jra">📅 過去の予想（展開予想つき）を開催日から見る</a>
         </div>
       </div>
 
       <div class="category-card nankan">
         <div class="card-header">
           <span class="card-icon">🐎</span>
-          <span class="card-title">南関競馬</span>
+          <h2 class="card-title">南関競馬のAI予想</h2>
         </div>
         <p class="card-summary">
           大井・川崎・船橋・浦和の南関4場の無料予想。平日夜のナイター開催を含む全レースを毎日公開。
@@ -119,9 +143,57 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
         )}
         <div class="card-actions">
           <a href="/free-prediction/nankan/" class="btn-primary">🎯 南関無料予想を見る</a>
+          <a href={PREDICTION_ARCHIVE.nankan.path} class="archive-link" data-prediction-archive-link="nankan">📅 過去の予想（展開予想つき）を開催日から見る</a>
         </div>
       </div>
     </div>
+
+    {latestGroups.map((g) => (
+      <section class="latest" aria-label={`${g.label}の最新のAI予想`}>
+        <h2 class="latest-title">{g.label} {formatDate(g.date)}の無料AI予想</h2>
+        <ul class="latest-list">
+          {g.cards.map((c) => (
+            <li>
+              <a class="latest-race" href={c.main.href} data-cta="free_hub_main_race">
+                <span class="latest-venue">{c.venueName}競馬 全{c.raceCount}レース</span>
+                <span class="latest-name">{c.main.raceNumber}R {c.main.raceName}</span>
+                <span class="latest-cond">{[c.main.startTime, c.main.distance && `${c.main.distance}m`, c.main.headCount && `${c.main.headCount}頭`].filter(Boolean).join('・')}</span>
+                {c.main.outlook && <span class="latest-outlook"><b>AI展望</b>{c.main.outlook}</span>}
+                <span class="latest-more">全頭のAI短評・展開予想を見る →</span>
+              </a>
+              {c.hubHref && <a class="latest-hub" href={c.hubHref}>{c.venueName}競馬のAI予想をレース一覧で見る</a>}
+            </li>
+          ))}
+        </ul>
+        <p class="latest-all"><a href={g.dayHref} data-cta="free_hub_all_races">{g.label}の全レースの無料AI予想を見る →</a></p>
+      </section>
+    ))}
+
+    <section class="venue-hubs" aria-labelledby="venue-hubs-h">
+      <h2 id="venue-hubs-h" class="venue-hubs-title">競馬場別の AI 予想（無料）</h2>
+      <p class="venue-hubs-note">どの競馬場も、全レースを近走重視の<a href={AI_INDEX_PATH}>競馬AI指数</a>で評価しています。</p>
+      <p class="venue-hubs-group">南関競馬</p>
+      <ul class="venue-hubs-list">
+        {nankanHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+      </ul>
+      <p class="venue-hubs-group">中央競馬</p>
+      <ul class="venue-hubs-list">
+        {jraHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+      </ul>
+      <a class="g1-card" href={ARIMA_KINEN.path}>
+        <span class="g1-card-tag">G1 特集</span>
+        <span class="g1-card-title">{ARIMA_KINEN.name} {ARIMA_KINEN.year} AI予想</span>
+        <span class="g1-card-sub">{formatDate(ARIMA_KINEN.date)} 中山 芝{ARIMA_KINEN.distance}m・過去の結果と傾向</span>
+      </a>
+    </section>
+
+    <section class="hub-faq" aria-labelledby="hub-faq-h">
+      <h2 id="hub-faq-h" class="venue-hubs-title">競馬のAI予想・コンピューター予想のよくある質問</h2>
+      {FREE_HUB_FAQ.map((f) => (
+        <div class="hub-faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+      ))}
+      <a class="hub-register" href="/register?next=/free-prediction" data-cta="free_hub_register">無料会員に登録して印（◎○▲△）を見る</a>
+    </section>
 
     <div class="back-link">
       <a href="/">← トップページ</a>
@@ -146,12 +218,13 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
   .page-title {
     font-size: 2.5rem;
     font-weight: bold;
-    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #60a5fa 100%);
+    background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
     margin: 0 0 1rem;
   }
+  .page-title-sub { display: block; margin-top: 0.35rem; font-size: 0.55em; line-height: 1.4; }
   .page-subtitle { font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
   .page-description { font-size: 1rem; color: var(--text-tertiary); max-width: 640px; margin: 0 auto; line-height: 1.7; }
 
@@ -180,7 +253,7 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
 
   .card-header { display: flex; align-items: center; gap: 0.75rem; }
   .card-icon { font-size: 2.25rem; }
-  .card-title { font-size: 1.75rem; font-weight: 800; }
+  .card-title { font-size: 1.6rem; font-weight: 800; margin: 0; font-family: inherit; }
   .category-card.jra .card-title { color: #60a5fa; }
   .category-card.nankan .card-title { color: #fbbf24; }
 
@@ -225,6 +298,40 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
   .category-card.nankan .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
   .category-card.nankan .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4); }
 
+  .archive-link { display: block; text-align: center; font-weight: 700; font-size: 0.9rem; color: #60a5fa; text-decoration: none; }
+  .archive-link:hover { text-decoration: underline; }
+  .latest { margin-bottom: 2.5rem; padding: 0 1rem; }
+  .latest-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 1rem; }
+  .latest-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1rem; }
+  .latest-list li { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+  .latest-race { display: grid; gap: 0.35rem; padding: 1rem 1.1rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); text-decoration: none; }
+  .latest-race:hover { border-color: var(--primary-start); }
+  .latest-venue { font-size: 0.85rem; font-weight: 700; color: var(--text-tertiary); }
+  .latest-name { font-size: 1.1rem; font-weight: 800; }
+  .latest-cond { font-size: 0.85rem; color: var(--text-tertiary); }
+  .latest-outlook { font-size: 0.9rem; line-height: 1.7; color: var(--text-secondary); }
+  .latest-outlook b { display: inline-block; margin-right: 0.4rem; padding: 0 0.4rem; border-radius: 4px; font-size: 0.75rem; background: var(--primary-start); color: #fff; }
+  .latest-more { font-size: 0.9rem; font-weight: 700; color: var(--primary-start); }
+  .latest-hub { font-size: 0.85rem; color: var(--primary-start); }
+  .latest-all { margin: 1rem 0 0; font-weight: 700; }
+  .latest-all a { color: var(--primary-start); }
+  .hub-faq { margin-bottom: 3rem; padding: 0 1rem; }
+  .hub-faq-item { padding: 0.9rem 0; border-bottom: 1px solid var(--border-color); }
+  .hub-faq-item h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+  .hub-faq-item p { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  .hub-register { display: block; max-width: 26rem; margin: 1.5rem auto 0; padding: 0.9rem 1.2rem; border-radius: 10px; background: var(--primary-start); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+  .venue-hubs { margin-bottom: 3rem; padding: 2rem; background: var(--bg-secondary); border-radius: 16px; border: 1px solid rgba(100, 116, 139, 0.3); }
+  .venue-hubs-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 1rem; }
+  .venue-hubs-note { margin: -0.4rem 0 1rem; color: var(--text-secondary); }
+  .venue-hubs-group { margin: 1rem 0 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); }
+  .venue-hubs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .venue-hubs-list a { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid rgba(100, 116, 139, 0.4); background: var(--bg-muted); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+  .venue-hubs-list a:hover { border-color: #60a5fa; color: #60a5fa; }
+  .g1-card { display: grid; gap: 0.2rem; margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 12px; text-decoration: none; color: var(--text-primary); border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
+  .g1-card-tag { font-size: 0.75rem; font-weight: 800; color: #f59e0b; }
+  .g1-card-title { font-size: 1.15rem; font-weight: 800; }
+  .g1-card-sub { font-size: 0.85rem; color: var(--text-secondary); }
+
   .back-link { text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(100, 116, 139, 0.3); }
   .back-link a { color: #60a5fa; text-decoration: none; font-size: 1rem; margin: 0 0.5rem; }
   .back-link a:hover { color: #3b82f6; }
@@ -232,6 +339,6 @@ const pageDescription = '中央競馬（JRA）と南関競馬の無料AI予想�
   @media (max-width: 768px) {
     .page-title { font-size: 1.8rem; }
     .category-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-    .card-title { font-size: 1.5rem; }
+    .card-title { font-size: 1.35rem; }
   }
 </style>

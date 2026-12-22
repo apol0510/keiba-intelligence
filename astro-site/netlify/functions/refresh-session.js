@@ -13,7 +13,7 @@
  * 🔴 これは **認証の入口ではない**。
  *   - 有効な `ki_session` が無ければ 401。ここでログインはできない
  *   - email は **セッション由来**のみ。リクエストの中身は一切見ない
- *   - tier は **Airtable の PlanType / ExpirationDate からだけ**決める。
+ *   - tier は **Airtable の PlanType / Status / ExpirationDate からだけ**決める。
  *     `verify-magic-link` とまったく同じ関数を使う
  *   - premium を与えるのは従来どおり **Stripe の webhook** だけ。ここでは何も書かない
  *
@@ -23,10 +23,14 @@
  */
 
 import Airtable from 'airtable';
-import { planTypeToTier, applyExpiry } from '../../src/lib/auth/tiers.js';
+import { customerSessionTier } from '../../src/lib/auth/paidEntitlement.js';
 import { signSession, serializeSessionCookie } from '../../src/lib/auth/session.js';
 import { resolveEntitlement } from '../../src/lib/auth/entitlement.js';
 import { resolveSiteOrigin } from '../../src/lib/http/siteOrigin.js';
+import { readRevocation, tierForNewSession } from '../../src/lib/auth/revocation.js';
+import { escapeFormulaString } from '../../src/lib/airtable/formula.js';
+// 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
+import { redactEmails } from '../../src/lib/log/maskEmail.cjs';
 
 function isLocalHost(event) {
   const host = event?.headers?.host || '';
@@ -68,7 +72,7 @@ export async function handler(event) {
 
   try {
     const customersTable = new Airtable({ apiKey }).base(baseId)('Customers');
-    const escaped = String(ent.email).replace(/"/g, '\\"');
+    const escaped = escapeFormulaString(ent.email);
     const customers = await customersTable
       .select({ filterByFormula: `{Email} = "${escaped}"`, maxRecords: 1 })
       .firstPage();
@@ -83,11 +87,11 @@ export async function handler(event) {
     }
 
     const customer = customers[0].fields;
-    const tier = applyExpiry(
-      planTypeToTier(customer.PlanType || 'free-registered'),
-      customer.ExpirationDate || customer['有効期限'] || null,
-      nowMs,
-    );
+    // 🔴 退会直後で webhook の反映前（Airtable がまだ premium）なら有料を出さない
+    //    （docs/WITHDRAWAL_2026_10.md §4）
+    const { revocation } = await readRevocation(ent.email, { event });
+    // 🔴 verify-magic-link と同じ判定（PlanType・Status・有効期限。paidEntitlement.js）
+    const tier = tierForNewSession(customerSessionTier(customer, nowMs), revocation);
 
     if (tier === ent.tier) {
       return { statusCode: 200, headers, body: JSON.stringify({ tier, changed: false }) };
@@ -127,7 +131,7 @@ export async function handler(event) {
       body: JSON.stringify({ tier, changed: true }),
     };
   } catch (err) {
-    console.error('❌ refresh-session failed:', err && err.message);
+    console.error('❌ refresh-session failed:', redactEmails(err && err.message));
     return { statusCode: 502, headers, body: JSON.stringify({ error: 'lookup_failed' }) };
   }
 }

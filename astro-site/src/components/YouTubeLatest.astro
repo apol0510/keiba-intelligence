@@ -1,0 +1,71 @@
+---
+/**
+ * YouTubeLatest — KEIBA Intelligence の YouTube チャンネルの最新の本編を、タップで再生する小さなカード（MK 2026-12-13）。
+ *
+ * - 再生前は約 90px の帯だけ（iframe を読み込まない＝ページの速さと馬柱の位置を変えない）。
+ * - タップでその場に 16:9 の埋め込みを出して再生する。中身は中央・南関それぞれの再生リストで、新しい動画は ASE が先頭に足す
+ *   （KI 側の更新は要らない・MK 2026-12-13・MKD-0070）。
+ */
+interface Props { placement: string; category?: 'jra' | 'nankan' }
+const { placement, category = 'jra' } = Astro.props;
+const CHANNEL = 'https://www.youtube.com/@keiba-intelligence-ai';
+const COPY = {
+  jra: { list: 'PLNhvrw-IW1FE', title: '今週の重賞をAIが動画で解説', aria: '今週の重賞のAI予想を動画で見る（YouTube を再生）' },
+  nankan: { list: 'PLJ_UhZuYcyQ8', title: '南関のメインをAIが動画で解説', aria: '南関のメインレースのAI予想を動画で見る（YouTube を再生）' },
+}[category];
+const LIST = COPY.list;
+---
+<div class="ytl" data-ytl data-list={LIST} data-placement={placement}>
+  <button type="button" class="ytl-face" aria-label={COPY.aria}>
+    <span class="ytl-play" aria-hidden="true">
+      <svg viewBox="0 0 28 20" width="44" height="31"><path fill="#FF0000" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z"/><path fill="#fff" d="M11.2 14.3 18.4 10l-7.2-4.3z"/></svg>
+    </span>
+    <span class="ytl-text">
+      <span class="ytl-title">{COPY.title}</span>
+      <span class="ytl-sub">AI指数の上位馬と本命を、アイリとハヤテが紹介します</span>
+    </span>
+    <span class="ytl-go" aria-hidden="true">▶ 再生</span>
+  </button>
+  <a class="ytl-ch" href={CHANNEL} target="_blank" rel="noopener" data-youtube-link={placement}>チャンネルで全部の動画を見る →</a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ytl]').forEach((box) => {
+    const face = box.querySelector<HTMLButtonElement>('.ytl-face');
+    face?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${box.dataset.list}&autoplay=1&rel=0&playsinline=1`;
+      frame.title = 'KEIBA Intelligence AI競馬（YouTube）';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      frame.className = 'ytl-frame';
+      face.replaceWith(frame);
+      const w = window as unknown as { gtag?: (...a: unknown[]) => void };
+      w.gtag?.('event', 'youtube_embed_play', { placement: box.dataset.placement });
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .ytl { margin: 12px 0 16px; }
+  .ytl-face {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    padding: 14px 16px; border: 1px solid rgba(37, 99, 235, 0.25); border-radius: 14px;
+    background: linear-gradient(120deg, #0b1a3d 0%, #13306b 100%);
+    color: #fff; text-align: left; cursor: pointer; font: inherit;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ytl-face:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28); }
+  .ytl-play { flex-shrink: 0; display: inline-flex; }
+  .ytl-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .ytl-title { font-weight: 800; font-size: 1.02rem; line-height: 1.3; }
+  .ytl-sub { font-size: 0.8rem; opacity: 0.82; line-height: 1.4; }
+  .ytl-go { flex-shrink: 0; padding: 8px 14px; border-radius: 999px; background: #fff; color: #0b1a3d; font-weight: 800; font-size: 0.85rem; }
+  :global(.ytl-frame) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; }
+  .ytl-ch { display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: #2563eb; }
+  @media (max-width: 480px) {
+    .ytl-sub { display: none; }
+    .ytl-go { padding: 7px 11px; }
+  }
+</style>

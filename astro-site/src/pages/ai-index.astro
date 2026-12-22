@@ -1,0 +1,189 @@
+---
+/**
+ * /ai-index — 競馬AI指数とは（KEIBA Intelligence の AI 指数の説明・恒久 URL）
+ *
+ * 正本: docs/measurements/SEARCH_HUBS_2026_12.md §5（検索語「競馬ai指数」はトップが 6 位前後で表示されるがクリック 0・2026-12-10 GSC）。
+ * 中身の事実は src/utils/ownIndexKi.js（OWN_INDEX_KI_V1）と faq.astro（見られる範囲）に合わせる。
+ * 🔴 SSR ＋ CDN の durable キャッシュ（入口と同じ HUB_CACHE_HEADERS・1 時間・deploy で破棄）。prerender にすると /ai-index → /ai-index/ の 301 を
+ *    netlify.toml の rewrite で消す必要があり、末尾スラッシュなしの canonical を保つため入口と同じ配信にそろえる。
+ * 🔴 実績の数値は出さない（実績表示の固定 2026-10-19 は実績ページ側）。AI指数の値・印・買い目も出さない（有料の範囲）。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { VENUE_HUBS, hubPath, faqPageLd, applyHubCacheHeaders } from '../lib/seo/venueHubs.js';
+import { renderJsonLd } from '../lib/seo/serviceScope.js';
+import { SITE_ORIGIN } from '../lib/seo/sitemap.js';
+import { AI_INDEX_PATH } from '../lib/seo/aiIndex.js';
+
+export const prerender = false;
+
+applyHubCacheHeaders(Astro.response.headers);
+
+const title = '競馬AI指数とは｜近走重視のAI指数で中央・南関の全レースを評価';
+const description = 'KEIBA IntelligenceのAI指数は、近5走の内容・上がりの脚・コース実績をレースごとに比べて出走馬を点数で評価します。中央競馬（JRA全10場）と南関4場の全レースで毎開催日に算出。AI予想は登録なしで無料公開。';
+
+const faq = [
+  {
+    q: '競馬のAI指数とは何ですか？',
+    a: '出走馬をレースごとに比べ、勝ち負けに近い順に点数で表したものです。KEIBA IntelligenceのAI指数は、基礎となる能力評価に、近5走の内容・上がりの脚・同じ競馬場での実績を加えて算出します。点数が高い馬ほど評価が上です。',
+  },
+  {
+    q: 'AI指数はどのレースで出ていますか？',
+    a: '中央競馬（JRA全10場）と南関競馬（大井・川崎・船橋・浦和）の全レースです。開催日ごとに全頭を算出しています。',
+  },
+  {
+    q: 'AI指数は無料で見られますか？',
+    a: 'AI指数をもとにした予想（馬柱・過去走・AI短評・レース展望・展開予想）は登録なしで無料公開しています。無料会員に登録すると印（◎○▲△）も見られます。AI指数の数値・AI結論・馬単の買い目は月額プレミアムでご利用いただけます。',
+  },
+  {
+    q: 'なぜ近走を重視するのですか？',
+    a: '競走馬の状態はレースを重ねるごとに変わります。いまの調子がいちばん表れるのは直近のレースなので、近5走の着順を新しいレースほど重く数え、AI指数の中でもっとも大きな比重を置いています。',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: '無料AI予想', item: `${SITE_ORIGIN}/free-prediction` },
+        { '@type': 'ListItem', position: 3, name: '競馬AI指数とは', item: `${SITE_ORIGIN}${AI_INDEX_PATH}` },
+      ],
+    },
+    faqPageLd(faq),
+  ],
+};
+
+const nankanHubs = VENUE_HUBS.filter((h) => h.category === 'nankan');
+const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
+---
+<BaseLayout title={title} description={description} canonicalPath={AI_INDEX_PATH}>
+  <script type="application/ld+json" set:html={renderJsonLd(jsonLd)} />
+  <div class="ai-index">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <a href="/">ホーム</a><span>›</span>
+      <a href="/free-prediction">無料AI予想</a><span>›</span>
+      <span>競馬AI指数とは</span>
+    </nav>
+
+    <header class="head">
+      <p class="kicker">AI指数</p>
+      <h1>競馬AI指数とは — 近走重視で全レースの出走馬を評価</h1>
+      <p class="lead">
+        KEIBA IntelligenceのAI指数は、出走馬をレースごとに比べて点数にしたものです。
+        いまの調子が表れる<strong>近5走の内容</strong>をいちばん重く見て、<strong>上がりの脚</strong>と<strong>その競馬場での実績</strong>を加えます。
+        中央競馬（JRA全10場）と南関4場の全レースで、開催日ごとに全頭を算出しています。
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="/free-prediction/jra" data-cta="ai_index_jra">中央競馬のAI予想を見る（無料）</a>
+        <a class="btn primary" href="/free-prediction/nankan" data-cta="ai_index_nankan">南関競馬のAI予想を見る（無料）</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="how-h">
+      <h2 id="how-h">AI指数の決まり方</h2>
+      <ol class="steps">
+        <li>
+          <b>基礎となる能力評価</b>
+          <p>出走馬それぞれの能力の評価を土台にします。</p>
+        </li>
+        <li>
+          <b>近5走の内容（いちばん重い項目）</b>
+          <p>直近5走の着順を、新しいレースほど重く数えます。調子を上げている馬が上に来ます。</p>
+        </li>
+        <li>
+          <b>上がりの脚</b>
+          <p>近3走でいちばん速い上がりを比べます。最後に伸びる力のある馬を評価します。</p>
+        </li>
+        <li>
+          <b>その競馬場での実績</b>
+          <p>今回と同じ競馬場での3着以内の割合を比べます。コースが得意な馬を評価します。</p>
+        </li>
+      </ol>
+      <p class="note-text">
+        2〜4の項目は、そのレースの出走馬の中で比べます。上位の馬に加点、下位の馬に減点して、レースごとの序列をはっきりさせます。
+        使うのは開催日より前に確定した情報だけです。
+      </p>
+    </section>
+
+    <section aria-labelledby="use-h">
+      <h2 id="use-h">AI指数から生まれる予想</h2>
+      <div class="tiers">
+        <div class="tier">
+          <p class="tier-name">登録なし（無料）</p>
+          <p>全レースの馬柱・過去走・AI短評・レース展望・展開予想</p>
+        </div>
+        <div class="tier">
+          <p class="tier-name">無料会員</p>
+          <p>上に加えて、AI指数をもとにした印（◎○▲△）</p>
+        </div>
+        <div class="tier premium">
+          <p class="tier-name">月額プレミアム</p>
+          <p>AI指数の数値・AI結論・馬単の買い目（南関4場＋中央競馬）</p>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="/register" data-cta="ai_index_register">無料会員に登録する</a>
+        <a class="btn" href="/pricing" data-cta="ai_index_pricing">AI指数と馬単の買い目（月額プレミアム）</a>
+      </div>
+    </section>
+
+    <section class="links" aria-labelledby="venues-h">
+      <h2 id="venues-h">競馬場別のAI予想（無料）</h2>
+      <p class="group">南関競馬</p>
+      <ul class="venue-list">
+        {nankanHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+      </ul>
+      <p class="group">中央競馬</p>
+      <ul class="venue-list">
+        {jraHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+      </ul>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">よくある質問</h2>
+      {faq.map((f) => (
+        <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+      ))}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .ai-index { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--text-primary); }
+  .breadcrumb { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--text-tertiary); }
+  .breadcrumb a { color: var(--primary-start); text-decoration: none; }
+  .kicker { margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 800; color: #d97706; letter-spacing: 0.06em; }
+  .head h1 { font-size: 2rem; line-height: 1.35; margin: 0 0 1rem; color: var(--primary-start); }
+  .lead { margin: 0 0 1.25rem; line-height: 1.9; color: var(--text-secondary); }
+  .lead strong { color: var(--text-primary); }
+  .head { margin-bottom: 2.25rem; }
+  section { margin-bottom: 2.25rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 0.9rem; color: var(--text-primary); }
+  a { color: var(--primary-start); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .btn { display: inline-block; padding: 0.75rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 1px solid var(--border-color); background: var(--bg-card); text-align: center; }
+  .btn.primary { background: var(--primary-start); border-color: var(--primary-start); color: #fff; }
+  .steps { list-style: none; counter-reset: step; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.6rem; }
+  .steps li { counter-increment: step; position: relative; padding: 0.9rem 1rem 0.9rem 3.2rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); }
+  .steps li::before { content: counter(step); position: absolute; left: 1rem; top: 0.9rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--primary-start); color: #fff; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+  .steps b { display: block; margin-bottom: 0.25rem; }
+  .steps p { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  .note-text { margin: 0; line-height: 1.9; color: var(--text-secondary); }
+  .tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .tier { padding: 1rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); }
+  .tier.premium { border-color: rgba(245, 158, 11, 0.6); }
+  .tier-name { margin: 0 0 0.4rem; font-weight: 800; }
+  .tier p:last-child { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  .group { margin: 0.5rem 0 0.3rem; font-weight: 700; font-size: 0.9rem; color: var(--text-tertiary); }
+  .venue-list { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .faq-item { padding: 0.9rem 0; border-bottom: 1px solid var(--border-color); }
+  .faq-item h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .faq-item p { margin: 0; line-height: 1.8; color: var(--text-secondary); }
+  @media (max-width: 640px) {
+    .head h1 { font-size: 1.55rem; }
+    .tiers { grid-template-columns: 1fr; }
+    .cta-row .btn { width: 100%; }
+  }
+</style>

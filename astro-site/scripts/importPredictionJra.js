@@ -35,6 +35,8 @@ import { toComputerIndexString } from '../src/utils/computerIndexContract.js';
 
 // メインレース10点ロジック
 import { isMainRace, generateMainRaceUmatanLines } from '../src/utils/mainRaceBetting.js';
+// KI の独自指数 OWN_INDEX_KI_V1（2026-11-28 の開催から・docs/spec.md §4）
+import { applyOwnIndexToDay, publishedPt, publishedBaseIndex, publishedComputerIndex } from './lib/ownIndexImport.mjs';
 
 // データ検証関数をインポート
 import { validateJRAPrediction } from './utils/validatePrediction.js';
@@ -271,6 +273,52 @@ async function fetchRacebookPastRaces(date, category = 'jra', client) {
 }
 
 /**
+ * 会場ごとの racebook（出馬表）の有無と整合を索引にする（JRA 用）。
+ * 戻り値: Map<会場名, { date, races }>。racebook 配下が無ければ空 Map。
+ */
+export async function fetchRacebookVenueIndex(date, category = 'jra', client) {
+  const [year, month] = date.split('-');
+  const dirPath = `${category}/racebook/${year}/${month}`;
+  const index = new Map();
+  const entries = await client.listDirectory(dirPath, { ref: 'main', required: false });
+  if (!entries) return index;
+  for (const entry of entries.filter(e => e.name.startsWith(`${date}-`) && e.name.endsWith('.json'))) {
+    const rb = await client.fetchJsonFromEntry(entry, { ref: 'main', required: false });
+    if (rb === null) continue;
+    const name = rb.track || rb.venue || null;
+    if (!name) continue;
+    index.set(name, { date: rb.date ?? null, races: Array.isArray(rb.races) ? rb.races.length : 0 });
+  }
+  return index;
+}
+
+/**
+ * 【会場公開の必須条件】racebook が無い・整合しない会場は、その会場だけ公開しない（MK 決定 2026-09-30）。
+ *
+ * ⚠️ 2026-09-21: 中山が開催中止（9/22 へ順延）となり racebook は保存されなかったが、computer だけで
+ *   会場が成立し、中止の中山 12R が会員向けに公開された（keiba-data-shared-admin progress 2026-09-20）。
+ *   警告付きで出す方式にはしない。健全な他会場は継続して公開する（異常の範囲を会場単位に限定する）。
+ *
+ * @returns {{ kept: object[], excluded: Array<{ venue: string, reason: string }> }}
+ */
+export function gateVenuesByRacebook(venues, racebookIndex, date) {
+  const kept = [];
+  const excluded = [];
+  for (const v of venues) {
+    const name = v?.venue || v?.name || v?.track || null;
+    const rb = name ? racebookIndex.get(name) : undefined;
+    let reason = null;
+    if (!name) reason = 'venue_name_missing';
+    else if (!rb) reason = 'racebook_missing';
+    else if (rb.date && rb.date !== date) reason = `racebook_date_mismatch(${rb.date})`;
+    else if (rb.races === 0) reason = 'racebook_no_races';
+    if (reason) excluded.push({ venue: name ?? '(不明)', reason });
+    else kept.push(v);
+  }
+  return { kept, excluded };
+}
+
+/**
  * 予想データを取り込み（正規化 + 調整ルール適用）
  *
  * @param {string} date - 日付（YYYY-MM-DD）
@@ -301,6 +349,24 @@ export async function importPrediction(date, venue = 'jra', { client } = {}) {
     return null;
   }
 
+  // 【会場公開の必須条件】racebook が無い・整合しない会場を除外する（会場単位・他会場は継続）
+  const racebookIndex = await fetchRacebookVenueIndex(date, venue, client);
+  const candidateVenues = Array.isArray(sharedJSON.venues) ? sharedJSON.venues : [sharedJSON];
+  const { kept, excluded } = gateVenuesByRacebook(candidateVenues, racebookIndex, date);
+  for (const x of excluded) {
+    console.warn(`🛑 [VENUE-GATE] ${date} ${x.venue}: 公開しない（${x.reason}）— racebook は会場公開の必須条件`);
+  }
+  if (kept.length === 0) {
+    console.warn(`🛑 [VENUE-GATE] ${date}: racebook と整合する会場が 0 のため、この日は公開しない（除外 ${excluded.length} 会場）`);
+    return null;
+  }
+  if (excluded.length > 0) {
+    console.log(`✅ [VENUE-GATE] ${date}: 公開 ${kept.length} 会場 / 除外 ${excluded.length} 会場（${excluded.map(x => x.venue).join(', ')}）`);
+  }
+  if (Array.isArray(sharedJSON.venues)) {
+    sharedJSON = { ...sharedJSON, venues: kept, totalVenues: kept.length };
+  }
+
   // racebook pastRaces を取得してhorseDataMapを構築
   let horseDataMap = await fetchRacebookPastRaces(date, venue, client);
 
@@ -320,6 +386,7 @@ export async function importPrediction(date, venue = 'jra', { client } = {}) {
   if (sharedJSON.venues && Array.isArray(sharedJSON.venues)) {
     console.log(`⚙️  複数会場データを正規化中...`);
     const normalizedVenues = [];
+    const ownTargets = [];
 
     for (const venueData of sharedJSON.venues) {
       // 各会場のデータを正規化
@@ -332,9 +399,13 @@ export async function importPrediction(date, venue = 'jra', { client } = {}) {
 
       const normalized = normalizeAndAdjust(singleVenueData);
       normalizedVenues.push(normalized);
+      ownTargets.push({ normalized, raw: venueData });
 
       console.log(`   ✅ ${normalized.venue}: ${normalized.totalRaces}レース`);
     }
+
+    // 独自指数（2026-11-28 の開催から）: 役割を独自指数の順に付け直す（新聞の印・本紙順位は使わない）
+    await applyOwnIndexToDay(ownTargets, { date, category: venue, client });
 
     // 複数会場統合データ
     const result = {
@@ -355,6 +426,7 @@ export async function importPrediction(date, venue = 'jra', { client } = {}) {
   // 単一会場の場合（従来フォーマット）
   console.log(`⚙️  正規化 + 調整ルール適用中...`);
   const normalizedAndAdjusted = normalizeAndAdjust(sharedJSON);
+  await applyOwnIndexToDay([{ normalized: normalizedAndAdjusted, raw: sharedJSON }], { date, category: venue, client });
 
   console.log(`✅ 正規化完了`);
   console.log(`   - 開催日: ${normalizedAndAdjusted.date}`);
@@ -501,7 +573,7 @@ function convertToLegacyFormat(data, date, horseDataMap = null) {
           const horseObj = {
             horseNumber: h.number,
             horseName: h.name,
-            pt: h.displayScore || h.rawScore || 70, // ptフィールド
+            pt: publishedPt(h, h.displayScore || h.rawScore || 70), // ptフィールド。独自指数がある開催は 独自指数 + 70
             role: h.role, // roleをそのまま保持（JRAのassignmentをそのまま使用）
             jockey: h.jockey || h.kisyu || '', // 騎手
             trainer: h.trainer || h.kyusya || '', // 厩舎
@@ -521,7 +593,9 @@ function convertToLegacyFormat(data, date, horseDataMap = null) {
               if (rbInfo.sire) horseObj.sire = rbInfo.sire;
               if (rbInfo.predictedOdds != null) horseObj.predictedOdds = rbInfo.predictedOdds;
               // 契約外値は注入しない（既存 horseObj 側の値も上書きしない）
-              if (toComputerIndexString(rbInfo.computerIndex) != null) horseObj.computerIndex = toComputerIndexString(rbInfo.computerIndex);
+              // 独自指数の開催は指数そのものを出さない（独自指数の無い馬も・基礎指数の列は baseIndex）
+              const ci = publishedComputerIndex(date, toComputerIndexString(rbInfo.computerIndex));
+              if (ci != null) horseObj.computerIndex = ci;
             }
           }
           // 過去走データ: racebook由来(_pastRaces) > horseDataMap
@@ -549,6 +623,8 @@ function convertToLegacyFormat(data, date, horseDataMap = null) {
           }
           if (h._predictedOdds) horseObj.predictedOdds = h._predictedOdds;
           if (h._sire) horseObj.sire = h._sire;
+          // 基礎指数の列（独自指数の表示値・評価対象外の馬も同じ配点で点を付けた独自指数）。独自指数のある開催だけ
+          if (publishedBaseIndex(h) != null) horseObj.baseIndex = publishedBaseIndex(h);
           return horseObj;
         })
         .sort((a, b) => {

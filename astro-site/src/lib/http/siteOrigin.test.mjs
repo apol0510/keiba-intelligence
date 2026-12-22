@@ -112,9 +112,22 @@ describe('Stripe 関数が共有ポリシーを使っている', () => {
     assert.match(src, /line_items: \[\{ price: priceId, quantity: 1 \}\]/);
     assert.match(src, /customer_email: ent\.email/);
     // ki_price_id はサーバー側で確定した Price ID（2026-09-02 追加）
-    assert.match(src, /metadata: \{ ki_plan: plan\.id, ki_email: ent\.email, ki_price_id: priceId \}/);
+    // ki_entry は計測専用の固定列挙値（checkoutEntry.js・CHECKOUT_ATTRIBUTION_2026_10.md）。課金条件ではない
+    assert.match(src, /metadata: \{ ki_plan: plan\.id, ki_email: ent\.email, ki_price_id: priceId, \.\.\.entry \}/);
     assert.match(src, /login_required/);
     const portal = read('netlify/functions/stripe-portal.js');
     assert.match(portal, /if \(!ent\.authenticated \|\| !ent\.email\)/);
+  });
+});
+
+describe('robots.txt の Sitemap は本番の独自ドメイン（2026-10-19）', () => {
+  // 旧ホスト（*.netlify.app）を指していた。301 で本番へ転送されるが、検索エンジンへは
+  // 正の URL を直接示す。astro.config.mjs の `site`・sitemap.xml.js の baseUrl と同じ origin。
+  test('Sitemap 行は DEFAULT_SITE_ORIGIN/sitemap.xml だけ', () => {
+    const robots = read('public/robots.txt');
+    const lines = robots.split('\n').filter((l) => /^sitemap:/i.test(l.trim()));
+    assert.deepEqual(lines.map((l) => l.trim()), [`Sitemap: ${DEFAULT_SITE_ORIGIN}/sitemap.xml`]);
+    assert.doesNotMatch(robots, /netlify\.app/);
+    assert.match(read('astro.config.mjs'), new RegExp(`site: '${DEFAULT_SITE_ORIGIN.replace(/\./g, '\\.')}'`));
   });
 });

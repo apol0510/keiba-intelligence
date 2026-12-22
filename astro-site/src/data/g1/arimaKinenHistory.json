@@ -1,0 +1,84 @@
+{
+  "schema": "ki.g1.arimaKinenHistory.v1",
+  "race": {
+    "name": "有馬記念",
+    "venue": "中山",
+    "surface": "芝",
+    "distance": 2500
+  },
+  "source": "JRA 公式の競走成績（src/data/horseHistories/jra・source=jra-official）",
+  "rows": [
+    {
+      "year": 2025,
+      "date": "2025-12-28",
+      "winner": "ミュージアムマイル",
+      "second": "コスモキュランダ",
+      "winnerPopularity": 3,
+      "jockey": "C.デムーロ",
+      "time": "2:31.5",
+      "trackCondition": "良",
+      "entryCount": 16,
+      "source": "jra-official"
+    },
+    {
+      "year": 2024,
+      "date": "2024-12-22",
+      "winner": "レガレイラ",
+      "second": "シャフリヤール",
+      "winnerPopularity": 5,
+      "jockey": "戸崎 圭太",
+      "time": "2:31.8",
+      "trackCondition": "良",
+      "entryCount": 15,
+      "source": "jra-official"
+    },
+    {
+      "year": 2023,
+      "date": "2023-12-24",
+      "winner": "ドウデュース",
+      "second": "スターズオンアース",
+      "winnerPopularity": 2,
+      "jockey": "武 豊",
+      "time": "2:30.9",
+      "trackCondition": "良",
+      "entryCount": 16,
+      "source": "jra-official"
+    },
+    {
+      "year": 2022,
+      "date": "2022-12-25",
+      "winner": "イクイノックス",
+      "second": "ボルドグフーシュ",
+      "winnerPopularity": 1,
+      "jockey": "C.ルメール",
+      "time": "2:32.4",
+      "trackCondition": "良",
+      "entryCount": 16,
+      "source": "jra-official"
+    },
+    {
+      "year": 2021,
+      "date": "2021-12-26",
+      "winner": "エフフォーリア",
+      "second": "ディープボンド",
+      "winnerPopularity": 1,
+      "jockey": "横山 武史",
+      "time": "2:32.0",
+      "trackCondition": "良",
+      "entryCount": 16,
+      "source": "jra-official"
+    },
+    {
+      "year": 2020,
+      "date": "2020-12-27",
+      "winner": "クロノジェネシス",
+      "second": "サラキア",
+      "winnerPopularity": 1,
+      "jockey": "北村 友一",
+      "time": "2:35.0",
+      "trackCondition": "良",
+      "entryCount": 16,
+      "source": "jra-official"
+    }
+  ]
+}

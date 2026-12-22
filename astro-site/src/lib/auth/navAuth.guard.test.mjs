@@ -37,7 +37,7 @@ describe('ナビのログイン表示', () => {
     assert.match(layout, /action="\/\.netlify\/functions\/logout"[\s\S]{0,80}data-auth-in/);
     // サーバー描画でも初期状態を合わせる
     assert.match(layout, /data-auth=\{navAuthed \? 'in' : 'out'\}/);
-    assert.match(layout, /entitlementFromAstro\(Astro\)/);
+    assert.match(layout, /await checkedEntitlementFromAstro\(Astro\)/);
   });
 
   test('🔴 ログイン中に「無料会員登録」を出し続けない', () => {
@@ -142,3 +142,7 @@ test('🔴 モバイルメニューが閉じる契機を減らさない', () => 
   // 閉じたらインラインスタイルを残さない
   assert.match(layout, /navLinks\.removeAttribute\(['"]style['"]\)/, 'インラインスタイルが残る');
 });
+
+// ログイン画面・帯の案内（docs/measurements/LOGIN_GUIDANCE_2026_10.md）。
+// test:auth に載せるため、ここから読み込む（package.json の build 行は変えない）。
+import './loginGuidance.guard.test.mjs';

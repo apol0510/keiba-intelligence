@@ -17,6 +17,7 @@
 > | 予想画面の表示仕様 | `docs/INTELLIGENCE_DISPLAY_SPEC.md` / `docs/ui-cross-plan-regression-policy.md` | 参照のみ |
 > | 2026-08 大改修（無料開放 / 新聞レイアウト / 文章化 / Stripe / KMA / デザイン） | **`docs/RENEWAL_2026_08.md`** | 本書の下位正本。改修範囲についてのみ正本 |
 > | 会員継続制度（継続価格ロック / KIリワード / 会員ランク / プレゼント） | **`docs/MEMBERSHIP_REWARDS.md`** | 本書の下位正本。制度についてのみ正本。移行案は `docs/MEMBERSHIP_DATA_MIGRATION.md` |
+> | 退会・解約（Stripe 月額。即時退会のみ・予約停止なし・ポータル解約なし） | **`docs/WITHDRAWAL_2026_10.md`** | 本書の下位正本（2026-10-06 MK 確定） |
 > | 初期設計（2026-01-09 時点） | `DESIGN.md` | **歴史的資料**。決済・自動化スタック等は現状と乖離あり。現行仕様の根拠に使わない |
 >
 > 本書は上記ドメイン文書を **置き換えない**。ドメインの詳細は各正本を読むこと。
@@ -82,8 +83,11 @@
   （`docs/MEMBERSHIP_REWARDS.md` §1）。
 - **リワードの換金・出金・譲渡**: 実装しない。KIリワードは現金・預金ではない（同 §3.3 / §8 L-8）。
 - **決済処理そのもの**: カード情報の保持・与信・請求の実行・請求額の決定は **Stripe が行う**。
-  本リポジトリが持つのは Checkout の開始 / webhook の受信 / Customer Portal への誘導 / 価格の表示のみ
-  （`netlify/functions/stripe-*.js`）。
+  本リポジトリが持つのは Checkout の開始 / webhook の受信 / Customer Portal への誘導（カード変更・請求履歴のみ）/
+  マイページからの退会（即時終了）/ 価格の表示のみ（`netlify/functions/stripe-*.js`）。
+  🔴 **退会は即時のみ**（2026-10-06 MK 確定）: 期間末解約・予約停止・予約取り消し・ポータルからの解約は提供しない。
+  退会確定で Stripe 契約を即時終了し、残り期間があっても有料権限を即時に止める（全端末）。既存の予約停止契約は変更しない。
+  正本は `docs/WITHDRAWAL_2026_10.md`。
   🔴 **請求額の正本は Stripe の Price**。`src/lib/billing/plans.js` の金額は **表示用**であり、
   Checkout へは Price ID だけを送る（`unit_amount` をコードから送らない）。
   正本は `docs/RENEWAL_2026_08.md` §6。
@@ -152,8 +156,15 @@ GitHub Actions ──▶ main への commit ──▶ Netlify build（npm run bu
 
 ### 予想ロジック（要点のみ・詳細は各実装とドキュメント）
 
-- `normalizePrediction.js`: `COMPI_THRESHOLD = 45` によるコンピ指数ベースの役割判定。
-- `adjustPrediction.js`: 元データの印をそのまま使わず `customScore = 印1×4 + 印2×3 + 印3×2 + 印4×1` を算出（著作権対応）。
+- **独自指数 OWN_INDEX_KI_V1（2026-11-28 の開催から・MK 2026-11-26 指示・decisions.md 2026-11-26）**: `src/utils/ownIndexKi.js` ＋ 取込の `scripts/lib/ownIndexImport.mjs`。
+  独自指数 = 指数（45 以上を評価）＋ 独自評価の点。KI は**近 5 走重視**: 近走（近 5 走の重み付き着順）×2・上がり（近 3 走の最速）×1・コース（同じ競馬場の 3 着以内率）×1（`src/utils/ownIndex.js` `SITE_WEIGHTS.KI`）。各項目でレース内上位 3 分の 1 が +重み・下位 3 分の 1 が −重み（点は −4〜+4）。
+  印・役割はこの順（独自指数 → 指数 → 馬番）。新聞の印・本紙順位は使わない。
+  公開: AI指数（pt）= 表示値 + 70（表示値 = round(1.15 × 独自指数 − 20)・順位を変えない）・基礎指数の列 = 同じ表示値（`baseIndex`・全頭。評価対象外〔指数 45 未満・役割「無」〕の馬も同じ配点で評価馬の境と比べて点を付けた独自指数・2026-11-29 改訂）。指数そのもの（`computerIndex`）は出さない。
+  サイトごとに重みを変える（AK・HIBI・NANKAN PICKS と最終の印・役割・買い目を同じにしない・MK 2026-11-26・AK docs/PREDICTION_LOGIC.md の共通化ルール）。
+  買い目の作り方（`mainRaceBetting.js`・通常レースの本命軸 / 対抗軸）と、相手を選ぶときの同じ役割内の順（指数の高い順）は変えない。
+  騎手成績を読めない回は従来の順のまま（fail-closed・`[OWN-INDEX] stats_unavailable`）。開催日より前の予想・実績は書き換えない。
+- `normalizePrediction.js`: `COMPI_THRESHOLD = 45` によるコンピ指数ベースの役割判定（2026-11-27 までの開催。以後は独自指数で付け直す）。
+- `adjustPrediction.js`: 元データの印をそのまま使わず `customScore = 印1×4 + 印2×3 + 印3×2 + 印4×1` を算出（2026-11-27 までの開催）。
 - `featureScores.js`: Speed Index / Stamina Rating / Form Trend / Track Compatibility / Distance Fitness / Jockey Factor を実データから算出。
 - 馬単 F3 方向ルール（メイン: `reverseTopK=0` 一方向5点 / 通常: `reverseTopK=3`）— **正本は `BET_POINT_LOGIC.md`**。
 
@@ -165,7 +176,7 @@ GitHub Actions ──▶ main への commit ──▶ Netlify build（npm run bu
 | `keiba-data-shared-admin` | `repository_dispatch` の送出元 | `.github/workflows/*-on-dispatch.yml` |
 | Netlify（Pro, Functions, Blobs） | ホスティング・SSR・セッション | `netlify.toml`, `@astrojs/netlify` |
 | Airtable | 顧客・会員管理 | `airtable` パッケージ / Netlify Functions |
-| SendGrid（Mail + Marketing Campaigns） | 認証メール・メルマガ・アラート | `@sendgrid/mail` / `send-*.js` |
+| SendGrid（Mail） | 認証メール・メルマガ・アラート | `@sendgrid/mail` / `send-*.js` |
 | Google Gemini | チャットボット・レース解説 | `@google/generative-ai` / `gemini-*.js` |
 
 ### 主な依存パッケージ（`astro-site/package.json`）
@@ -177,7 +188,7 @@ devDependency: `netlify-cli ^23.5.0`。Node は `netlify.toml` で `NODE_VERSION
 ### シークレット・環境変数（**名前のみ。値は記載しない**）
 
 - GitHub Actions secrets: `KEIBA_DATA_SHARED_TOKEN`, `GITHUB_TOKEN`, `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `ALERT_EMAIL`
-- ランタイム（Netlify 環境変数）: `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`, `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `ALERT_EMAIL`, `GEMINI_API_KEY`, `SENDGRID_CUSTOM_FIELD_INTELLIGENCE`, `ADMIN_EMAIL(S)`, `ALERT_ENDPOINT`
+- ランタイム（Netlify 環境変数）: `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`, `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `ALERT_EMAIL`, `GEMINI_API_KEY`, `ADMIN_EMAIL(S)`, `ALERT_ENDPOINT`
 - `KEIBA_DATA_SHARED_TOKEN` が **唯一の正式トークン**。旧 fallback（`GITHUB_TOKEN_KEIBA_DATA_SHARED` / `GITHUB_TOKEN`）は廃止済み（`sharedFetch.mjs`）。
 - `.env.example` は **存在しない**（証拠未確認のため新設の要否は未確定）。
 
@@ -192,6 +203,8 @@ devDependency: `netlify-cli ^23.5.0`。Node は `netlify.toml` で `NODE_VERSION
 3. **買い目・回収率フィールド契約**
    `betPointsPerRace` / `betAmount` / `totalPayout` / `returnRate` / `race.betType` / `race.betPoints`。
    恒等式 `returnRate = totalPayout / betAmount × 100` は `scripts/umatanHit.test.mjs` が検証する。
+   日別・最新の開催日に表示する回収率は **月間累積回収率**（月初からその開催日までの `totalPayout` 合計 ÷ `betAmount` 合計 × 100。最新の日＝月間回収率。
+   `src/lib/stats/monthToDateRecovery.js`・MK 2026-12-09・`docs/decisions.md` 同日）。日別カードに日別の配当は出さない。
 4. **的中判定の単一源**
    `checkUmatanHit` は `importResults.js` と `importResultsJra.js` の両方から共通利用する。判定ロジックを複製・分岐しない。
 5. **URL 契約**
@@ -308,6 +321,14 @@ devDependency: `netlify-cli ^23.5.0`。Node は `netlify.toml` で `NODE_VERSION
 **スコープ・tier 定義・完成条件の正本は [`docs/RENEWAL_2026_08.md`](./RENEWAL_2026_08.md)。**
 本書ではその内容を重複させない。§6 Contracts / §10 Prohibited Changes は改修中も有効であり、
 改修が既存契約を変更することはない（同書 §12）。
+
+## 10.6 検索・AI 向けの無料とプレミアムの説明（2026-11-05 MK 確定）
+
+- 目的は「完全無料」という誤認の解消。「一部有料」を必要以上に強調しない。
+- 主役は無料予想・AI 分析の魅力。プレミアムは自然な説明にとどめ、詳細は `/pricing` で案内する。
+- title・description・構造化データでも、有料であることを過度に前面へ出さない。
+- 料金、会員権利、実績表示、無料登録導線は変えない。
+- 文面の単一源は `astro-site/src/lib/seo/serviceScope.js`。経緯は `docs/decisions.md`、測定は `docs/measurements/AI_SEARCH_2026_11.md`。
 
 ## 11. Known Unknowns
 

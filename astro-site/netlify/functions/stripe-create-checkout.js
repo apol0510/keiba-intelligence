@@ -9,13 +9,17 @@
  *     クライアントが送ってきた email を信用しない（他人のプランを買い替えられないため）。
  *   - 秘密鍵 / Price ID が未設定なら **503**（推測で課金しない）
  *   - metadata に `ki_plan` と `ki_email` を入れ、webhook 側で tier を復元する
+ *   - `ki_entry`（new|free|pending|lapsed|withdrawn の固定値・計測専用）は分類できたときだけ足す
  *   - Stripe のエラー内容を呼び出し元へ返さない
+ *   - 🔴 同じ email に有効な Stripe 契約（active / trialing / past_due）があれば **409**（二重契約・二重課金の防止）。
+ *     確認できないときは作らない（502・fail-closed）。支払いの確認・カード変更はお支払い管理（stripe-portal）へ
  */
 
 import Stripe from 'stripe';
 import { planById, priceIdFor, hasStripeSecret, STRIPE_ENV } from '../../src/lib/billing/plans.js';
 import { resolveSiteOrigin, normalizeSiteOrigin } from '../../src/lib/http/siteOrigin.js';
 import { resolveEntitlement } from '../../src/lib/auth/entitlement.js';
+import { checkoutEntryOf, entryMetadata, readEntryFields } from '../../src/lib/billing/checkoutEntry.js';
 
 const ALLOWED_ORIGINS = [
   'https://keiba-intelligence.jp',
@@ -36,6 +40,34 @@ const ALLOWED_ORIGINS = [
  */
 function siteBase(event) {
   return resolveSiteOrigin(event.headers);
+}
+
+/** 二重契約とみなす Stripe の subscription 状態（past_due は再試行中＝まだ請求が続く）。 */
+const LIVE_SUBSCRIPTION_STATUSES = new Set(['active', 'trialing', 'past_due']);
+
+/** 同じ email の Stripe 顧客に有効な契約があるか（読み取りのみ）。 */
+export async function hasLiveSubscription(stripe, email) {
+  const customers = await stripe.customers.list({ email, limit: 10 });
+  for (const c of customers?.data || []) {
+    const subs = await stripe.subscriptions.list({ customer: c.id, status: 'all', limit: 20 });
+    if ((subs?.data || []).some((sub) => LIVE_SUBSCRIPTION_STATUSES.has(sub.status))) return true;
+  }
+  return false;
+}
+
+/**
+ * 決済画面にプロモーションコードの入力欄を出すか（KAO d66ce8e3）。
+ * 使えるコードが 1 件も無いのに入力欄だけがあると、コードを探して離れるきっかけになるので出さない。
+ * 有効なコードを Stripe で作れば、変更なしで入力欄が出る。確認できないときは従来どおり出す（申込は止めない）。
+ */
+export async function hasActivePromotionCode(stripe) {
+  try {
+    const codes = await stripe.promotionCodes.list({ active: true, limit: 1 }, { timeout: 3000, maxNetworkRetries: 0 });
+    return (codes?.data || []).length > 0;
+  } catch {
+    console.error('❌ stripe checkout: promotion code lookup failed (field kept)');
+    return true;
+  }
 }
 
 export async function handler(event) {
@@ -90,6 +122,28 @@ export async function handler(event) {
   const base = siteBase(event);
   const stripe = new Stripe(process.env[STRIPE_ENV.SECRET_KEY]);
 
+  // ── 二重契約の防止 ──
+  try {
+    if (await hasLiveSubscription(stripe, ent.email)) {
+      return { statusCode: 409, headers, body: JSON.stringify({ error: 'already_subscribed' }) };
+    }
+  } catch {
+    console.error('❌ stripe checkout: existing subscription check failed');
+    return { statusCode: 502, headers, body: JSON.stringify({ error: 'checkout_unavailable' }) };
+  }
+
+  // ── 申込元の分類（計測専用・docs/measurements/CHECKOUT_ATTRIBUTION_2026_10.md） ──
+  // 🔴 セッションの email で顧客レコードを読む（読み取りのみ）。値は固定の列挙値だけ。
+  //    読めない・分類できないときは付けない。失敗しても Checkout は止めない。課金・権限には使わない。
+  let entry = {};
+  const promotionCodes = hasActivePromotionCode(stripe);
+  try {
+    const nowMs = Date.now();
+    entry = entryMetadata(checkoutEntryOf(await readEntryFields({ email: ent.email, env: process.env }), nowMs));
+  } catch {
+    entry = {};
+  }
+
   try {
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
@@ -97,7 +151,7 @@ export async function handler(event) {
       // 🔴 email はサーバー側セッション由来のものだけを使う
       customer_email: ent.email,
       client_reference_id: ent.email,
-      allow_promotion_codes: true,
+      ...((await promotionCodes) ? { allow_promotion_codes: true } : {}),
       success_url: `${base}/mypage?checkout=success`,
       cancel_url: `${base}/pricing?checkout=cancelled`,
       // 🔴 `ki_price_id` は **サーバー側で env から確定した Price ID**（priceIdFor）。
@@ -106,9 +160,9 @@ export async function handler(event) {
       //    Stripe の webhook ペイロードは `line_items` を既定で展開しないため、
       //    metadata に入れておかないと **Price ID が取れず契約価格が保存されない**
       //    （2026-09-02 の Test Mode E2E で実際に空のまま通過した）。
-      metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId },
+      metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId, ...entry },
       subscription_data: {
-        metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId },
+        metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId, ...entry },
       },
     });
 

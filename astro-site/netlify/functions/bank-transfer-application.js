@@ -3,6 +3,17 @@
  * プロプラン (¥4,980/月、¥49,800/年) の銀行振込申請を受け付け、確認メールを送信
  */
 
+// 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
+const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
+
+/** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
+async function mirrorWrite(url, method, res) {
+  try {
+    const { mirrorFetchResponse } = await import('../../src/lib/ops/airtableMirror.js');
+    await mirrorFetchResponse(url, { method }, res);
+  } catch { /* 写せなくても本体は続ける */ }
+}
+
 exports.handler = async (event, context) => {
   // CORS設定（セキュリティ強化：特定ドメインのみ許可）
   const allowedOrigins = [
@@ -84,6 +95,16 @@ exports.handler = async (event, context) => {
       };
     }
 
+    // 🔴 email の形式検証（式インジェクション対策・registry 5a5dd591）。メール送信・Airtable より前に止める
+    const { escapeFormulaString, isValidEmail } = await import('../../src/lib/airtable/formula.js');
+    if (!isValidEmail(email)) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: '有効なメールアドレスを入力してください' })
+      };
+    }
+
     // 日本時間表示用
     const japanTime = new Date(timestamp).toLocaleString('ja-JP', {
       timeZone: 'Asia/Tokyo',
@@ -103,6 +124,74 @@ exports.handler = async (event, context) => {
     if (!SENDGRID_API_KEY) {
       throw new Error('SendGrid API key not configured');
     }
+
+    // ========================================
+    // 既存顧客の照会（読み取りのみ・メール送信より前）
+    // ========================================
+    /*
+     * 🔴 **未認証のフォーム送信で既存顧客のレコードを書き換えない**（registry 65c799ef・2026-10-19）。
+     *
+     *    このフォームは本人確認をしない。以前は送信された email が既存顧客と一致すると
+     *    Name / Plan / PlanType / Status を pending へ上書きしていたため、
+     *    有料会員のアドレスを知っていれば誰でもその会員を無料へ落とせた
+     *    （有料の閲覧権は Status ∈ {active, payment_failed} が条件・KI #162）。
+     *    pending → active の Automation（入金確認メール）を誤って動かす恐れもあった。
+     *
+     *    既存顧客の場合は **Customers を一切更新しない**。申込は管理者メールに
+     *    「既存顧客・レコード未変更」と明記して届け、入金と本人を確認した運営が手動で更新する。
+     *    照会に失敗したときも既存顧客の可能性を否定できないので **書き込まない（fail-closed）**。
+     *
+     * 🔴 応答・申請者向けメールは既存 / 新規で**変えない**（アカウントの存在を推測させない）。
+     */
+    const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
+    const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
+    /** 'new' | 'existing' | 'lookup_failed' | 'not_configured' */
+    let customerLookup = 'not_configured';
+    let existingRecordId = null;
+
+    if (!AIRTABLE_API_KEY || !AIRTABLE_BASE_ID) {
+      console.warn('⚠️ Airtable credentials not configured, skipping registration');
+    } else {
+      try {
+        const searchFormula = `{Email} = "${escapeFormulaString(email)}"`;
+        const searchUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers?filterByFormula=${encodeURIComponent(searchFormula)}`;
+
+        const searchResponse = await fetch(searchUrl, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!searchResponse.ok) {
+          throw new Error(`Airtable search failed: ${searchResponse.status}`);
+        }
+
+        const searchData = await searchResponse.json();
+        const existingRecords = Array.isArray(searchData && searchData.records) ? searchData.records : null;
+        if (existingRecords === null) {
+          throw new Error('Airtable search returned an unexpected shape');
+        }
+        if (existingRecords.length > 0) {
+          customerLookup = 'existing';
+          existingRecordId = existingRecords[0].id || null;
+        } else {
+          customerLookup = 'new';
+        }
+      } catch (lookupError) {
+        customerLookup = 'lookup_failed';
+        console.error('❌ Airtable customer lookup error:', redactEmails(lookupError));
+      }
+    }
+
+    // 管理者向け: 顧客レコードの扱い（申請者向けメール・応答には出さない）
+    const adminCustomerNote = {
+      new: '新規の申込として、入金確認の画面に「入金待ち」で登録します。',
+      existing: '🔴 このメールアドレスには既存の顧客レコードがあります。フォームは本人確認をしないため、顧客レコード（Status / プラン / 氏名 / 有効期限）は自動では変更していません。入金と申込者本人を確認したうえで、入金確認の画面でメールアドレスを検索し、「入金を確認した」を押してください。',
+      lookup_failed: '🔴 会員台帳の照会に失敗したため、顧客レコードは登録・変更していません。手動で確認・登録してください。',
+      not_configured: 'Airtable が未設定のため、顧客レコードは登録していません。',
+    }[customerLookup];
 
     // 管理者向けメール内容
     const adminEmailData = {
@@ -180,11 +269,16 @@ exports.handler = async (event, context) => {
     </div>
 
     <div class="alert">
+      <h4 style="margin: 0 0 10px 0; color: #92400e;">🗂 顧客レコード</h4>
+      <p style="margin: 0; color: #78350f;">${adminCustomerNote}</p>
+    </div>
+
+    <div class="alert">
       <h4 style="margin: 0 0 10px 0; color: #92400e;">⚠️ 対応必要事項</h4>
       <ol style="margin: 0; padding-left: 20px; color: #78350f;">
         <li>振込確認（PayPay銀行 本店営業部 普通 8307337）</li>
-        <li>入金確認後、${email} へアクセス情報を送信</li>
-        <li>Airtableに顧客情報を登録（${productName}）</li>
+        <li><a href="https://keiba-intelligence.jp/admin/payments">入金確認の画面</a>で「入金を確認した」を押す（会員の有効化と、${email} へのログイン案内のメールまで自動で行います）</li>
+        <li>画面の管理キーが手元にないときは、これまでどおり Airtable の Customers で Status を active にする（ログイン案内のメールは自動で届きます）</li>
       </ol>
     </div>
 
@@ -323,7 +417,7 @@ exports.handler = async (event, context) => {
 
     if (!adminResponse.ok) {
       const errorText = await adminResponse.text();
-      console.error('SendGrid admin email error:', errorText);
+      console.error('SendGrid admin email error:', redactEmails(errorText));
       throw new Error(`Failed to send admin email: ${adminResponse.status}`);
     }
 
@@ -339,177 +433,73 @@ exports.handler = async (event, context) => {
 
     if (!userResponse.ok) {
       const errorText = await userResponse.text();
-      console.error('SendGrid user email error:', errorText);
+      console.error('SendGrid user email error:', redactEmails(errorText));
       throw new Error(`Failed to send user email: ${userResponse.status}`);
     }
 
     // ========================================
-    // Airtable登録
+    // Airtable登録（新規のみ）
     // ========================================
     try {
-      const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
-      const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
-
-      if (!AIRTABLE_API_KEY || !AIRTABLE_BASE_ID) {
-        console.warn('⚠️ Airtable credentials not configured, skipping registration');
-      } else {
+      if (customerLookup === 'new') {
         // 🔴 2026-08-30: 銀行振込は年払い 1 本のみ。
         //    ライト（南関のみ）・月払い・買い切りは廃止したため分岐を持たない。
         //    会場で分ける概念も廃止したので VenueAccess は書かない。
         const planName = 'pro';
         const planTypeMapped = 'pro';
 
-        // 既存顧客チェック
-        const searchFormula = `{Email} = "${email}"`;
-        const searchUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers?filterByFormula=${encodeURIComponent(searchFormula)}`;
+        // 新規顧客 - Create
+        const createUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers`;
 
-        const searchResponse = await fetch(searchUrl, {
-          method: 'GET',
+        const createPayload = {
+          fields: {
+            'Email': email,
+            'Name': fullName,
+            'Plan': planName,
+            'PlanType': planTypeMapped,
+            'plan_type': planType,
+            'Status': 'pending',
+            'PaymentMethod': 'Bank Transfer',
+            'PaymentEmailSent': false,
+            'AccessEnabled': false,
+            'Source': 'keiba-intelligence'
+          }
+        };
+
+        // 🔴 アドレスはマスク、氏名は出さない（値の有無だけ）
+        console.log('📤 Airtable create payload:', JSON.stringify({
+          fields: { ...createPayload.fields, Email: maskEmail(email), Name: fullName ? '[redacted]' : '' }
+        }, null, 2));
+
+        const createResponse = await fetch(createUrl, {
+          method: 'POST',
           headers: {
             'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
-          }
+          },
+          body: JSON.stringify(createPayload)
         });
+        await mirrorWrite(createUrl, 'POST', createResponse);
 
-        if (!searchResponse.ok) {
-          throw new Error(`Airtable search failed: ${searchResponse.status}`);
+        if (!createResponse.ok) {
+          const errorText = await createResponse.text();
+          console.error('❌ Airtable create error details:', redactEmails(errorText));
+          throw new Error(`Airtable create failed: ${createResponse.status} - ${errorText}`);
         }
 
-        const searchData = await searchResponse.json();
-        const existingRecords = searchData.records || [];
-
-        if (existingRecords.length > 0) {
-          // 既存顧客 - Update
-          const recordId = existingRecords[0].id;
-          const updateUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers/${recordId}`;
-
-          const updatePayload = {
-            fields: {
-              'Name': fullName,
-              'Plan': planName,
-              'PlanType': planTypeMapped,
-              'plan_type': planType,
-              'Status': 'pending',
-              'PaymentMethod': 'Bank Transfer',
-              'PaymentEmailSent': false,
-              'Source': 'keiba-intelligence'
-            }
-          };
-
-          const updateResponse = await fetch(updateUrl, {
-            method: 'PATCH',
-            headers: {
-              'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(updatePayload)
-          });
-
-          if (!updateResponse.ok) {
-            const errorText = await updateResponse.text();
-            console.error('❌ Airtable update error details:', errorText);
-            throw new Error(`Airtable update failed: ${updateResponse.status} - ${errorText}`);
-          }
-
-          console.log('✅ Airtable updated (existing customer):', email);
-        } else {
-          // 新規顧客 - Create
-          const createUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers`;
-
-          const createPayload = {
-            fields: {
-              'Email': email,
-              'Name': fullName,
-              'Plan': planName,
-              'PlanType': planTypeMapped,
-              'plan_type': planType,
-              'Status': 'pending',
-              'PaymentMethod': 'Bank Transfer',
-              'PaymentEmailSent': false,
-              'AccessEnabled': false,
-              'Source': 'keiba-intelligence'
-            }
-          };
-
-          console.log('📤 Airtable create payload:', JSON.stringify(createPayload, null, 2));
-
-          const createResponse = await fetch(createUrl, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(createPayload)
-          });
-
-          if (!createResponse.ok) {
-            const errorText = await createResponse.text();
-            console.error('❌ Airtable create error details:', errorText);
-            throw new Error(`Airtable create failed: ${createResponse.status} - ${errorText}`);
-          }
-
-          console.log('✅ Airtable created (new customer):', email);
-        }
+        console.log('✅ Airtable created (new customer):', maskEmail(email));
+      } else if (customerLookup === 'existing') {
+        // 🔴 既存顧客は更新しない（registry 65c799ef）。運営が入金・本人確認後に手動で更新する
+        console.log('ℹ️ Existing customer: record not modified by unauthenticated application:', existingRecordId);
       }
     } catch (airtableError) {
-      console.error('❌ Airtable registration error:', airtableError);
+      console.error('❌ Airtable registration error:', redactEmails(airtableError));
       // Airtableエラーでも処理は続行（メール送信は成功しているため）
     }
 
-    // ========================================
-    // SendGrid Marketing Campaigns読者登録
-    // ========================================
-    try {
-      const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
-      const CUSTOM_FIELD_INTELLIGENCE = process.env.SENDGRID_CUSTOM_FIELD_INTELLIGENCE || 'e2_T';  // デフォルト値
-
-      if (!SENDGRID_API_KEY) {
-        console.warn('⚠️ SendGrid API key not configured, skipping Marketing Campaigns registration');
-      } else {
-        // SendGrid Marketing Campaigns API v3: Add or Update Contact
-        // PUT /v3/marketing/contacts (upsert: 既存コンタクトは自動更新)
-        const url = 'https://api.sendgrid.com/v3/marketing/contacts';
-        const payload = {
-          contacts: [
-            {
-              email: email,
-              first_name: fullName.split(' ')[0] || fullName,  // 姓名分割（スペース区切り）
-              last_name: fullName.split(' ')[1] || '',
-              custom_fields: {
-                [CUSTOM_FIELD_INTELLIGENCE]: 'true'  // カスタムフィールド: registered_intelligence = 'true'
-              }
-            }
-          ]
-        };
-
-        console.log('📧 SendGrid Marketing Campaigns: Registering contact:', email);
-
-        const response = await fetch(url, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${SENDGRID_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('❌ SendGrid Marketing Campaigns error:', response.status, errorText);
-          throw new Error(`SendGrid Marketing Campaigns error: ${response.status} - ${errorText}`);
-        }
-
-        const result = await response.json();
-        console.log('✅ SendGrid Marketing Campaigns registered:', email);
-      }
-    } catch (sendGridMarketingError) {
-      console.error('❌ SendGrid Marketing Campaigns registration error:', sendGridMarketingError);
-      // SendGridエラーでも処理は続行（メール送信・Airtable登録は成功しているため）
-    }
-
+    // 🔴 アドレスはマスク、氏名は出さない
     console.log('✅ Bank transfer application submitted:', {
-      email,
-      fullName,
+      email: maskEmail(email),
       transferDate,
       transferTime,
       transferAmount,
@@ -526,7 +516,7 @@ exports.handler = async (event, context) => {
     };
 
   } catch (error) {
-    console.error('Bank transfer application error:', error);
+    console.error('Bank transfer application error:', redactEmails(error));
     return {
       statusCode: 500,
       headers,

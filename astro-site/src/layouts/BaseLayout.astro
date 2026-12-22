@@ -1,6 +1,7 @@
 ---
 import AIChat from '../components/AIChat.astro';
-import { entitlementFromAstro } from '../lib/auth/entitlement.js';
+import { checkedEntitlementFromAstro } from '../lib/auth/entitlement.js';
+import { ga4BootstrapScript } from '../lib/analytics/pageLocation.js';
 
 interface Props {
   title: string;
@@ -41,7 +42,7 @@ const {
  * 🔴 静的ページ（`prerender = true`）では Cookie を読めないので guest として描画し、
  *    読み込み後に `get-session`（Cookie が正本）で上書きする。
  */
-const navEnt = entitlementFromAstro(Astro);
+const navEnt = await checkedEntitlementFromAstro(Astro);
 const navAuthed = navEnt.authenticated === true;
 
 const siteTitle = `${title} | KEIBA Intelligence`;
@@ -87,12 +88,11 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
 
   <!-- Google Analytics (GA4) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-LRX40ZYJB6"></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-LRX40ZYJB6');
-  </script>
+  {/*
+    🔴 page_location / page_referrer は許可リストで落としてから送る
+       （マジックリンクの email・token を GA4 へ送らない。docs/measurements/FUNNEL_2026_10.md §2）。
+  */}
+  <script is:inline set:html={ga4BootstrapScript('G-LRX40ZYJB6')}></script>
 </head>
 <body>
   <!-- ナビゲーション -->
@@ -131,6 +131,10 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
             </div>
           </div>
           <a href="/pricing">料金プラン</a>
+          <a href="https://www.youtube.com/@keiba-intelligence-ai" class="nav-youtube" target="_blank" rel="noopener" data-youtube-link="nav-menu">
+            <svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><path fill="#FF0000" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z"/><path fill="#fff" d="M11.2 14.3 18.4 10l-7.2-4.3z"/></svg>
+            YouTube（重賞のAI予想）
+          </a>
           <span id="auth-nav-button">
             {!hideFreeRegisterCta && (
               <a href="/register" data-auth-out hidden={navAuthed}>無料登録</a>
@@ -183,6 +187,10 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
           {!hideFreeRegisterCta && (
             <a href="/register" class="footer-cta" data-auth-out hidden={navAuthed}>無料会員登録 →</a>
           )}
+          <a href="https://www.youtube.com/@keiba-intelligence-ai" class="footer-youtube" target="_blank" rel="noopener" data-youtube-link="footer">
+            <svg class="footer-youtube-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#FF0000" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6 15.8 12 9.6 8.4z"/></svg>
+            <span>YouTube で重賞のAI予想を見る</span>
+          </a>
         </div>
 
         <details class="footer-section footer-acc" open>
@@ -194,6 +202,7 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
             <ul>
               <li><a href="/free-prediction/nankan">無料予想（南関）</a></li>
               <li><a href="/free-prediction/jra">無料予想（中央）</a></li>
+              <li><a href="https://www.youtube.com/@keiba-intelligence-ai" target="_blank" rel="noopener" data-youtube-link="footer-list">YouTube（重賞のAI予想動画）</a></li>
               <li><a href="/prediction/nankan">有料予想</a></li>
               <li><a href="/pricing">料金プラン</a></li>
               <li><a href="/archive/">的中実績</a></li>
@@ -213,6 +222,8 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
               <li><a href="/contact">お問い合わせ</a></li>
               <li data-auth-out hidden={navAuthed}><a href="/login">ログイン</a></li>
               <li data-auth-in hidden={!navAuthed}><a href="/mypage">マイページ</a></li>
+              <li><a href="https://apolon.keibanahibi.com/yosou?utm_source=keiba-intelligence&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer" data-hibi-link="footer">上部 圭の競馬な日々（南関・中央 全レースの本命◎を無料公開）</a></li>
+              <li><a href="https://start.keiba.ai-membership-cloud.com/?utm_source=keiba-intelligence&amp;utm_medium=site&amp;utm_campaign=keiba-owner&amp;utm_content=footer" target="_blank" rel="noopener" data-owner-link="footer">競馬好きが自分の予想サイトを持つ — 競馬ビジネスのはじめ方（KEIBA OWNER）</a></li>
             </ul>
           </div>
         </details>
@@ -226,25 +237,26 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
             <div class="footer-venue-group">
               <h5>南関東4場</h5>
               <ul class="footer-venue-list">
-                <li>大井競馬場</li>
-                <li>川崎競馬場</li>
-                <li>船橋競馬場</li>
-                <li>浦和競馬場</li>
+                <li><a href="/free-prediction/ooi">大井競馬場</a></li>
+                <li><a href="/free-prediction/kawasaki">川崎競馬場</a></li>
+                <li><a href="/free-prediction/funabashi">船橋競馬場</a></li>
+                <li><a href="/free-prediction/urawa">浦和競馬場</a></li>
               </ul>
+              <a href="/course" class="footer-course-link">南関4場のコース別データ →</a>
             </div>
             <div class="footer-venue-group">
               <h5>中央競馬（JRA）全10場</h5>
               <ul class="footer-venue-list">
-                <li>東京競馬場</li>
-                <li>中山競馬場</li>
-                <li>京都競馬場</li>
-                <li>阪神競馬場</li>
-                <li>中京競馬場</li>
-                <li>小倉競馬場</li>
-                <li>新潟競馬場</li>
-                <li>福島競馬場</li>
-                <li>札幌競馬場</li>
-                <li>函館競馬場</li>
+                <li><a href="/free-prediction/tokyo">東京競馬場</a></li>
+                <li><a href="/free-prediction/nakayama">中山競馬場</a></li>
+                <li><a href="/free-prediction/kyoto">京都競馬場</a></li>
+                <li><a href="/free-prediction/hanshin">阪神競馬場</a></li>
+                <li><a href="/free-prediction/chukyo">中京競馬場</a></li>
+                <li><a href="/free-prediction/kokura">小倉競馬場</a></li>
+                <li><a href="/free-prediction/niigata">新潟競馬場</a></li>
+                <li><a href="/free-prediction/fukushima">福島競馬場</a></li>
+                <li><a href="/free-prediction/sapporo">札幌競馬場</a></li>
+                <li><a href="/free-prediction/hakodate">函館競馬場</a></li>
               </ul>
             </div>
           </div>
@@ -608,6 +620,29 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
       box-shadow: 0 6px 22px rgba(129, 190, 255, 0.65);
     }
 
+    /* YouTube（ASE の AI 予想動画・MK 2026-12-13） */
+    .footer-youtube {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-top: 12px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: all var(--transition-base);
+    }
+    .footer-youtube:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+    .footer-youtube-icon { flex-shrink: 0; }
+
     /* 対象競馬場（コンパクト2列・会場名は1行=nowrap） */
     .footer-venue-group { margin-bottom: var(--spacing-md); }
     .footer-venue-group:last-child { margin-bottom: 0; }
@@ -627,6 +662,22 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
       color: var(--text-secondary);
       font-size: 0.82rem;
       white-space: nowrap;
+    }
+    .footer-venue-list a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .footer-venue-list a:hover {
+      color: var(--primary-start);
+      text-decoration: underline;
+    }
+    .footer-course-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-decoration: none;
     }
 
     /* リーガル下部バー */
@@ -670,6 +721,12 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
         grid-template-columns: 1fr 1fr;
         gap: 40px;
       }
+    }
+
+    /* YouTube はハンバーガーメニューだけに出す（MK 2026-12-13）。PC のヘッダーは項目を増やさない */
+    .nav-links a.nav-youtube { gap: 8px; }
+    @media (min-width: 769px) {
+      .nav-links a.nav-youtube { display: none; }
     }
 
     /* ナビ: モバイルメニュー切替（768px以下） */
@@ -895,9 +952,60 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
       document.documentElement.dataset.auth = authed ? 'in' : 'out';
       document.querySelectorAll('[data-auth-in]').forEach((el) => { el.hidden = !authed; });
       document.querySelectorAll('[data-auth-out]').forEach((el) => { el.hidden = authed; });
+      if (authed) claimVisitPoints();
+    }
+
+    /*
+     * KIポイントのログインポイント（docs/MEMBERSHIP_REWARDS.md §0.2）。
+     * その時間帯（JST 朝 0–10時台・昼 11–15時台・夜 16–23時台）でまだ受け取っていなければ 1 回だけ呼ぶ。
+     * 🔴 判定と記録はサーバー（会員×日付×時間帯で 1 回）。ここは呼ぶ回数を減らすだけ。
+     */
+    async function claimVisitPoints() {
+      const j = new Date(Date.now() + 9 * 3600000);
+      const h = j.getUTCHours();
+      const mark = `${j.toISOString().slice(0, 10)}:${h < 11 ? 'am' : h < 16 ? 'pm' : 'ev'}`;
+      try { if (localStorage.getItem('ki-pts-visit') === mark) return; } catch { /* 使えなければ毎回サーバーに任せる */ }
+      try {
+        const res = await fetch('/.netlify/functions/points-visit', { method: 'POST', credentials: 'include' });
+        if (!res.ok) return;
+        const body = await res.json().catch(() => ({}));
+        try { localStorage.setItem('ki-pts-visit', mark); } catch { /* noop */ }
+        const got = Array.isArray(body.granted) ? body.granted.reduce((a, g) => a + (Number(g.pts) || 0), 0) : 0;
+        if (got > 0) showPointsToast(got, Number(body.balance) || 0);
+      } catch {
+        // 通信できなければ次のページで
+      }
+    }
+
+    function showPointsToast(got, balance) {
+      const a = document.createElement('a');
+      a.href = '/mypage#ki-points';
+      a.className = 'ki-pts-toast';
+      a.textContent = `KIリワード +${got.toLocaleString('ja-JP')}pt（保有 ${balance.toLocaleString('ja-JP')}pt）`;
+      a.setAttribute('role', 'status');
+      a.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .4s';
+      document.body.appendChild(a);
+      window.gtag?.('event', 'ki_points_visit', { points: got });
+      setTimeout(() => { a.style.opacity = '0'; setTimeout(() => a.remove(), 500); }, 4500);
     }
 
     syncAuthNav();
+  </script>
+
+  <script>
+    // 料金ページ・無料会員登録へのリンクのクリック（GA4・PII なし。docs/measurements/FUNNEL_2026_10.md）
+    import { trackFunnel, FUNNEL_EVENTS, isPricingHref, placementOf, isRegisterHref, registerPlacementOf } from '../lib/analytics/funnelEvents.js';
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      const link = t && typeof t.closest === 'function' ? t.closest('a[href]') : null;
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (isPricingHref(href, window.location.origin)) {
+        trackFunnel(FUNNEL_EVENTS.PRICING_LINK_CLICK, { placement: placementOf(link) });
+      } else if (isRegisterHref(href, window.location.origin)) {
+        trackFunnel(FUNNEL_EVENTS.REGISTER_LINK_CLICK, { placement: registerPlacementOf(link) });
+      }
+    }, { capture: true });
   </script>
 
   <!-- AI Chat Widget -->

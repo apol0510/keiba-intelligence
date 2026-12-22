@@ -13,25 +13,29 @@
  *
  *   tier ごとの表示:
  *     guest   … 馬柱・過去走・特徴量・AI短評・レース展望・展開予想（馬番順）
- *     free    … ＋ 印（役割マーク・PT・PT 順の並び）・AI結論
- *     light+  … ＋ 馬単買い目
+ *     free    … ＋ 印（役割マーク・PT・PT 順の並び）
+ *     light+  … ＋ AI指数の数値・AI結論・馬単買い目
  */
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import KeibaOwnerCard from '../../../components/KeibaOwnerCard.astro';
 import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
+import PremiumViewEvent from '../../../components/PremiumViewEvent.astro';
 import { loadNankanRaceDay } from '../../../lib/prediction/loadRaceDay.js';
-import { entitlementFromAstro, viewFlags, paidPageRedirect } from '../../../lib/auth/entitlement.js';
+import { checkedEntitlementFromAstro, viewFlags, paidPageRedirect } from '../../../lib/auth/entitlement.js';
+import { recordPremiumView } from '../../../lib/analytics/activation.js';
 
 export const prerender = false;
 
-const entitlement = entitlementFromAstro(Astro, { venue: 'nankan' });
+const entitlement = await checkedEntitlementFromAstro(Astro, { venue: 'nankan' });
 const view = viewFlags(entitlement);
 
 // 🔴 有料ページは買い目を出せない tier を入れない（fail-closed）。
 //    無料会員・未登録は無料ページへ送る（そちらに案内 CTA がある）。
 const denied = paidPageRedirect(view, '/free-prediction/nankan');
 if (denied) return Astro.redirect(denied, 302);
+await recordPremiumView(Astro, entitlement);
 
 const day = loadNankanRaceDay(process.cwd());
 
@@ -45,7 +49,9 @@ const description = '南関東4競馬場（大井・川崎・船橋・浦和）�
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
+    <PremiumViewEvent board="nankan" />
     <RaceDayBoard day={day} view={view} category="nankan" />
+    <KeibaOwnerCard placement="premium-nankan" />
 
     <section class="pp-foot">
       <h2 class="pp-foot-title">KEIBA Intelligence の予想の見方</h2>

@@ -7,6 +7,8 @@
 const { v4: uuidv4 } = require('uuid');
 const Airtable = require('airtable');
 const sgMail = require('@sendgrid/mail');
+// 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
+const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
@@ -76,7 +78,9 @@ exports.handler = async (event) => {
 
   try {
     // `intent` は任意。購入導線から来たときだけ入る（従来の /login は送らない）
-    const { email, intent } = JSON.parse(event.body);
+    // `next` も任意。ログイン後に戻るページ（許可リストのパスだけ・src/lib/auth/returnTo.js）
+    // `source` も任意。無料登録画面の「確認メールを再送」からだけ 'signup' が来る（GA4 の区別用・signupGuidance.js）
+    const { email, intent, next, source } = JSON.parse(event.body);
 
     if (!email) {
       return {
@@ -86,18 +90,28 @@ exports.handler = async (event) => {
       };
     }
 
-    console.log('📧 Sending magic link to:', email);
+    // 🔴 形式が違う email は Airtable へ問い合わせずに 400（式インジェクション対策・registry 5a5dd591）
+    const { escapeFormulaString, isValidEmail } = await import('../../src/lib/airtable/formula.js');
+    if (!isValidEmail(email)) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: 'Invalid email' }),
+      };
+    }
+
+    console.log('📧 Sending magic link to:', maskEmail(email));
 
     // 1. Customersテーブル確認
     const customers = await customersTable
       .select({
-        filterByFormula: `{Email} = "${email}"`,
+        filterByFormula: `{Email} = "${escapeFormulaString(email)}"`,
         maxRecords: 1,
       })
       .firstPage();
 
     if (customers.length === 0) {
-      console.error('❌ Customer not found:', email);
+      console.error('❌ Customer not found:', maskEmail(email));
       return {
         statusCode: 404,
         headers,
@@ -108,8 +122,13 @@ exports.handler = async (event) => {
     const customer = customers[0].fields;
 
     // ステータス確認
-    if (customer.Status !== 'active') {
-      console.error('❌ Account is not active:', email);
+    // 🔴 未確認（pending）・契約終了（inactive）・決済失敗（payment_failed）も本人のアドレスへは送る。
+    //    以前は active 以外をすべて 403 にしていたため、確認リンクの期限切れ・退会後の無料利用・
+    //    再契約・カード更新のためのログインが行き止まりになっていた。権限（tier）は変えない。
+    //    正本: docs/measurements/LOGIN_RECOVERY_2026_10.md
+    const { canRequestLoginLink } = await import('../../src/lib/auth/loginEligibility.js');
+    if (!canRequestLoginLink(customer.Status)) {
+      console.error('❌ Account is not active:', maskEmail(email));
       return {
         statusCode: 403,
         headers,
@@ -121,7 +140,8 @@ exports.handler = async (event) => {
     const token = uuidv4();
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15分後
 
-    // 3. AuthTokensテーブルに挿入
+    // 3. AuthTokensテーブルに挿入（Cloudflare D1 の写しへも送る。読み込めなくてもログインは止めない）
+    await import('../../src/lib/ops/airtableMirror.js').then((m) => m.mirrorSdkBase(base)).catch(() => {});
     await authTokensTable.create([
       {
         fields: {
@@ -136,7 +156,8 @@ exports.handler = async (event) => {
       },
     ]);
 
-    console.log('✅ Token created:', token);
+    // 🔴 token はワンタイムのログイン credential。値をログへ出さない
+    console.log('✅ Token created: [redacted]');
 
     // 4. SendGrid経由でマジックリンク送信
     // 🔴 送信先は既定で本番（従来どおり）。`MAGIC_LINK_BASE_URL` が
@@ -148,7 +169,11 @@ exports.handler = async (event) => {
     // 🔴 購入意図（プラン id）を持ち越す。URL は運ばない（open redirect を作らない）。
     //    受け付けるのは plans.js に定義のある id だけ。未知・空は意図なしとして無視する。
     const { intentQuery } = await import('../../src/lib/billing/purchaseIntent.js');
-    const magicLink = buildMagicLinkUrl(token, process.env) + intentQuery(intent);
+    // 🔴 戻り先（next）は許可リストの相対パスだけ運ぶ。購入意図があれば購入が優先なので付けない。
+    const { returnToQuery } = await import('../../src/lib/auth/returnTo.js');
+    // 🔴 登録画面からの再送だけ `&src=signup` を付ける（固定値。それ以外の source は無視）。認証の意味は変わらない
+    const { signupSourceQuery } = await import('../../src/lib/auth/signupGuidance.js');
+    const magicLink = buildMagicLinkUrl(token, process.env) + (intentQuery(intent) || returnToQuery(next)) + signupSourceQuery(source);
 
     // 🔴 購入導線から来た場合は「ログインリンク」ではなく、お支払いへの案内にする
     const { emailCopyFor } = await import('../../src/lib/billing/purchaseEmailCopy.js');
@@ -202,7 +227,7 @@ exports.handler = async (event) => {
 
     await sgMail.send(msg);
 
-    console.log('✅ Magic link sent to:', email);
+    console.log('✅ Magic link sent to:', maskEmail(email));
 
     return {
       statusCode: 200,
@@ -213,7 +238,7 @@ exports.handler = async (event) => {
       }),
     };
   } catch (error) {
-    console.error('❌ Send magic link error:', error);
+    console.error('❌ Send magic link error:', redactEmails(error));
     return {
       statusCode: 500,
       headers,
