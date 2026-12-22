@@ -55,6 +55,21 @@ export async function hasLiveSubscription(stripe, email) {
   return false;
 }
 
+/**
+ * 決済画面にプロモーションコードの入力欄を出すか（KAO d66ce8e3）。
+ * 使えるコードが 1 件も無いのに入力欄だけがあると、コードを探して離れるきっかけになるので出さない。
+ * 有効なコードを Stripe で作れば、変更なしで入力欄が出る。確認できないときは従来どおり出す（申込は止めない）。
+ */
+export async function hasActivePromotionCode(stripe) {
+  try {
+    const codes = await stripe.promotionCodes.list({ active: true, limit: 1 }, { timeout: 3000, maxNetworkRetries: 0 });
+    return (codes?.data || []).length > 0;
+  } catch {
+    console.error('❌ stripe checkout: promotion code lookup failed (field kept)');
+    return true;
+  }
+}
+
 export async function handler(event) {
   const origin = event.headers.origin || '';
   // 許可ホストならそのまま返す（ブランチデプロイを含む）。駄目なら本番
@@ -121,6 +136,7 @@ export async function handler(event) {
   // 🔴 セッションの email で顧客レコードを読む（読み取りのみ）。値は固定の列挙値だけ。
   //    読めない・分類できないときは付けない。失敗しても Checkout は止めない。課金・権限には使わない。
   let entry = {};
+  const promotionCodes = hasActivePromotionCode(stripe);
   try {
     const nowMs = Date.now();
     entry = entryMetadata(checkoutEntryOf(await readEntryFields({ email: ent.email, env: process.env }), nowMs));
@@ -135,7 +151,7 @@ export async function handler(event) {
       // 🔴 email はサーバー側セッション由来のものだけを使う
       customer_email: ent.email,
       client_reference_id: ent.email,
-      allow_promotion_codes: true,
+      ...((await promotionCodes) ? { allow_promotion_codes: true } : {}),
       success_url: `${base}/mypage?checkout=success`,
       cancel_url: `${base}/pricing?checkout=cancelled`,
       // 🔴 `ki_price_id` は **サーバー側で env から確定した Price ID**（priceIdFor）。

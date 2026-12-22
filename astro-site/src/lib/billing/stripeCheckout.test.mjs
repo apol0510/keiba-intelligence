@@ -29,10 +29,10 @@ const ALICE = 'alice@example.com';
 const NOW = Date.parse('2026-09-01T00:00:00Z');
 
 /** Stripe へ渡された内容を記録する。 */
-const calls = { checkout: [], customers: [], subscriptions: [], portal: [], portalConfigs: [] };
+const calls = { checkout: [], customers: [], subscriptions: [], promotionCodes: [], portal: [], portalConfigs: [] };
 /** Stripe 側に存在するポータル構成（テストごとに差し替える）。 */
 const portalState = { configs: [] };
-const behavior = { checkoutUrl: 'https://checkout.stripe.test/s/1', customers: [], subscriptions: {}, portalUrl: 'https://portal.stripe.test/p/1', throwOn: null };
+const behavior = { checkoutUrl: 'https://checkout.stripe.test/s/1', customers: [], subscriptions: {}, portalUrl: 'https://portal.stripe.test/p/1', promotionCodes: [], throwOn: null };
 
 before(() => {
   process.env.SESSION_SIGNING_SECRET = SESSION_SECRET;
@@ -61,6 +61,13 @@ before(() => {
           calls.subscriptions.push(params);
           if (behavior.throwOn === 'subscriptions') throw new Error('stripe exploded');
           return { data: behavior.subscriptions[params.customer] || [] };
+        },
+      };
+      promotionCodes = {
+        list: async (params) => {
+          calls.promotionCodes.push(params);
+          if (behavior.throwOn === 'promotionCodes') throw new Error('stripe exploded');
+          return { data: behavior.promotionCodes };
         },
       };
       billingPortal = {
@@ -104,6 +111,8 @@ const PORTAL_RETURN_URL_FIXTURE = 'https://portal-return.invalid/mypage';
 
 beforeEach(() => {
   calls.checkout = []; calls.customers = []; calls.subscriptions = []; calls.portal = []; calls.portalConfigs = [];
+  calls.promotionCodes = [];
+  behavior.promotionCodes = [];
   portalState.configs = [];
   behavior.checkoutUrl = 'https://checkout.stripe.test/s/1';
   behavior.customers = [];
@@ -146,6 +155,21 @@ test('🔴 未ログインでは Checkout を開始できない（401・Stripe �
   assert.equal(res.statusCode, 401);
   assert.equal(JSON.parse(res.body).error, 'login_required');
   assert.equal(calls.checkout.length, 0);
+});
+
+test('使えるプロモーションコードが無ければ入力欄を出さない・1 件でもあれば出す・確認できなければ従来どおり', async () => {
+  const cookie = cookieFor(ALICE);
+  assert.equal((await checkout({ cookie })).statusCode, 200);
+  assert.deepEqual(calls.promotionCodes[0], { active: true, limit: 1 });
+  assert.equal('allow_promotion_codes' in calls.checkout[0], false);
+
+  behavior.promotionCodes = [{ id: 'promo_test' }];
+  assert.equal((await checkout({ cookie })).statusCode, 200);
+  assert.equal(calls.checkout[1].allow_promotion_codes, true);
+
+  behavior.throwOn = 'promotionCodes';
+  assert.equal((await checkout({ cookie })).statusCode, 200, 'コードの確認に失敗しても申込は止めない');
+  assert.equal(calls.checkout[2].allow_promotion_codes, true);
 });
 
 test('🔴 改竄された Cookie では開始できない', async () => {
