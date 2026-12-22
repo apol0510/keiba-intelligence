@@ -34,6 +34,16 @@ export function clearAdminKey() {
   }
 }
 
+/** このタブに鍵があるか。 */
+export function hasAdminKey() {
+  return !!readStored();
+}
+
+/** 画面の入力欄から受け取った鍵を、このタブにだけ置く。 */
+export function setAdminKey(value) {
+  writeStored(String(value || '').trim());
+}
+
 /** 鍵を返す。未入力なら入力を求める。キャンセルされたら空文字。 */
 export function getAdminKey() {
   const stored = readStored();

@@ -43,6 +43,7 @@ import { updateRevocation } from '../../src/lib/auth/revocation.js';
 import { CUSTOMER_FIELDS, toAirtableDate } from '../../src/lib/membership/airtableStore.js';
 import { escapeFormulaString } from '../../src/lib/airtable/formula.js';
 import { expiryState } from '../../src/lib/auth/paidEntitlement.js';
+import { mirrorSdkBase } from '../../src/lib/ops/airtableMirror.js';
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
@@ -51,7 +52,7 @@ const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
 const ACTIVE_STATUSES = new Set(['active', 'trialing']);
 
 function customersTable() {
-  const base = new Airtable({ apiKey: AIRTABLE_API_KEY }).base(AIRTABLE_BASE_ID);
+  const base = mirrorSdkBase(new Airtable({ apiKey: AIRTABLE_API_KEY }).base(AIRTABLE_BASE_ID));
   return base('Customers');
 }
 

@@ -18,6 +18,14 @@
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
 
+/** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
+async function mirrorWrite(url, method, res) {
+  try {
+    const { mirrorFetchResponse } = await import('../../src/lib/ops/airtableMirror.js');
+    await mirrorFetchResponse(url, { method }, res);
+  } catch { /* 写せなくても本体は続ける */ }
+}
+
 /**
  * 入金確認を会員継続制度へ反映する（best-effort）。
  *
@@ -65,6 +73,7 @@ async function recordBankMembership({ recordId, fields, expirationDate, confirme
         // 🔴 MembershipStartedAt は日付だけの列。日時を送ると 422 になる
         body: JSON.stringify({ fields: { MembershipStartedAt: toAirtableDate(plan.startedAtIso) } }),
       });
+      await mirrorWrite(`https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Customers/${recordId}`, 'PATCH', res);
       console.log(res.ok
         ? `✅ membership: MembershipStartedAt=${plan.startedAtIso}`
         : `⚠️ membership: MembershipStartedAt not written (${res.status})`);
@@ -328,6 +337,7 @@ exports.handler = async (event, context) => {
         },
         body: JSON.stringify(updatePayload)
       });
+      await mirrorWrite(recordUrl, 'PATCH', updateResponse);
 
       if (updateResponse.ok) {
         console.log('✅ Airtable updated:', airtableRecordId);
