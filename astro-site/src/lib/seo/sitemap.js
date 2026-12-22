@@ -16,6 +16,7 @@
 import { HUB_SLUGS, hubPath } from './venueHubs.js';
 import { ARIMA_KINEN } from './arimaKinen.js';
 import { AI_INDEX_PATH } from './aiIndex.js';
+import { NANKAN_NEW_YEAR_PATH } from './newYearNankan.js';
 
 export const SITE_ORIGIN = 'https://keiba-intelligence.jp';
 
@@ -39,6 +40,7 @@ export const STATIC_PATHS = Object.freeze([
   '/terms',
   '/privacy',
   '/tokushoho',
+  NANKAN_NEW_YEAR_PATH,
 ]);
 
 /**

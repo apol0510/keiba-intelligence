@@ -1,4 +1,5 @@
 import { ARIMA_KINEN } from './arimaKinen.js';
+import { NANKAN_NEW_YEAR } from './newYearNankan.js';
 
 export const TOKYO_DAISHOTEN = Object.freeze({
   slug: 'tokyo-daishoten',
@@ -13,7 +14,7 @@ export const TOKYO_DAISHOTEN = Object.freeze({
   entryExpiresAt: '2026-12-29T23:59:59+09:00',
 });
 
-export const SEASONAL_RACES = Object.freeze([ARIMA_KINEN, TOKYO_DAISHOTEN]);
+export const SEASONAL_RACES = Object.freeze([ARIMA_KINEN, TOKYO_DAISHOTEN, NANKAN_NEW_YEAR]);
 
 export function isSeasonalRaceVisible(now = new Date(), race) {
   const current = now instanceof Date ? now : new Date(now);
