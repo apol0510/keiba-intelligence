@@ -158,11 +158,12 @@ register-free.js → PaymentMethod未設定 → Automationの条件に一致し�
 
 ## 🏃 運用フロー
 
-### 通常の入金確認手順
+### 通常の入金確認手順（2026-12-23 から）
 
 1. 銀行振込を確認
-2. Airtable の該当レコードの **Status を `active` に変更**
-3. 以上！（メールは自動送信されます）
+2. `https://keiba-intelligence.jp/admin/payments` で「入金を確認した」を押す（メール・有効期限・会員の有効化まで自動）
+
+D1 への切り替え（decisions 2026-12-23）までは、Airtable で **Status を `active` に変更**しても同じ結果になる。
 
 ### 二重送信防止
 

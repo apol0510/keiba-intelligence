@@ -133,7 +133,7 @@ describe('テスト送信の宛先制限', () => {
 });
 
 describe('🔴 静的ガード: 管理 API が body のメールで認証していない・CORS * を返さない', () => {
-  const FUNCS = ['create-broadcast', 'send-broadcast', 'send-test', 'get-broadcast', 'get-broadcasts'];
+  const FUNCS = ['create-broadcast', 'send-broadcast', 'send-test', 'get-broadcast', 'get-broadcasts', 'admin-bank-payments'];
   for (const name of FUNCS) {
     test(name, () => {
       const src = readFileSync(new URL(`../../../netlify/functions/${name}.js`, import.meta.url), 'utf8');
@@ -141,7 +141,7 @@ describe('🔴 静的ガード: 管理 API が body のメールで認証して�
       assert.ok(!/'Access-Control-Allow-Origin':\s*'\*'/.test(src), 'CORS * が残っている');
       assert.ok(!/ADMIN_EMAILS\.includes\(/.test(src), 'body のメールで管理者判定している');
       const guardAt = src.indexOf('guardAdminRequest(event');
-      const parseAt = src.indexOf('JSON.parse(event.body)');
+      const parseAt = src.search(/JSON\.parse\(event\.body/);
       if (parseAt >= 0) assert.ok(guardAt < parseAt, 'body を読む前に認証していない');
     });
   }

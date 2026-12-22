@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { BANK_YEARLY_PRICE_YEN } from '../../../lib/billing/plans.js';
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const yearly = `年払い ¥${new Intl.NumberFormat('ja-JP').format(BANK_YEARLY_PRICE_YEN)}`;
+---
+
+<BaseLayout title="入金確認" description="銀行振込の入金確認（運営用）" hideFreeRegisterCta={true}>
+  <section class="pay" id="pay" data-yearly={yearly}>
+    <h1>入金確認</h1>
+    <p class="lead">口座で入金を確認したら「入金を確認した」を押します。会員が有効になり、ログイン案内のメールが届きます。</p>
+
+    <form id="key-form" class="panel" hidden>
+      <label for="admin-key">管理キー</label>
+      <input type="text" name="username" value="ki-admin" autocomplete="username" hidden />
+      <div class="row">
+        <input id="admin-key" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit" class="btn-main">開く</button>
+      </div>
+    </form>
+
+    <div id="body" hidden>
+      <p id="message" class="message" role="status" hidden></p>
+      <h2>入金待ち</h2>
+      <div id="waiting" class="list"></div>
+
+      <h2>メールアドレスで探す</h2>
+      <p class="hint">無料会員の方・再契約の方からの振込は、ここから確認できます。</p>
+      <form id="search-form" class="row">
+        <input id="search-email" type="email" autocomplete="off" placeholder="メールアドレス" required />
+        <button type="submit" class="btn-sub">探す</button>
+      </form>
+      <div id="found" class="list"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .pay { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  .pay h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  .pay h2 { font-size: 1.1rem; margin: 32px 0 12px; }
+  .pay .lead, .pay .hint { margin: 0 0 16px; line-height: 1.7; }
+  .pay .panel, .pay .item { border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; background: #fff; color: #0f172a; }
+  .pay .list { display: grid; gap: 12px; }
+  .pay #found:not(:empty) { margin-top: 12px; }
+  .pay .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pay input:not([hidden]) { flex: 1 1 220px; min-width: 0; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 16px; color: #0f172a; background: #fff; }
+  .pay button { padding: 12px 18px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; border: 1px solid #1d4ed8; }
+  .pay .btn-main { background: #1d4ed8; color: #fff; }
+  .pay .btn-sub { background: #fff; color: #1d4ed8; }
+  .pay button:disabled { opacity: .5; cursor: default; }
+  .pay .item strong { display: block; overflow-wrap: anywhere; }
+  .pay .item .meta { margin: 6px 0 12px; font-size: 14px; color: #475569; }
+  .pay .message { padding: 12px 16px; border-radius: 8px; background: #dcfce7; color: #14532d; }
+  .pay .message.is-error { background: #fee2e2; color: #7f1d1d; }
+</style>
+
+<script>
+  import { adminFetch, hasAdminKey, setAdminKey, ADMIN_FORBIDDEN_MESSAGE } from '../../../lib/auth/adminKeyClient.js';
+
+  const $ = (id) => document.getElementById(id);
+  const root = $('pay');
+  const PLAN = { yearly: root.dataset.yearly, lifetime: '買い切り', light: 'ライト（月払い）', 'monthly-nankan': '月払い（南関）', 'monthly-jra': '月払い（中央）' };
+  const ERRORS = {
+    already_active: 'この方はすでに有料プランをご利用中です。',
+    in_progress: '同じ方の確認を処理しています。1 分ほど待ってから一覧を開き直してください。',
+    name_required: 'お名前を入力してください（メールの宛名に使います）。',
+    mail_failed: 'メールを送れませんでした。もう一度押してください。',
+    invalid_email: 'メールアドレスの形を確認してください。',
+    mail_disabled_on_preview: 'この環境ではメールを送れません。本番の画面で操作してください。',
+  };
+  const day = (v) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '');
+
+  function show(text, isError = false) {
+    const m = $('message');
+    m.textContent = text;
+    m.classList.toggle('is-error', isError);
+    m.hidden = !text;
+    if (text) m.scrollIntoView({ block: 'center' });
+  }
+  function askKey(text = '') {
+    $('body').hidden = true;
+    $('key-form').hidden = false;
+    $('admin-key').value = '';
+    if (text) window.alert(text);
+  }
+
+  async function api(body) {
+    const res = await adminFetch('/.netlify/functions/admin-bank-payments', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (res.status === 403) { askKey(ADMIN_FORBIDDEN_MESSAGE); throw new Error('forbidden'); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(ERRORS[data.error] || '処理できませんでした。もう一度お試しください。');
+    return data;
+  }
+
+  // お客様が入力した値を表示するので、HTML としては入れない（textContent だけ）
+  function el(tag, text, cls) {
+    const n = document.createElement(tag);
+    if (text) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function item(p) {
+    const box = el('div', '', 'item');
+    box.append(el('strong', p.name ? `${p.name} 様` : '（お名前の登録なし）'), el('strong', p.email));
+    const meta = p.state === 'active'
+      ? `有料プランをご利用中${p.expiresAt ? `（${day(p.expiresAt)} まで）` : ''}`
+      : `${PLAN[p.planType] || p.planType}・登録日 ${day(p.appliedAt)}`;
+    box.append(el('p', meta, 'meta'));
+    if (p.state === 'active') return box;
+
+    const row = el('div', '', 'row');
+    let name = null;
+    if (!p.name) {
+      name = el('input');
+      name.type = 'text';
+      name.placeholder = 'お名前（メールの宛名）';
+      row.append(name);
+    }
+    const btn = el('button', '入金を確認した', 'btn-main');
+    btn.type = 'button';
+    btn.addEventListener('click', async () => {
+      if (name && !name.value.trim()) { show(ERRORS.name_required, true); return; }
+      const who = p.name || name.value.trim();
+      if (!window.confirm(`${who} 様（${p.email}）の入金を確認しましたか？\n会員を有効にして、ログイン案内のメールを送ります。`)) return;
+      btn.disabled = true;
+      show('処理しています…');
+      try {
+        const r = await api({ action: 'confirm', recordId: p.recordId, name: name ? name.value.trim() : undefined });
+        show(`${who} 様を有効にして、メールを送りました（${day(r.payment.expiresAt)} まで）。`);
+        box.replaceWith(item(r.payment));
+      } catch (e) {
+        btn.disabled = false;
+        if (e.message !== 'forbidden') show(e.message, true);
+      }
+    });
+    row.append(btn);
+    box.append(row);
+    return box;
+  }
+  function fill(target, list, empty) {
+    target.replaceChildren(...(list.length ? list.map(item) : [el('p', empty)]));
+  }
+
+  async function open() {
+    if (!hasAdminKey()) { askKey(); return; }
+    $('key-form').hidden = true;
+    $('body').hidden = false;
+    fill($('waiting'), [], '読み込んでいます…');
+    try {
+      fill($('waiting'), (await api({ action: 'list' })).payments, '入金待ちの申込はありません。');
+    } catch (e) {
+      if (e.message !== 'forbidden') { fill($('waiting'), [], ''); show(e.message, true); }
+    }
+  }
+
+  $('key-form').addEventListener('submit', (ev) => { ev.preventDefault(); setAdminKey($('admin-key').value); open(); });
+  $('search-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    show('');
+    try {
+      fill($('found'), (await api({ action: 'search', email: $('search-email').value })).payments, 'このメールアドレスの登録はありません。');
+    } catch (e) {
+      if (e.message !== 'forbidden') show(e.message, true);
+    }
+  });
+  open();
+</script>

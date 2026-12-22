@@ -11,6 +11,14 @@ const crypto = require('crypto');
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
 
+/** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
+async function mirrorWrite(url, method, res) {
+  try {
+    const { mirrorFetchResponse } = await import('../../src/lib/ops/airtableMirror.js');
+    await mirrorFetchResponse(url, { method }, res);
+  } catch { /* 写せなくても本体は続ける */ }
+}
+
 // SendGrid APIでメール送信 (nankan-analytics方式: fetchを使用)
 async function sendEmail(to, subject, body) {
   const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
@@ -149,6 +157,7 @@ async function registerToAirtable(email) {
       },
       body: JSON.stringify(createPayload)
     });
+    await mirrorWrite(createUrl, 'POST', createResponse);
 
     if (!createResponse.ok) {
       const errorText = await createResponse.text();
@@ -209,6 +218,7 @@ async function saveAuthToken(email, token) {
       },
       body: JSON.stringify(createPayload)
     });
+    await mirrorWrite(createUrl, 'POST', response);
 
     if (!response.ok) {
       const errorText = await response.text();

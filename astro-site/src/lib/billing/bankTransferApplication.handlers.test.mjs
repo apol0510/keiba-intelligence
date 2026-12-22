@@ -222,7 +222,8 @@ describe('新規のアドレスは従来どおり pending で作成する', () =
     assert.equal('VenueAccess' in fields, false);
 
     const [admin] = sentMails();
-    assert.match(admin.content[0].value, /新規の申込として Airtable に Status=pending で登録します/);
+    assert.match(admin.content[0].value, /入金確認の画面に「入金待ち」で登録します/);
+    assert.match(admin.content[0].value, /href="https:\/\/keiba-intelligence\.jp\/admin\/payments"/);
 
     assert.deepEqual(marketingPuts(), []);
   });

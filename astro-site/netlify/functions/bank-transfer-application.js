@@ -6,6 +6,14 @@
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
 
+/** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
+async function mirrorWrite(url, method, res) {
+  try {
+    const { mirrorFetchResponse } = await import('../../src/lib/ops/airtableMirror.js');
+    await mirrorFetchResponse(url, { method }, res);
+  } catch { /* 写せなくても本体は続ける */ }
+}
+
 exports.handler = async (event, context) => {
   // CORS設定（セキュリティ強化：特定ドメインのみ許可）
   const allowedOrigins = [
@@ -179,9 +187,9 @@ exports.handler = async (event, context) => {
 
     // 管理者向け: 顧客レコードの扱い（申請者向けメール・応答には出さない）
     const adminCustomerNote = {
-      new: '新規の申込として Airtable に Status=pending で登録します。',
-      existing: '🔴 このメールアドレスには既存の顧客レコードがあります。フォームは本人確認をしないため、顧客レコード（Status / プラン / 氏名 / 有効期限）は自動では変更していません。入金と申込者本人を確認したうえで、Airtable で手動更新してください。',
-      lookup_failed: '🔴 Airtable の照会に失敗したため、顧客レコードは登録・変更していません。手動で確認・登録してください。',
+      new: '新規の申込として、入金確認の画面に「入金待ち」で登録します。',
+      existing: '🔴 このメールアドレスには既存の顧客レコードがあります。フォームは本人確認をしないため、顧客レコード（Status / プラン / 氏名 / 有効期限）は自動では変更していません。入金と申込者本人を確認したうえで、入金確認の画面でメールアドレスを検索し、「入金を確認した」を押してください。',
+      lookup_failed: '🔴 会員台帳の照会に失敗したため、顧客レコードは登録・変更していません。手動で確認・登録してください。',
       not_configured: 'Airtable が未設定のため、顧客レコードは登録していません。',
     }[customerLookup];
 
@@ -269,8 +277,7 @@ exports.handler = async (event, context) => {
       <h4 style="margin: 0 0 10px 0; color: #92400e;">⚠️ 対応必要事項</h4>
       <ol style="margin: 0; padding-left: 20px; color: #78350f;">
         <li>振込確認（PayPay銀行 本店営業部 普通 8307337）</li>
-        <li>入金確認後、${email} へアクセス情報を送信</li>
-        <li>Airtableに顧客情報を登録（${productName}）</li>
+        <li><a href="https://keiba-intelligence.jp/admin/payments">入金確認の画面</a>で「入金を確認した」を押す（会員の有効化と、${email} へのログイン案内のメールまで自動で行います）</li>
       </ol>
     </div>
 
@@ -471,6 +478,7 @@ exports.handler = async (event, context) => {
           },
           body: JSON.stringify(createPayload)
         });
+        await mirrorWrite(createUrl, 'POST', createResponse);
 
         if (!createResponse.ok) {
           const errorText = await createResponse.text();
