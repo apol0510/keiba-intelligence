@@ -182,6 +182,14 @@ describe('静的ガード（経路が同じ検査を通る・email を URL に�
     assert.doesNotMatch(src, /encodeURIComponent\(email\)/, '🔴 email を URL に載せている');
   });
 
+  test('register-free・/register: 登録も同じ戻り先を運ぶ（再送を含む）', () => {
+    assert.match(read('netlify/functions/register-free.js'), /\(intentQuery\(intent\) \|\| returnToQuery\(next\)\) \+ signupSourceQuery\('signup'\)/);
+    const page = read('src/pages/register.astro');
+    assert.match(page, /normalizeReturnTo\(new URLSearchParams\(window\.location\.search\)\.get\(RETURN_PARAM\)\)\s*\|\| returnToFromReferrer\(document\.referrer, window\.location\.origin\)/);
+    assert.match(page, /returnTo \? \{ email, next: returnTo \} : \{ email \}/);
+    assert.match(page, /source: SIGNUP_SOURCE, \.\.\.\(returnTo \? \{ next: returnTo \} : \{\}\)/);
+  });
+
   test('verify-magic-link: normalizeReturnTo を通した値を resumePathFor の fallback にする', () => {
     const src = read('netlify/functions/verify-magic-link.js');
     assert.match(src, /const nextPath = normalizeReturnTo\(rawNext\);/);

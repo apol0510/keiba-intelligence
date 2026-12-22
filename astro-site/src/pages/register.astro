@@ -166,6 +166,12 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
   // 送信後の案内・再送（SIGNUP_COMPLETION_2026_10.md）
   import { maskEmailForDisplay, resendResultCopy, RESEND_COOLDOWN_SEC, SIGNUP_SOURCE } from '../lib/auth/signupGuidance.js';
 
+  // 登録を確認した後に戻るページ（許可リストのパスだけ。/login と同じ決め方・FREE_TO_REGISTER_2026_12.md）
+  import { normalizeReturnTo, returnToFromReferrer, RETURN_PARAM } from '../lib/auth/returnTo.js';
+
+  const returnTo = normalizeReturnTo(new URLSearchParams(window.location.search).get(RETURN_PARAM))
+    || returnToFromReferrer(document.referrer, window.location.origin);
+
   const form = document.getElementById('registerForm') as HTMLFormElement;
   const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
   const messageDiv = document.getElementById('message') as HTMLDivElement;
@@ -232,7 +238,7 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
       const response = await fetch('/.netlify/functions/send-magic-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: sentEmail, source: SIGNUP_SOURCE }),
+        body: JSON.stringify({ email: sentEmail, source: SIGNUP_SOURCE, ...(returnTo ? { next: returnTo } : {}) }),
       });
       status = response.status;
     } catch {
@@ -303,7 +309,7 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify(returnTo ? { email, next: returnTo } : { email }),
       });
 
       const data = await response.json();

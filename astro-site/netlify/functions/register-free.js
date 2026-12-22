@@ -227,7 +227,7 @@ async function saveAuthToken(email, token) {
 }
 
 // マジックリンク生成とメール送信
-async function sendMagicLink(email, intent) {
+async function sendMagicLink(email, intent, next) {
   // 🔴 ログイン用 token は暗号論的乱数で作る（registry 7a7522ac。従来は Math.random で推測可能だった）。
   //    形式は send-magic-link と同じ UUID v4（verify-magic-link がそのまま受け付ける形式）。
   const token = crypto.randomUUID();
@@ -247,7 +247,9 @@ async function sendMagicLink(email, intent) {
   //    アクセス解析に残る（docs/measurements/FUNNEL_2026_10.md §1）。ログインと同じ組み立てにそろえる。
   // 🔴 登録からの確認であることを GA4 で区別するため固定の `&src=signup` を付ける（PII なし・signupGuidance.js）
   const { signupSourceQuery } = await import('../../src/lib/auth/signupGuidance.js');
-  const magicLink = buildMagicLinkUrl(token, process.env) + intentQuery(intent) + signupSourceQuery('signup');
+  // 🔴 登録前に見ていたページへ戻す（許可リストの相対パスだけ・購入意図が優先。send-magic-link と同じ）
+  const { returnToQuery } = await import('../../src/lib/auth/returnTo.js');
+  const magicLink = buildMagicLinkUrl(token, process.env) + (intentQuery(intent) || returnToQuery(next)) + signupSourceQuery('signup');
 
   /*
    * 🔴 購入導線から来た人に「無料会員登録ありがとうございます！」は出さない。
@@ -380,7 +382,8 @@ exports.handler = async (event) => {
 
   try {
     // `intent` は任意。購入導線から来たときだけ入る（通常の /register は送らない）
-    const { email, intent } = JSON.parse(event.body);
+    // `next` も任意。登録の確認後に戻るページ（許可リストのパスだけ・src/lib/auth/returnTo.js）
+    const { email, intent, next } = JSON.parse(event.body);
 
     // 🔴 形式検証（式インジェクション対策・registry 5a5dd591）。Airtable へ問い合わせる前に止める
     const { isValidEmail } = await import('../../src/lib/airtable/formula.js');
@@ -433,7 +436,7 @@ exports.handler = async (event) => {
     const isResend = !!(airtable && airtable.existed);
 
     // 2. マジックリンク送信
-    const token = await sendMagicLink(email, intent);
+    const token = await sendMagicLink(email, intent, next);
     console.log('✅ マジックリンク送信完了');
 
     // 3. AuthTokensテーブルにトークン保存
