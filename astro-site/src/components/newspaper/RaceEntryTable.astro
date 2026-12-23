@@ -36,6 +36,7 @@ const MARK_CLASS: Record<string, string> = { '◎': 'd', '○': 'c', '▲': 'f',
 import { toComputerIndex } from '../../utils/computerIndexContract.js';
 import { resolveFrameNumber } from '../../utils/frameNumber.js';
 import { detailPanelSrc } from '../../lib/prediction/detailPanelDefer.js';
+import { registerHrefFor } from '../../lib/auth/returnTo.js';
 
 interface Props {
   horses: any[];
@@ -150,6 +151,7 @@ const showBetsLink = !showAttention && !showRanked
  * 🔴 印そのものは渡さない・描画しない（リンクだけ）。
  */
 const showMarksLink = !showAttention && !showRanked;
+const marksHref = registerHrefFor(Astro.url.pathname, '#registerForm');
 
 const rows = horses.map((h: any) => {
   const frame = resolveFrameNumber(h, fieldSize);
@@ -196,7 +198,7 @@ const colCount = 3 // 枠 / 馬番 / 馬名
 ---
 
 {showMarksLink && (
-  <a class="ret-marks" href="/register#registerForm" data-ki-placement="race_table_marks">
+  <a class="ret-marks" href={marksHref} data-ki-placement="race_table_marks">
     <span class="ret-marks-label">このレースの印（◎○▲△）を無料で見る</span>
     <span class="ret-marks-arrow" aria-hidden="true">→</span>
   </a>

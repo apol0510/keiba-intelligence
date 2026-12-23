@@ -306,10 +306,9 @@ ${copy.showBenefits ? `    <hr style="border: none; border-top: 1px solid #e2e8f
 
     <h3 style="color: #1e40af; margin-top: 0; font-size: 18px;">無料会員の特典</h3>
     <ul style="padding-left: 20px; color: #334155; line-height: 1.8;">
-      <li style="margin-bottom: 8px;">✅ 全12レースの全頭予想が見られる</li>
-      <li style="margin-bottom: 8px;">✅ 本命・対抗・単穴・連下最上位の買い目表示</li>
-      <li style="margin-bottom: 8px;">✅ AI分析データが見られる</li>
-      <li style="margin-bottom: 8px;">✅ メールマガジン配信</li>
+      <li style="margin-bottom: 8px;">✅ 全レースの印（◎○▲△）</li>
+      <li style="margin-bottom: 8px;">✅ 全頭の馬柱・過去走・AI短評・展開予想</li>
+      <li style="margin-bottom: 8px;">✅ サイトを開くだけで貯まるKIリワード</li>
     </ul>
 
     <h3 style="color: #1e40af; font-size: 18px;">有料会員になると...</h3>

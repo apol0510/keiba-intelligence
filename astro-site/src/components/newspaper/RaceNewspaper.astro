@@ -26,6 +26,7 @@ import { buildRaceNarrativeBundle, normalizePastRaces } from '../../utils/raceNa
 import { assignFreeMarks, sortByHorseNumber } from '../../utils/attentionMarks.js';
 import { buildBettingPlan } from '../../utils/bettingPlan.js';
 import { markPolicyFor } from '../../utils/attentionMarkPolicy.js';
+import { registerHrefFor } from '../../lib/auth/returnTo.js';
 
 interface Props {
   race: any;
@@ -178,7 +179,7 @@ const markPolicy = showMarks && !showBetting
     <aside class="rp-upsell rp-upsell-free">
       <p class="up-lead">印は<b>無料会員</b>で見られます</p>
       <p class="up-desc">印（◎○▲△）を公開します。1頭に複数の印が付きます。登録は<b>メールアドレスだけ・無料</b>です。</p>
-      <a class="up-btn" href="/register">無料会員に登録する</a>
+      <a class="up-btn" href={registerHrefFor(Astro.url.pathname, '#registerForm')}>無料会員に登録する</a>
       <a class="up-sub" href="/login">ログイン</a>
     </aside>
   )}

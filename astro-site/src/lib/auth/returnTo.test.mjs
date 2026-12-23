@@ -17,6 +17,7 @@ import {
   returnToQuery,
   returnToKind,
   loginHrefFor,
+  registerHrefFor,
   returnToFromReferrer,
   paidEquivalentPath,
 } from './returnTo.js';
@@ -132,6 +133,14 @@ describe('マジックリンク用クエリ・GA4 分類・/login リンク', ()
     assert.equal(returnToKind('/results-jra'), 'results');
     assert.equal(returnToKind('/mypage'), 'mypage');
     assert.equal(returnToKind(null), 'none');
+  });
+
+  test('registerHrefFor: 許可リストのページだけ ?next= を付け、フォームの位置は最後に置く', () => {
+    assert.equal(registerHrefFor('/free-prediction/jra', '#registerForm'), '/register?next=%2Ffree-prediction%2Fjra#registerForm');
+    assert.equal(registerHrefFor('/free-prediction/jra'), '/register?next=%2Ffree-prediction%2Fjra');
+    for (const v of ['/mypage', '/archive/nankan', '//evil.example', undefined]) {
+      assert.equal(registerHrefFor(v, '#registerForm'), '/register#registerForm');
+    }
   });
 
   test('loginHrefFor: 許可リストのページだけ ?next= を付ける（/mypage は既定なので付けない）', () => {

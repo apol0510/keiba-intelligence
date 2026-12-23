@@ -206,7 +206,7 @@ describe('register-free（実ハンドラ）: 登録の確認リンクに載せ�
       const { handler } = loadCjsFunction('netlify/functions/register-free.js', {});
       const res = await handler({ httpMethod: 'POST', headers: { host: PROD_HOST }, body: JSON.stringify(body) });
       const href = (html.join('\n').match(/href="([^"]*\/auth\/verify[^"]*)"/) || [])[1];
-      return { res, link: href ? new URL(href) : null };
+      return { res, mail: html.join('\n'), link: href ? new URL(href) : null };
     } finally {
       globalThis.fetch = original;
     }
@@ -219,6 +219,13 @@ describe('register-free（実ハンドラ）: 登録の確認リンクに載せ�
     assert.equal(link.searchParams.get('next'), '/free-prediction/jra');
     assert.deepEqual([...link.searchParams.keys()].sort(), ['next', 'src', 'token']);
     assert.equal(link.href.includes(encodeURIComponent(MEMBER)), false, '🔴 email を URL に載せた');
+  });
+
+  test('確認メールの特典は無料会員が見られるものだけ（買い目は有料）', async () => {
+    const { mail } = await register({ email: MEMBER });
+    const list = mail.slice(mail.indexOf('無料会員の特典'), mail.indexOf('有料会員になると'));
+    assert.match(list, /全レースの印（◎○▲△）[\s\S]*全頭の馬柱・過去走・AI短評・展開予想[\s\S]*KIリワード/);
+    assert.doesNotMatch(list, /買い目/);
   });
 
   test('next が無ければ従来どおり', async () => {
