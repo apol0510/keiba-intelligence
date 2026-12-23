@@ -1,0 +1,22 @@
+---
+/** 見本レポート（終わった開催日を固定の条件で作ったもの）。正本: docs/ONEDAY.md §3 */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OnedayReport from '../../components/oneday/OnedayReport.astro';
+import { dayBySlug, raceTexts } from '../../lib/oneday/raceDay.js';
+import { buildReport } from '../../lib/oneday/report.js';
+export const prerender = true;
+const day = dayBySlug('2026-12-22-urawa');
+const report = buildReport(day, { order: { style: 'balance', budget: 30000, tickets: [], raceNumbers: [] }, atMs: Date.parse('2026-12-22T10:00:00+09:00') }, raceTexts);
+---
+<BaseLayout title="ONE DAY 見本レポート" description="1日限定の専用プラン ONE DAY の見本レポート。買い目と金額、レースの見立て、全頭の評価をご覧いただけます。">
+  <div class="container ods">
+    <p class="ods-note"><span>見本レポート（12月22日 浦和・バランス・予算3万円）</span><a href="/oneday">ONE DAY のご案内へ</a></p>
+    <OnedayReport report={report} />
+    <a class="ods-cta" href="/oneday#order" data-ki-placement="oneday_sample">今日のプランを申し込む</a>
+  </div>
+</BaseLayout>
+<style>
+  .ods { padding-top: 24px; padding-bottom: 48px; }
+  .ods-note { max-width: 760px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .92rem; }
+  .ods-cta { display: block; max-width: 420px; margin: 28px auto 0; text-align: center; background: #1f3b7a; color: #fff; font-weight: 700; padding: 16px; border-radius: 10px; text-decoration: none; }
+</style>

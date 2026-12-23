@@ -6,6 +6,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import data from '../../data/course/nankanCourseStats.json';
 import { NANKAN_VENUES } from '../../lib/course/courseStats.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
+import { TOKYO_DAISHOTEN } from '../../lib/seo/tokyoDaishoten.js';
+import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
 
 // SSR（[slug].astro と同じ理由）。
 export const prerender = false;
@@ -76,6 +78,7 @@ const jsonLd = {
       <h2>今日の南関はAI予想で</h2>
       <p>全レースの馬柱・過去走・AI短評・展開予想を、登録なしで無料公開しています。</p>
       <a class="btn primary" href="/free-prediction/nankan" data-cta="course_index_free_prediction">南関の無料AI予想を見る</a>
+      <p class="g1-link"><a href={TOKYO_DAISHOTEN.path} data-cta="course_index_tokyo_daishoten">{TOKYO_DAISHOTEN.name}（{formatRaceDate(TOKYO_DAISHOTEN.date)} {TOKYO_DAISHOTEN.venue}{TOKYO_DAISHOTEN.surface}{TOKYO_DAISHOTEN.distance}m）の AI 予想と過去の結果 →</a></p>
     </section>
 
     <p class="source">集計: 南関東4競馬の確定結果（着順・枠番・単勝人気・4コーナー通過順・払戻）。{data.minRaces}レース以上あるコースを掲載。内枠は1〜4枠、外枠は5〜8枠。</p>
@@ -100,4 +103,5 @@ a { color: var(--primary-start); }
 .btn { display: inline-block; margin-top: 0.75rem; padding: 0.75rem 1.25rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
 .btn.primary { background: var(--primary-start); color: #fff; }
 .source { font-size: 0.85rem; color: var(--text-tertiary); }
+.g1-link { margin: 1rem 0 0; font-weight: 700; }
 </style>

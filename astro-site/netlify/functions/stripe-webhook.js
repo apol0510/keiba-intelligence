@@ -31,6 +31,10 @@
  *     （付与を `invoice.payment_succeeded` で駆動しているので、失敗した期間には付かない）
  */
 
+import { DEFAULT_SITE_ORIGIN } from '../../src/lib/http/siteOrigin.js';
+import { isMailSendBlocked } from '../../src/lib/mail/previewMailGuard.js';
+import { ONEDAY } from '../../src/lib/oneday/product.js';
+import { sendOnedayMail } from '../../src/lib/oneday/mail.js';
 import Stripe from 'stripe';
 import Airtable from 'airtable';
 import { planFromMetadata, hasStripeSecret, STRIPE_ENV } from '../../src/lib/billing/plans.js';
@@ -779,6 +783,12 @@ export async function handler(event) {
     switch (stripeEvent.type) {
       case 'checkout.session.completed': {
         const session = stripeEvent.data.object;
+        // ワンデイ（単発・docs/ONEDAY.md）: お届けメールだけ。会員の権限・契約の記録には触れない。
+        if (session.metadata?.ki_product === ONEDAY.id) {
+          if (isMailSendBlocked(event.headers)) console.log('ℹ️ stripe-webhook: oneday mail blocked on preview');
+          else console.log('✅ stripe-webhook: oneday mail', await sendOnedayMail(session, { base: DEFAULT_SITE_ORIGIN, env: process.env }));
+          break;
+        }
         const plan = planFromMetadata(session.metadata);
         const email = session.metadata?.ki_email || session.customer_email || session.client_reference_id;
         if (!plan || !email) {

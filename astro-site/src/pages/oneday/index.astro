@@ -1,0 +1,174 @@
+---
+/**
+ * /oneday — ONE DAY（1 日 29,800 円・単発）の案内と申込。正本: docs/ONEDAY.md
+ * 🔴 通常版（/pricing）の内容・価格・会員特典は変えない。販売の開閉は ONEDAY_SALES_ENABLED。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import record from '../../data/oneday/record.json';
+import { STYLES, TICKETS, BUDGETS } from '../../lib/oneday/engine.js';
+import { ONEDAY, saleState } from '../../lib/oneday/product.js';
+import { modeFor, seatsLeft } from '../../lib/oneday/server.js';
+import { latestDay } from '../../lib/oneday/raceDay.js';
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const mode = modeFor(Astro.request.headers.get('host') || Astro.url.host);
+if (mode !== 'live') Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const day = latestDay(); const nowMs = Date.now();
+let sale = saleState({ mode, raceDate: day?.date, races: day?.races, nowMs });
+let left = null;
+if (sale.open) { left = await seatsLeft(day.slug, nowMs); if (left === 0) sale = { ...sale, open: false, reason: 'sold_out' }; }
+
+const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
+const [, m, d] = (day?.date || '--').split('-').map(Number);
+const solid = record.styles.solid; const hitDays = solid.filter((r) => r[3] > 0).length;
+const perDay = (solid.reduce((s, r) => s + r[3], 0) / solid.length).toFixed(1);
+const mon = (s) => Number(s.slice(5, 7));
+const closedText = {
+  sold_out: ['本日分は満席になりました', '次の開催日の朝に、また受付を始めます。'],
+  closed_today: ['本日の受付は終わりました', '次の開催日の朝に、また受付を始めます。'],
+  no_race_day: ['次の南関開催日に受付します', '開催日の朝から、その日の分をお申し込みいただけます。'],
+  not_started: ['まもなく受付を始めます', '南関の開催日の朝から、その日の分をお申し込みいただけます。'],
+}[sale.reason] || null;
+---
+<BaseLayout title="ONE DAY｜あなた専用の1日プラン" description="南関競馬の1日を、あなたの予算と買い方に合わせて組み上げる専用プラン。買い目と金額、レースの見立て、全頭の評価を決済後すぐにお届けします。1日29,800円、1開催日3名限定。">
+  {mode === 'test' && <p class="od-test">確認用の画面です。お支払いはテスト決済で、実際の請求はありません。</p>}
+  <div class="od">
+    <header class="od-hero">
+      <div class="od-in">
+        <p class="od-brand">KEIBA Intelligence <b>ONE DAY</b></p>
+        <h1>今日の南関を、<br>あなたの予算で組み上げる。</h1>
+        <p class="od-lead">買い方と予算を選ぶと、買い目と金額まで決まった専用プランが、決済後すぐに届きます。</p>
+        <p class="od-price"><b>{yen(ONEDAY.priceYen)}</b>円<span>1日分・1回払い</span></p>
+        <div class="od-acts"><a class="od-btn" href="#order">{sale.open ? '今日のプランを申し込む' : '受付状況を見る'}</a><a class="od-link" href="/oneday/sample">見本レポートを見る</a></div>
+        <p class="od-seat">1開催日 {ONEDAY.seatsPerDay}名限定{sale.open && left !== null && <b>　本日の残り {left}名</b>}</p>
+      </div>
+    </header>
+
+    <section class="od-in od-fact">
+      <p>{hitDays === solid.length ? <><b>{solid.length}開催日すべて</b>で1本以上的中。</> : <><b>{solid.length}開催日のうち{hitDays}日</b>で1本以上的中。</>}<br>1日18点で、平均 <b>{perDay}本</b>。</p>
+      <p class="od-fact-sub">「堅実」の作り方（3レース・1レース6点）を、{mon(solid[0][0])}月から{mon(solid.at(-1)[0])}月の南関に当てはめた結果です。<a href="/oneday/record">開催日ごとの結果</a></p>
+    </section>
+
+    <section class="od-in">
+      <h2>届くもの</h2>
+      <div class="od-gets">
+        <div><h3>勝負する3レース</h3><p>その日の全レースを比べ、あなたの買い方に合う3つを選びます。ご自分で指定することもできます。</p></div>
+        <div><h3>買い目と金額</h3><p>ワイド・馬連・馬単・三連複を組み合わせ、1点ごとの金額まで予算ぴったりに割り振ります。</p></div>
+        <div><h3>レースの見立て</h3><p>展開と、なぜそのレースを選んだか。買う前に納得できる理由をお届けします。</p></div>
+        <div><h3>全頭の評価</h3><p>出走馬すべてに、勝つ見込みと3着以内の見込み、近走からの短評を付けます。</p></div>
+      </div>
+      <a class="od-sample" href="/oneday/sample"><span>12月22日 浦和の見本レポート</span><b>中身をすべて見る</b></a>
+    </section>
+
+    <section class="od-in">
+      <h2>月額プレミアムとの違い</h2>
+      <div class="od-scroll"><table class="od-cmp">
+        <thead><tr><th></th><th>月額プレミアム</th><th>ONE DAY</th></tr></thead>
+        <tbody>
+          <tr><th>対象</th><td>南関・中央の全レース</td><td>あなたに合う南関の3レース</td></tr>
+          <tr><th>券種</th><td>馬単</td><td>ワイド・馬連・馬単・三連複</td></tr>
+          <tr><th>金額の割り振り</th><td>ご自身で決める</td><td>予算から1点ごとに決定</td></tr>
+          <tr><th>作り方</th><td>会員のみなさまに共通</td><td>お一人ずつ専用</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="od-order" id="order">
+      <div class="od-in">
+        {sale.open ? (
+          <>
+            <h2>{m}月{d}日 {day.venueName}のプランを申し込む</h2>
+            <form id="od-form" novalidate>
+              <fieldset><legend>買い方</legend><div class="od-opts">
+                {Object.entries(STYLES).map(([id, s], i) => <label><input type="radio" name="style" value={id} checked={i === 0}><span><b>{s.label}</b><small>{s.lead}</small></span></label>)}
+              </div></fieldset>
+              <fieldset><legend>1日の予算（馬券の購入額）</legend><div class="od-opts od-opts-4">
+                {BUDGETS.map((b) => <label><input type="radio" name="budget" value={b} checked={b === 30000}><span><b>{b / 10000}万円</b></span></label>)}
+              </div></fieldset>
+              <details><summary>券種とレースを指定する</summary>
+                <fieldset><legend>券種（選ばなければおまかせ）</legend><div class="od-opts od-opts-4">
+                  {Object.entries(TICKETS).map(([id, t]) => <label><input type="checkbox" name="tickets" value={id}><span><b>{t.label}</b></span></label>)}
+                </div></fieldset>
+                <fieldset><legend>レース（3つ・選ばなければおまかせ）</legend><div class="od-opts od-opts-4">
+                  {sale.races.map((r) => <label><input type="checkbox" name="races" value={r.raceInfo.raceNumber}><span><b>{r.raceInfo.raceNumber}R</b><small>{r.raceInfo.startTime}</small></span></label>)}
+                </div></fieldset>
+              </details>
+              <div class="od-pay"><p><b>{yen(ONEDAY.priceYen)}円</b><span>税込・1回払い（自動更新なし）</span></p><button class="od-btn" type="submit">お支払いへ進む</button></div>
+              <p class="od-msg" id="od-msg" role="alert" hidden></p>
+              <p class="od-legal">20歳未満の方は勝馬投票券を購入できません（競馬法）。<a href="/tokushoho">特定商取引法に基づく表記</a></p>
+            </form>
+          </>
+        ) : closedText && <div class="od-closed"><h2>{closedText[0]}</h2><p>{closedText[1]}</p><a class="od-link" href="/oneday/sample">見本レポートを見る</a></div>}
+      </div>
+    </section>
+
+    <section class="od-in od-faq">
+      <h2>よくあるご質問</h2>
+      <details><summary>いつ届きますか？</summary><p>お支払いが終わると、そのまま画面に表示されます。同じプランを開けるメールもお送りします。</p></details>
+      <details><summary>毎月の請求はありますか？</summary><p>ありません。お申し込みいただいた1日分だけのお支払いです。</p></details>
+      <details><summary>会員登録は必要ですか？</summary><p>必要ありません。月額プレミアムの会員の方も、同じ手順でお申し込みいただけます。</p></details>
+      <details><summary>予算は代金に含まれますか？</summary><p>予算は、ご自身で馬券を購入される金額です。ONE DAY の代金とは別になります。</p></details>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { trackFunnel, FUNNEL_EVENTS } from '../../lib/analytics/funnelEvents.js';
+  const form = document.getElementById('od-form') as HTMLFormElement | null;
+  const msg = document.getElementById('od-msg');
+  if (new URLSearchParams(location.search).get('checkout') === 'cancelled') trackFunnel(FUNNEL_EVENTS.CHECKOUT_CANCELLED, { plan: 'oneday' });
+  const texts: Record<string, string> = {
+    sold_out: '本日分は満席になりました。次の開催日の朝に、また受付を始めます。',
+    closed_today: '本日の受付は終わりました。次の開催日の朝に、また受付を始めます。',
+    no_race_day: '本日の受付は終わりました。次の開催日の朝に、また受付を始めます。',
+    invalid_order: '選んだレースの受付が終わりました。画面を読み込み直して、選び直してください。',
+  };
+  const say = (t: string) => { if (msg) { msg.textContent = t; msg.hidden = !t; } };
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault(); say('');
+    const f = new FormData(form); const races = f.getAll('races').map(Number);
+    if (races.length && races.length !== 3) return say(`レースは3つ選んでください（いまは${races.length}つです）。`);
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!; btn.disabled = true; btn.textContent = 'お支払い画面を開いています';
+    trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, { plan: 'oneday' });
+    try {
+      const res = await fetch('/oneday/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ style: f.get('style'), budget: Number(f.get('budget')), tickets: f.getAll('tickets'), races }) });
+      const data = await res.json();
+      if (res.ok && data.url) { trackFunnel(FUNNEL_EVENTS.CHECKOUT_REDIRECT, { plan: 'oneday' }); location.href = data.url; return; }
+      trackFunnel(FUNNEL_EVENTS.CHECKOUT_ERROR, { plan: 'oneday', result: data.error || 'error' });
+      say(texts[data.error] || 'お支払い画面を開けませんでした。少し待ってから、もう一度お試しください。');
+    } catch { say('通信できませんでした。接続を確かめて、もう一度お試しください。'); }
+    btn.disabled = false; btn.textContent = 'お支払いへ進む';
+  });
+</script>
+
+<style>
+  .od { color: #14213d; line-height: 1.8; } .od h1, .od h2 { font-family: var(--font-serif); }
+  .od-test { margin: 0; padding: 10px 16px; text-align: center; background: #e6ecf8; color: #14213d; font-size: .9rem; }
+  .od-in { max-width: 880px; margin: 0 auto; padding: 0 20px; } .od section { margin-top: 64px; }
+  .od-hero { background: #101d3a; color: #fff; padding: 64px 0 56px; }
+  .od-hero h1 { color: #fff; font-size: clamp(1.9rem, 5.6vw, 3.1rem); line-height: 1.35; margin: 18px 0; background: none; -webkit-text-fill-color: currentColor; }
+  .od-brand { margin: 0; color: #c9d5f2; } .od-brand b { color: #fff; margin-left: 6px; }
+  .od-lead { max-width: 34em; font-size: 1.08rem; color: #dfe7f8; }
+  .od-price { margin: 24px 0; font-size: 1.1rem; } .od-price b { font-size: 2.6rem; font-variant-numeric: tabular-nums; margin-right: 4px; } .od-price span { margin-left: 14px; color: #c9d5f2; }
+  .od-acts { display: flex; flex-wrap: wrap; gap: 16px 26px; align-items: center; }
+  .od-btn { display: inline-block; min-height: 54px; padding: 14px 30px; border: 0; border-radius: 10px; background: #d9433f; color: #fff; font-weight: 700; font-size: 1.05rem; text-decoration: none; cursor: pointer; } .od-btn:hover { background: #bf3632; color: #fff; } .od-btn:disabled { opacity: .7; cursor: progress; }
+  .od-btn:focus-visible, .od-link:focus-visible, .od-sample:focus-visible { outline: 3px solid #7fa4f5; outline-offset: 3px; }
+  .od-link { color: inherit; text-decoration: underline; text-underline-offset: 4px; } .od-seat { margin: 22px 0 0; color: #dfe7f8; }
+  .od-fact p { margin: 0; } .od-fact > p:first-child { font-family: var(--font-serif); font-size: clamp(1.4rem, 4.6vw, 2.1rem); line-height: 1.6; } .od-fact-sub { margin-top: 10px !important; color: #4a5568; }
+  .od h2 { font-size: 1.6rem; margin: 0 0 20px; }
+  .od-gets { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 40px; } .od-gets h3 { margin: 0 0 4px; font-size: 1.12rem; } .od-gets p { margin: 0; color: #38445a; }
+  .od-sample { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 32px; padding: 20px 24px; background: #fff; border: 1px solid #c3cfe6; border-radius: 12px; color: #14213d; text-decoration: none; } .od-sample b { color: #1f3b7a; text-decoration: underline; text-underline-offset: 4px; }
+  .od-scroll { overflow-x: auto; } .od-cmp { width: 100%; border-collapse: collapse; background: #fff; } .od-cmp th, .od-cmp td { padding: 14px; border-bottom: 1px solid #dbe2ef; text-align: left; font-size: .96rem; } .od-cmp td:last-child { font-weight: 700; background: #f3f6fc; } .od-cmp thead th { background: #fff; }
+  .od-order { background: #e9eef8; padding: 48px 0; scroll-margin-top: 70px; }
+  .od fieldset { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; } .od legend { font-weight: 700; margin-bottom: 8px; }
+  .od-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .od-opts-4 { grid-template-columns: repeat(4, 1fr); }
+  .od-opts label { position: relative; cursor: pointer; } .od-opts input { position: absolute; opacity: 0; }
+  .od-opts span { display: block; height: 100%; box-sizing: border-box; padding: 12px 14px; background: #fff; border: 2px solid #c3cfe6; border-radius: 10px; } .od-opts small { display: block; color: #4a5568; line-height: 1.5; }
+  .od-opts input:checked + span { border-color: #1f3b7a; background: #1f3b7a; color: #fff; } .od-opts input:checked + span small { color: #dfe7f8; } .od-opts input:focus-visible + span { outline: 3px solid #7fa4f5; outline-offset: 2px; }
+  .od-order summary, .od-faq summary { cursor: pointer; font-weight: 700; padding: 10px 0; } .od-order details { margin-bottom: 22px; }
+  .od-pay { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: #fff; border-radius: 12px; padding: 18px 22px; } .od-pay p { margin: 0; } .od-pay p b { font-size: 1.6rem; margin-right: 12px; } .od-pay p span { color: #4a5568; font-size: .92rem; }
+  .od-msg { color: #b3261e; font-weight: 700; } .od-legal { font-size: .85rem; color: #38445a; margin: 14px 0 0; } .od-closed { text-align: center; }
+  .od-faq { padding-bottom: 72px; } .od-faq details { border-bottom: 1px solid #dbe2ef; } .od-faq p { margin: 0 0 14px; }
+  @media (max-width: 640px) { .od section { margin-top: 48px; } .od-gets { grid-template-columns: 1fr; } .od-opts { grid-template-columns: 1fr; } .od-opts-4 { grid-template-columns: 1fr 1fr; } .od-pay .od-btn { width: 100%; } .od-cmp th, .od-cmp td { padding: 12px 8px; font-size: .88rem; } }
+</style>

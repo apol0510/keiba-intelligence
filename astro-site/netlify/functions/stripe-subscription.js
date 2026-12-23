@@ -6,6 +6,7 @@
  * POST body:
  *   { "action": "status" }                    → { state, renewsAt, endsAt, daysLeft }
  *   { "action": "withdraw", "confirm": true } → 契約を即時終了し、有料権限を即時停止する
+ *   { "action": "reason", "reason": "<id>" }  → 退会の完了画面で押した理由を 1 件残す（契約・権限には触れない）
  *
  * 🔴 退会は **即時のみ**。期間末キャンセル（予約）は作らない。予約の取り消し機能も無い。
  *    退会後は契約上の利用期間・請求期間が残っていても有料機能を使えない。
@@ -42,6 +43,7 @@ import {
   summarizeSubscriptions, withdrawalTarget,
   withdrawCancelParams, withdrawIdempotencyKey, SUB_STATE,
 } from '../../src/lib/billing/subscriptionState.js';
+import { isWithdrawalReason, recordWithdrawalReason, withdrawnSubscription } from '../../src/lib/billing/withdrawalReason.js';
 
 const ALLOWED_ORIGINS = [
   'https://keiba-intelligence.jp',
@@ -51,13 +53,13 @@ const ALLOWED_ORIGINS = [
   'http://localhost:3000',
 ];
 
-const ACTIONS = new Set(['status', 'withdraw']);
+const ACTIONS = new Set(['status', 'withdraw', 'reason']);
 
 function parseBody(body) {
   try {
     const parsed = JSON.parse(body || '{}');
     const action = typeof parsed?.action === 'string' && ACTIONS.has(parsed.action) ? parsed.action : null;
-    return { action, confirm: parsed?.confirm === true };
+    return { action, confirm: parsed?.confirm === true, reason: parsed?.reason };
   } catch {
     return { action: null, confirm: false };
   }
@@ -114,7 +116,7 @@ export async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers, body: '' };
   if (event.httpMethod !== 'POST') return reply(405, { error: 'method_not_allowed' });
 
-  const { action, confirm } = parseBody(event.body);
+  const { action, confirm, reason } = parseBody(event.body);
   if (!action) return reply(400, { error: 'invalid_action' });
 
   const nowMs = Date.now();
@@ -127,6 +129,7 @@ export async function handler(event) {
 
   // 🔴 確認画面を経ていない退会要求は受け付けない（1 回押しただけで確定させない）
   if (action === 'withdraw' && !confirm) return reply(400, { error: 'confirmation_required' });
+  if (action === 'reason' && !isWithdrawalReason(reason)) return reply(400, { error: 'invalid_reason' });
 
   if (!hasStripeSecret(process.env)) return reply(503, { error: 'billing_not_configured' });
 
@@ -141,6 +144,19 @@ export async function handler(event) {
   }
 
   if (action === 'status') return reply(200, summarizeSubscriptions(subs, nowMs));
+
+  // ---- reason（退会が済んだ本人だけ・Stripe へは書かない） ----
+  if (action === 'reason') {
+    const withdrawn = withdrawnSubscription(subs, ent.email);
+    if (!withdrawn) return reply(409, { error: 'no_withdrawal' });
+    try {
+      await recordWithdrawalReason({ sub: withdrawn, reason, nowMs }, { event });
+      return reply(200, { recorded: true });
+    } catch (err) {
+      console.error('❌ stripe-subscription: reason not recorded:', err?.name || 'error');
+      return reply(502, { error: 'reason_not_recorded' });
+    }
+  }
 
   // ---- withdraw ----
   const target = withdrawalTarget(subs, ent.email);

@@ -76,3 +76,15 @@ MK 2026-12-05「訪問者を増やして。検索からの訪問は KI が週 11
 - 実装: title を「競馬AI予想【無料】中央競馬・南関東競馬の全レース」にし、h1 の先頭に「中央競馬・南関東競馬のAI予想」の行を足した。
   クリックが取れている「中央競馬」の位置と、既存の見出し文・説明文・実績表示・価格・会員権利は変えない。
 - 評価: 反映 +28 日（2027-01-20 目安）に、トップの「南関」を含む語の表示・クリック・順位を上の値と比べる。「中央競馬ai予想 無料」のクリックが減っていないことも見る。
+
+## 8. 東京大賞典（/g1/tokyo-daishoten・2026-12-23・AI SALES ENGINE ase-20261216-9c986c27）
+
+- 仮説: 有馬記念（12/27）の特集はあるが、12/29 の東京大賞典（大井・ダート2000m）の受け皿が無い。恒久 URL で公開して「東京大賞典 AI予想」「東京大賞典 予想 無料」の検索と AI 検索を受け、年末の南関ファンを無料登録へつなぐ。
+- 実装: `src/pages/g1/tokyo-daishoten.astro`（有馬記念と同じ SSR ＋ CDN キャッシュ・JSON-LD は BreadcrumbList と FAQPage）。事実と検出は `src/lib/seo/tokyoDaishoten.js`（季節の入口 `seasonalRaces.js` の定義もここが正本で、入口の行き先は特設ページ）。
+  - 過去の結果: `scripts/buildTokyoDaishotenHistory.mjs` が JRA 公式由来の horseHistories（中央所属馬の地方交流重賞の成績）から `src/data/g1/tokyoDaishotenHistory.json` を作る。
+    勝ち馬は勝ち馬自身の行か他の馬の行の winnerName（揃うときだけ）。人気・騎手・タイムは勝ち馬自身の行があるときだけ。2026-12-23 時点で 2020・2022〜2025 の 5 年（2021 は成績行が無く載せていない）。全年で分からない列（人気）は出さない。
+  - 当日: 南関の予想 JSON（`2026-12-29-ooi.json`）にレース名「東京大賞典」のレースが入った deploy から、AI展望・出走馬・発走時刻と、日付ページの該当レースへのリンクを自動で出す（距離では推測しない）。
+  - 登録: 「東京大賞典の印（◎○▲△）を無料で見る」。戻り先は予想の公開後は `/free-prediction/nankan/2026-12-29-ooi`、それまでは `/free-prediction/ooi`（どちらも returnTo の許可リスト内）。
+  - 内部リンク: `/g1/arima-kinen`・`/free-prediction/ooi`（季節の枠と データ欄）・`/course`・南関の開催日ページ（`VenueHubLinks`）。sitemap に 1 URL。
+  - 翌年は `TOKYO_DAISHOTEN` の year・date・entryExpiresAt を差し替え、build スクリプトを再実行する（URL は同じ）。
+- 評価: 2026-12-30 に GSC の `/g1/tokyo-daishoten` の表示・クリック・語、GA4 の landing → `data-cta="tokyo_daishoten_*"` → 無料登録（free_signup）を見る。

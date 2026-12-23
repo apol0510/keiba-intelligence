@@ -31,7 +31,7 @@ describe('URL の選定', () => {
     for (const p of ['/', '/free-prediction', '/free-prediction/jra', '/free-prediction/nankan', '/pricing', '/register',
       '/free-prediction/nankan/2026-10-21-ooi', '/free-prediction/jra/2026-10-18',
       '/archive/nankan/2026', '/archive/nankan/2026/10', '/archive/jra/2026/10',
-      '/results/2026/10', '/results/2026/10/21', '/results/2026/10/18', '/stats/ohi', '/venues/ooi']) {
+      '/results/2026/10', '/results/2026/10/21', '/results/2026/10/18', '/stats/ohi', '/venues/ooi', '/free-prediction/nankan/new-year']) {
       assert.ok(paths.includes(p), `${p} が無い`);
     }
   });
