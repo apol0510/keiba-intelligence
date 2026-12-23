@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { buildPlan, allocate, winProbabilities, ticketCandidates, STYLES, BUDGETS } from './engine.js';
 import * as P from './product.js';
 import { buildReport } from './report.js';
@@ -86,4 +87,22 @@ test('メール: 支払い済みだけ・失敗は例外（Stripe が再送す�
   assert.ok(onedayMail(s, 'https://x.test').text.includes('https://x.test/oneday/report?sid=cs_live_abcdefghijkl'));
   assert.equal(onedayMail({ ...s, payment_status: 'unpaid' }, ''), null);
   await assert.rejects(sendOnedayMail(s, { base: '', env: {}, fetchImpl: async () => ({ ok: false }) }));
+});
+
+test('案内ページの実績は record.json と一致し、事例は払戻額の上位 3 日', async () => {
+  const { styleStats, buildPreview, PREVIEW_DAY } = await import('./proof.js');
+  const read = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url)));
+  const rec = read('oneday/record.json');
+  for (const [id, rows] of Object.entries(rec.styles)) {
+    const s = styleStats(rec, id); const pays = rows.map((r) => r[5]).sort((a, b) => b - a);
+    assert.equal(s.top.ret, pays[0]); assert.deepEqual(rec.best[id].map((x) => x.ret), pays.slice(0, 3));
+    for (const b of rec.best[id]) { assert.equal(b.won.length, b.hits); assert.equal(b.won.reduce((a, w) => a + w.ret, 0), b.ret); assert.ok(rows.some((r) => r[0] === b.date && r[4] === b.stake)); }
+  }
+  // 販売ページの見出し「N 開催日連続的中」が成り立つこと（崩れたら文言を直す）
+  assert.equal(styleStats(rec, 'solid').streak, rec.styles.solid.length);
+  assert.deepEqual(buildPreview({ date: PREVIEW_DAY.date, venueName: '浦和', races: read(`predictions/${PREVIEW_DAY.slug}.json`).predictions }), read('oneday/preview.json'));
+});
+test('受付終了は、3 レース選べる最後の時刻と一致する', () => {
+  const c = P.closesAtMs(day.date, day.races);
+  assert.ok(P.eligibleRaces(day.date, day.races, c).length >= 3); assert.ok(P.eligibleRaces(day.date, day.races, c + 1).length < 3);
 });
