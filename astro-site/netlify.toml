@@ -223,6 +223,18 @@
   force = true
 
 [[redirects]]
+  from = "/oneday/sample"
+  to = "/oneday/sample/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/oneday/record"
+  to = "/oneday/record/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/tokushoho"
   to = "/tokushoho/index.html"
   status = 200
