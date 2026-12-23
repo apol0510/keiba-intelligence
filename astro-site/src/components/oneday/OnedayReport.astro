@@ -34,12 +34,12 @@ const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.s
         <h2 id={`h${r.number}`}>{report.venueName}{r.number}R <small>{r.name}</small></h2>
         <p>{r.startTime}発走 / {r.distance}m / {r.field}頭{r.pace && ` / ${r.pace}`}</p>
       </div>
-      <p class="odr-reason">{r.reason}</p>
+      <p class="odr-reason">{r.reason}{r.build}</p>
 
       <div class="odr-bets">
         {r.groups.map((g) => (
           <div class="odr-group">
-            <h3>{g.label}<small>{g.role}</small><span>{yen(g.yen)}円</span></h3>
+            <h3>{g.label}<span>{yen(g.yen)}円</span></h3><p class="odr-role">{g.role}</p>
             <ul>{g.bets.map((b) => <li><b>{b.horses.join(` ${g.sep} `)}</b><span>{yen(b.yen)}円</span></li>)}</ul>
           </div>
         ))}
@@ -93,7 +93,7 @@ const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.s
   .odr-reason { margin: 14px 0 18px; line-height: 1.8; }
   .odr-bets { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
   .odr-group { background: #f3f6fc; border-radius: 10px; padding: 14px 16px; }
-  .odr-group h3 { display: flex; align-items: baseline; gap: 8px; font-size: 1.05rem; margin: 0 0 8px; } .odr-group h3 small { color: #4a5568; font-weight: 500; font-size: .8rem; } .odr-group h3 span { margin-left: auto; font-size: .95rem; }
+  .odr-group h3 { display: flex; align-items: baseline; gap: 8px; font-size: 1.05rem; margin: 0; } .odr-group h3 { white-space: nowrap; } .odr-role { color: #4a5568; font-size: .85rem; margin: 0 0 8px; } .odr-group h3 span { margin-left: auto; font-size: .95rem; }
   .odr-group ul { list-style: none; margin: 0; padding: 0; } .odr-group li { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid #dbe2ef; font-variant-numeric: tabular-nums; } .odr-group li b { font-size: 1.1rem; }
   .odr-sub { font-size: 1.05rem; margin: 24px 0 8px; } .odr-outlook { line-height: 1.9; margin: 0; }
   .odr-horses { list-style: none; margin: 0; padding: 0; }
