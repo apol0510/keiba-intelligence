@@ -114,6 +114,16 @@ export function loginHrefFor(pathname) {
 }
 
 /**
+ * /register へのリンク。いまのページが許可リストにあれば `?next=` を付ける（登録の確認後にこのページへ戻す）。
+ * @param {string} pathname 現在のページのパス（`Astro.url.pathname` 等）
+ * @param {string} [hash] フォームへ直接つなぐときの `#registerForm`
+ */
+export function registerHrefFor(pathname, hash = '') {
+  const v = normalizeReturnTo(pathname);
+  return `/register${v && v !== '/mypage' ? `?${RETURN_PARAM}=${encodeURIComponent(v)}` : ''}${hash}`;
+}
+
+/**
  * 直前のページ（`document.referrer`）から戻り先を取る（ヘッダーの「ログイン」等、
  * `next` を付けられないリンクから来たときの補助）。
  * 🔴 同一オリジンのときだけ、パス部分だけを許可リストで検査する（クエリ・ハッシュは捨てる）。

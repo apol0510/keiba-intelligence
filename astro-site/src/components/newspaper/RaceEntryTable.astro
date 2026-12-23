@@ -36,6 +36,7 @@ const MARK_CLASS: Record<string, string> = { '◎': 'd', '○': 'c', '▲': 'f',
 import { toComputerIndex } from '../../utils/computerIndexContract.js';
 import { resolveFrameNumber } from '../../utils/frameNumber.js';
 import { detailPanelSrc } from '../../lib/prediction/detailPanelDefer.js';
+import { registerHrefFor } from '../../lib/auth/returnTo.js';
 
 interface Props {
   horses: any[];
@@ -143,6 +144,15 @@ function excerptOf(narrative: any) {
 const showBetsLink = !showAttention && !showRanked
   && /^\/free-prediction\/(nankan|jra)\/?$/.test(Astro.url.pathname);
 
+/**
+ * 未登録の人に、このレースの印を無料で見る入口を **出馬表の直前**に置く
+ * （2026-12-22・docs/measurements/FREE_TO_REGISTER_2026_12.md）。
+ * 印の列は未登録の人には列ごと出さないため、出馬表を見ている場所では印があることが分からなかった。
+ * 🔴 印そのものは渡さない・描画しない（リンクだけ）。
+ */
+const showMarksLink = !showAttention && !showRanked;
+const marksHref = registerHrefFor(Astro.url.pathname, '#registerForm');
+
 const rows = horses.map((h: any) => {
   const frame = resolveFrameNumber(h, fieldSize);
   const weightNum = typeof h?.weight === 'number' ? h.weight : (h?.weight ? Number(h.weight) : null);
@@ -186,6 +196,13 @@ const colCount = 3 // 枠 / 馬番 / 馬名
   + (hasTrainer ? 1 : 0)
   + 1; // 詳細
 ---
+
+{showMarksLink && (
+  <a class="ret-marks" href={marksHref} data-ki-placement="race_table_marks">
+    <span class="ret-marks-label">このレースの印（◎○▲△）を無料で見る</span>
+    <span class="ret-marks-arrow" aria-hidden="true">→</span>
+  </a>
+)}
 
 <div class="ret" data-race-key={raceKey} data-detail-src={deferSrc || undefined}>
   {showTools && (
@@ -572,6 +589,28 @@ const colCount = 3 // 枠 / 馬番 / 馬名
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }
+
+  /* 印を無料で見る入口（未登録の人だけ・出馬表の直前。色は帯の無料会員導線と同じ 青→紫 の家族） */
+  .ret-marks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #f2f8ff 0%, #f5efff 100%);
+    color: #3730a3;
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .ret-marks:hover { color: #3730a3; box-shadow: var(--shadow-sm); }
+  .ret-marks:hover .ret-marks-label { text-decoration: underline; text-underline-offset: 3px; }
+  .ret-marks-arrow { flex: none; }
 
   /* 買い目と AI 結論への入口（未登録の人・最新開催日の無料予想だけ） */
   .ret-bets {

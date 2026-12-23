@@ -17,6 +17,7 @@ import {
   returnToQuery,
   returnToKind,
   loginHrefFor,
+  registerHrefFor,
   returnToFromReferrer,
   paidEquivalentPath,
 } from './returnTo.js';
@@ -134,6 +135,14 @@ describe('マジックリンク用クエリ・GA4 分類・/login リンク', ()
     assert.equal(returnToKind(null), 'none');
   });
 
+  test('registerHrefFor: 許可リストのページだけ ?next= を付け、フォームの位置は最後に置く', () => {
+    assert.equal(registerHrefFor('/free-prediction/jra', '#registerForm'), '/register?next=%2Ffree-prediction%2Fjra#registerForm');
+    assert.equal(registerHrefFor('/free-prediction/jra'), '/register?next=%2Ffree-prediction%2Fjra');
+    for (const v of ['/mypage', '/archive/nankan', '//evil.example', undefined]) {
+      assert.equal(registerHrefFor(v, '#registerForm'), '/register#registerForm');
+    }
+  });
+
   test('loginHrefFor: 許可リストのページだけ ?next= を付ける（/mypage は既定なので付けない）', () => {
     assert.equal(loginHrefFor('/prediction/nankan'), '/login?next=%2Fprediction%2Fnankan');
     assert.equal(loginHrefFor('/mypage'), '/login');
@@ -180,6 +189,14 @@ describe('静的ガード（経路が同じ検査を通る・email を URL に�
     const src = read('netlify/functions/send-magic-link.js');
     assert.match(src, /intentQuery\(intent\) \|\| returnToQuery\(next\)/);
     assert.doesNotMatch(src, /encodeURIComponent\(email\)/, '🔴 email を URL に載せている');
+  });
+
+  test('register-free・/register: 登録も同じ戻り先を運ぶ（再送を含む）', () => {
+    assert.match(read('netlify/functions/register-free.js'), /\(intentQuery\(intent\) \|\| returnToQuery\(next\)\) \+ signupSourceQuery\('signup'\)/);
+    const page = read('src/pages/register.astro');
+    assert.match(page, /normalizeReturnTo\(new URLSearchParams\(window\.location\.search\)\.get\(RETURN_PARAM\)\)\s*\|\| returnToFromReferrer\(document\.referrer, window\.location\.origin\)/);
+    assert.match(page, /returnTo \? \{ email, next: returnTo \} : \{ email \}/);
+    assert.match(page, /source: SIGNUP_SOURCE, \.\.\.\(returnTo \? \{ next: returnTo \} : \{\}\)/);
   });
 
   test('verify-magic-link: normalizeReturnTo を通した値を resumePathFor の fallback にする', () => {
