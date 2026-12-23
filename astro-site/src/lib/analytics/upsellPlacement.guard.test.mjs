@@ -37,6 +37,14 @@ test('TierRibbon: 未登録の人だけに買い目の入口（プランの箱�
   assert.match(src, /\{showBetsLink && <a class="tr-bets" href="\/pricing#pr-plans" data-ki-placement="tier_ribbon_bets">馬単の買い目とAI結論を見る →<\/a>\}/);
 });
 
+test('RaceEntryTable: 印を無料で見る入口は出馬表の直前・未登録の人だけ（FREE_TO_REGISTER_2026_12.md）', () => {
+  const src = read('newspaper/RaceEntryTable.astro');
+  assert.match(src, /const showMarksLink = !showAttention && !showRanked;/);
+  assert.match(src, /\{showMarksLink && \(\s*<a class="ret-marks" href=\{marksHref\} data-ki-placement="race_table_marks">[\s\S]*?<\/a>\s*\)\}\s*<div class="ret" /);
+  assert.match(src, /const marksHref = registerHrefFor\(Astro\.url\.pathname, '#registerForm'\);/);
+  assert.match('race_table_marks', VALUE_RE);
+});
+
 test('RaceEntryTable: 買い目の入口は出馬表の直後・未登録の人・最新開催日の無料予想だけ', () => {
   const src = read('newspaper/RaceEntryTable.astro');
   const cond = src.match(/const showBetsLink = !showAttention && !showRanked\s+&& (\/.+\/)\.test\(Astro\.url\.pathname\);/);

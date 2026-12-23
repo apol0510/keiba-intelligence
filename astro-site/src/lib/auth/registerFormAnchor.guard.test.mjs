@@ -13,15 +13,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const siteRoot = join(here, '..', '..', '..');
 const read = (p) => readFileSync(join(siteRoot, p), 'utf8');
 
-test('TierRibbon: 無料会員の導線は /register#registerForm（文言は不変）', () => {
+test('TierRibbon: 無料会員の導線は登録フォームへ直接・いまのページへ戻る next 付き（文言は不変）', () => {
   const src = read('src/components/newspaper/TierRibbon.astro');
-  assert.match(src, /const REGISTER_FORM_HREF = '\/register#registerForm';/);
+  assert.match(src, /const REGISTER_FORM_HREF = registerHrefFor\(Astro\.url\.pathname, '#registerForm'\);/);
   assert.match(src, /\{ href: REGISTER_FORM_HREF, label: '無料会員に登録して印を見る', tone: 'free' \}/);
   // 有料プランへの導線は従来どおり
   assert.match(src, /\{ href: '\/pricing', label: 'プランを見て買い目を受け取る', tone: 'paid' \}/);
 });
 
-test('register.astro: 到達先の id="registerForm" が存在する（register.astro は変更しない）', () => {
+test('register.astro: 到達先の id="registerForm" が存在する', () => {
   assert.match(read('src/pages/register.astro'), /<form id="registerForm" class="register-form">/);
 });
 

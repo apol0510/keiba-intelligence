@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { FREE_HUB_H1, FREE_HUB_H1_SUB, FREE_HUB_FAQ, latestVenueCards, freeHubJsonLd } from './freePredictionHub.js';
+import { FREE_HUB_TITLE, FREE_HUB_H1, FREE_HUB_H1_SUB, FREE_HUB_FAQ, freeHubDescription, latestVenueCards, freeHubJsonLd } from './freePredictionHub.js';
 import { jraDay, listJraPredictionDates } from './hubData.js';
 import { normalizeReturnTo } from '../auth/returnTo.js';
 
@@ -22,6 +22,26 @@ describe('/free-prediction の見出しと中身（SEARCH_HUBS_2026_12 §6）', 
     const src = read('src/pages/free-prediction/index.astro');
     assert.equal((src.match(/<h1/g) || []).length, 1);
     assert.doesNotMatch(src, /XGBoost|LSTM/, '実体のない技術名を戻さない');
+  });
+  test('title が中央競馬と南関 4 場の名前を受ける（§9）', () => {
+    assert.match(FREE_HUB_TITLE, /^競馬AI予想【無料】中央競馬/);
+    for (const v of ['川崎', '大井', '船橋', '浦和', '南関']) assert.ok(FREE_HUB_TITLE.includes(v), v);
+    assert.match(read('src/pages/free-prediction/index.astro'), /const pageTitle = FREE_HUB_TITLE;/);
+  });
+  test('description は最新の開催の日付・競馬場・レース数で始まり、開催が無ければ省く', () => {
+    const d = freeHubDescription([
+      { date: '2026-12-20', dateLabel: '12月20日', cards: [{ venueName: '中山', raceCount: 12 }, { venueName: '阪神', raceCount: 12 }] },
+      { date: '2026-12-23', dateLabel: '12月23日', cards: [{ venueName: '浦和', raceCount: 11 }] },
+      { date: '', dateLabel: '', cards: [] },
+    ]);
+    assert.match(d, /^12月23日 浦和 全11レース、12月20日 中山・阪神 全24レースのAI予想を無料公開中。/);
+    assert.match(freeHubDescription([]), /^中央競馬（JRA）と南関競馬/);
+    assert.doesNotMatch(d, /undefined|null/);
+  });
+  test('競馬場の名前から競馬場別の入口へ直接入れる', () => {
+    const src = read('src/pages/free-prediction/index.astro');
+    assert.equal((src.match(/data-cta="free_hub_venue_tag"/g) || []).length, 2);
+    assert.doesNotMatch(src, /<span class="venue-tag"/);
   });
   test('有料の説明は 1 か所だけ・「完全無料」と書かない（spec §10.6）', () => {
     const text = FREE_HUB_FAQ.map((f) => f.a).join('\n');
