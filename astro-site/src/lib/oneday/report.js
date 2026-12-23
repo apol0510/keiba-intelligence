@@ -16,6 +16,17 @@ function top3Probs(probs) {
   return out;
 }
 
+const PACE = { H: 'ハイペース想定', M: '平均ペース想定', S: 'スローペース想定' };
+
+/** 組み立ての説明。金額の大きい馬を軸、ほかに買い目へ入る馬を相手として書く。 */
+function buildText(groups, name) {
+  const yen = new Map();
+  for (const g of groups) for (const b of g.bets) for (const n of b.horses) yen.set(n, (yen.get(n) || 0) + b.yen);
+  const [axis, ...rest] = [...yen].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([n]) => n);
+  if (!rest.length) return '';
+  return `軸は${axis}番${name(axis)}。相手は${rest.slice(0, 2).map((n) => `${n}番${name(n)}`).join('、')}を厚めに${rest.length > 2 ? `取り、${rest.slice(2).map((n) => `${n}番`).join('・')}まで広げます。` : '取ります。'}`;
+}
+
 function reasonFor(styleId, probs, custom) {
   const top3 = Math.round(probs.slice(0, 3).reduce((s, x) => s + x.p, 0) * 100);
   if (custom) return `ご指定のレース。勝つ見込みは上位3頭で合わせて${top3}%です。`;
@@ -36,7 +47,8 @@ export function buildReport(day, { order, atMs }, textsOf) {
       const horse = new Map(race.horses.map((h) => [h.horseNumber, h]));
       return {
         number: info.raceNumber, name: info.raceName, startTime: info.startTime, distance: info.distance, field: race.horses.length, yen,
-        reason: reasonFor(order.style, probs, order.raceNumbers.length > 0), outlook: t.outlook, pace: t.pace,
+        reason: reasonFor(order.style, probs, order.raceNumbers.length > 0), outlook: t.outlook, pace: PACE[t.pace] || '',
+        build: buildText(groups, (n) => horse.get(n)?.horseName || ''),
         key: probs.slice(0, 3).map((x) => ({ number: x.number, name: horse.get(x.number)?.horseName || '', win: Math.round(x.p * 100) })),
         groups: groups.map((g) => ({ ...g, role: ROLE[g.type], yen: g.bets.reduce((s, b) => s + b.yen, 0), sep: TICKETS[g.type].ordered ? '→' : '-' })),
         horses: probs.map((x) => ({
