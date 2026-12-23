@@ -1,18 +1,9 @@
 import { ARIMA_KINEN } from './arimaKinen.js';
 import { NANKAN_NEW_YEAR } from './newYearNankan.js';
+import { TOKYO_DAISHOTEN } from './tokyoDaishoten.js';
 
-export const TOKYO_DAISHOTEN = Object.freeze({
-  slug: 'tokyo-daishoten',
-  path: '/free-prediction/ooi',
-  name: '東京大賞典',
-  year: 2026,
-  date: '2026-12-29',
-  venue: '大井',
-  venueSlug: 'ooi',
-  surface: 'ダート',
-  distance: 2000,
-  entryExpiresAt: '2026-12-29T23:59:59+09:00',
-});
+// 東京大賞典の定義の正本は tokyoDaishoten.js（入口の行き先は特設ページ /g1/tokyo-daishoten）。
+export { TOKYO_DAISHOTEN };
 
 export const SEASONAL_RACES = Object.freeze([ARIMA_KINEN, TOKYO_DAISHOTEN, NANKAN_NEW_YEAR]);
 
