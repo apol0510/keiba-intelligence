@@ -15,6 +15,7 @@ MK 決定: MKD-0200 / MKD-0202（2026-12-23）。1 日 29,800 円の単発販売
 | 商品定義・販売時間・入力の検証・残席 | `src/lib/oneday/product.js` |
 | レポートの中身 / 画面 | `src/lib/oneday/report.js` / `src/components/oneday/OnedayReport.astro` |
 | 決済の作成 / API | `src/lib/oneday/checkout.js` / `src/pages/oneday/checkout.js` |
+| 案内ページの実績と見本の値 | `src/lib/oneday/proof.js`（数字は `record.json`・`preview.json` から出す）/ `src/components/oneday/DayBars.astro` |
 | 案内・見本・レポート・結果 | `/oneday` `/oneday/sample` `/oneday/report?sid=` `/oneday/record` |
 | お届けメール | `src/lib/oneday/mail.js`（`stripe-webhook` の `checkout.session.completed` から） |
 
@@ -26,6 +27,8 @@ MK 決定: MKD-0200 / MKD-0202（2026-12-23）。1 日 29,800 円の単発販売
 `node scripts/onedayBacktest.mjs <keiba-data-shared> --write` → `src/data/oneday/record.json` → `/oneday/record`（全開催日・購入額・払戻額）。
 - 評価を見込みに直す係数 `BETA` は 2026-01〜08 だけで決めた。公開する結果は 09 月以降。
 - おまかせ 3 レース・予算 3 万円。確定した払戻表で判定し、取消の馬を含む買い目は返還として除く。
+- 案内ページ（2026-12-23 MK 指示で実績主役に作り直し）: 見出しは「堅実」の連続的中。数字には必ず買い方を添え、検証の条件（期間・予算・レースの選び方・代金を含まないこと）と全開催日の結果へのリンクを同じページに置く。好成績の事例は買い方ごとの払戻額の上位 3 日を機械的に選ぶ（`record.best`）。
+- 見出しの「N 開催日連続」が成り立たなくなったらテストが落ちる。文言を直してから出す。
 - 過去の開催に当てはめた結果であり、販売開始後は実際に配信したプランの結果を別に数える。
 
 ## 5. 決済と受付

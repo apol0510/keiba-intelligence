@@ -38,6 +38,12 @@ export function eligibleRaces(date, races, nowMs) {
   });
 }
 
+/** 受付が閉じる時刻（epoch ms）。3 レース選べる最後の時刻＝後ろから 3 つ目の発走の LEAD_MINUTES 前。 */
+export function closesAtMs(date, races) {
+  const s = eligibleRaces(date, races, 0).map((r) => startMs(date, r.raceInfo.startTime)).sort((a, b) => b - a);
+  return s.length >= RACE_COUNT ? s[RACE_COUNT - 1] - LEAD_MINUTES * MIN : null;
+}
+
 /**
  * 販売の状態。
  * @param {{ secretKey?: string, enabled?: boolean, preview?: boolean }} o

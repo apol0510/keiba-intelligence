@@ -4,11 +4,14 @@
  * 🔴 通常版（/pricing）の内容・価格・会員特典は変えない。販売の開閉は ONEDAY_SALES_ENABLED。
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DayBars from '../../components/oneday/DayBars.astro';
 import record from '../../data/oneday/record.json';
+import preview from '../../data/oneday/preview.json';
 import { STYLES, TICKETS, BUDGETS } from '../../lib/oneday/engine.js';
-import { ONEDAY, saleState } from '../../lib/oneday/product.js';
+import { ONEDAY, saleState, closesAtMs } from '../../lib/oneday/product.js';
 import { modeFor, seatsLeft } from '../../lib/oneday/server.js';
 import { latestDay } from '../../lib/oneday/raceDay.js';
+import { styleStats, ticketLabel, ticketSep } from '../../lib/oneday/proof.js';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 
@@ -21,9 +24,16 @@ if (sale.open) { left = await seatsLeft(day.slug, nowMs); if (left === 0) sale =
 
 const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 const [, m, d] = (day?.date || '--').split('-').map(Number);
-const solid = record.styles.solid; const hitDays = solid.filter((r) => r[3] > 0).length;
-const perDay = (solid.reduce((s, r) => s + r[3], 0) / solid.length).toFixed(1);
-const mon = (s) => Number(s.slice(5, 7));
+const stats = Object.fromEntries(Object.keys(STYLES).map((id) => [id, styleStats(record, id)]));
+const { solid, balance, dream } = stats;
+const md = (s) => `${Number(s.slice(5, 7))}月${Number(s.slice(8, 10))}日`;
+const term = `2026年${md(solid.from)}〜${md(solid.to)}`;
+const closes = sale.open ? closesAtMs(day.date, day.races) : null;
+const closesText = closes ? new Date(closes + 9 * 3600e3).toISOString().slice(11, 16).replace(/^0/, '') : '';
+const SHOW = 4;
+const cases = Object.entries(record.best).map(([id, list]) => ({ ...stats[id], rows: record.styles[id], list: list.map((c) => ({ ...c, won: [...c.won].sort((a, b) => b.ret - a.ret) })) })).reverse();
+const formNote = (x) => x.streak === x.days ? `${x.days}開催日連続で的中・1日平均${x.perDay}本` : `1日の最高払戻 ${yen(x.top.ret)}円`;
+const pv = preview.race;
 const closedText = {
   sold_out: ['本日分は満席になりました', '次の開催日の朝に、また受付を始めます。'],
   closed_today: ['本日の受付は終わりました', '次の開催日の朝に、また受付を始めます。'],
@@ -31,44 +41,117 @@ const closedText = {
   not_started: ['まもなく受付を始めます', '南関の開催日の朝から、その日の分をお申し込みいただけます。'],
 }[sale.reason] || null;
 ---
-<BaseLayout title="ONE DAY｜あなた専用の1日プラン" description="南関競馬の1日を、あなたの予算と買い方に合わせて組み上げる専用プラン。買い目と金額、レースの見立て、全頭の評価を決済後すぐにお届けします。1日29,800円、1開催日3名限定。">
+<BaseLayout title="ONE DAY｜あなた専用の1日プラン" description="検証した南関80開催日すべてで的中した組み立てを、あなたの予算と買い方に合わせて1日だけの専用プランに。買い目と金額、レースの見立て、全頭の評価を決済後すぐにお届けします。1日29,800円、1開催日3名限定。">
+  {mode !== 'test' && <div class="od-flush"></div>}
   {mode === 'test' && <p class="od-test">確認用の画面です。お支払いはテスト決済で、実際の請求はありません。</p>}
   <div class="od">
     <header class="od-hero">
       <div class="od-in">
         <p class="od-brand">KEIBA Intelligence <b>ONE DAY</b></p>
-        <h1>今日の南関を、<br>あなたの予算で組み上げる。</h1>
-        <p class="od-lead">買い方と予算を選ぶと、買い目と金額まで決まった専用プランが、決済後すぐに届きます。</p>
-        <p class="od-price"><b>{yen(ONEDAY.priceYen)}</b>円<span>1日分・1回払い</span></p>
-        <div class="od-acts"><a class="od-btn" href="#order">{sale.open ? '今日のプランを申し込む' : '受付状況を見る'}</a><a class="od-link" href="/oneday/sample">見本レポートを見る</a></div>
-        <p class="od-seat">1開催日 {ONEDAY.seatsPerDay}名限定{sale.open && left !== null && <b>　本日の残り {left}名</b>}</p>
+        <div class="od-top">
+          <div>
+            <h1><span class="od-n">{solid.streak}</span>開催日<br>連続的中。</h1>
+            <p class="od-lead">その組み立てで、今日の南関をあなた専用に。勝負する3レース、買い目、1点ごとの金額まで、決済後すぐに届きます。</p>
+          </div>
+          <aside class="od-today">
+            {sale.open ? <>
+              <p class="od-today-h">{m}月{d}日 {day.venueName}</p>
+              <dl><div><dt>受付</dt><dd>{closesText}まで</dd></div><div><dt>{left !== null ? '残り' : '限定'}</dt><dd>{left ?? ONEDAY.seatsPerDay}名</dd></div></dl>
+            </> : <p class="od-today-h">{closedText ? closedText[0] : '次の開催日に受付します'}</p>}
+            <p class="od-price"><b>{yen(ONEDAY.priceYen)}</b>円<span>1日分・1回払い</span></p>
+            <a class="od-btn od-btn-w" href="#order">{sale.open ? '今日のプランを申し込む' : '受付状況を見る'}</a>
+          </aside>
+        </div>
+        <figure class="od-streak">
+          <figcaption><b>1日ごとの的中本数</b><span class="od-key"><i class="k3"></i>3レースすべて的中<i class="k2"></i>2レース<i class="k1"></i>1レース</span></figcaption>
+          <DayBars rows={record.styles.solid} kind="hits" label={`「堅実」の1日ごとの的中本数。${solid.days}開催日すべてで1本以上的中、1日平均${solid.perDay}本。`} />
+          <p class="od-cond">買い方「堅実」・3レース・1日18点。{term}の南関{solid.days}開催日に、ONE DAY の作り方を当てはめた検証結果です。</p>
+        </figure>
       </div>
     </header>
 
-    <section class="od-in od-fact">
-      <p>{hitDays === solid.length ? <><b>{solid.length}開催日すべて</b>で1本以上的中。</> : <><b>{solid.length}開催日のうち{hitDays}日</b>で1本以上的中。</>}<br>1日18点で、平均 <b>{perDay}本</b>。</p>
-      <p class="od-fact-sub">「堅実」の作り方（3レース・1レース6点）を、{mon(solid[0][0])}月から{mon(solid.at(-1)[0])}月の南関に当てはめた結果です。<a href="/oneday/record">開催日ごとの結果</a></p>
-    </section>
-
-    <section class="od-in">
-      <h2>届くもの</h2>
-      <div class="od-gets">
-        <div><h3>勝負する3レース</h3><p>その日の全レースを比べ、あなたの買い方に合う3つを選びます。ご自分で指定することもできます。</p></div>
-        <div><h3>買い目と金額</h3><p>ワイド・馬連・馬単・三連複を組み合わせ、1点ごとの金額まで予算ぴったりに割り振ります。</p></div>
-        <div><h3>レースの見立て</h3><p>展開と、なぜそのレースを選んだか。買う前に納得できる理由をお届けします。</p></div>
-        <div><h3>全頭の評価</h3><p>出走馬すべてに、勝つ見込みと3着以内の見込み、近走からの短評を付けます。</p></div>
+    <section class="od-in" aria-labelledby="proof-h">
+      <h2 id="proof-h">1日単位で見る、的中と払戻</h2>
+      <div class="od-proof">
+        <div class="od-max">
+          <p class="od-tag">高配当</p>
+          <p class="od-max-l">1日の最高払戻</p>
+          <p class="od-max-n">{yen(dream.top.ret)}<small>円</small></p>
+          <p>{md(dream.top.date)} {dream.top.v}。購入額{yen(dream.top.stake)}円に対する払戻です。1日で5万円以上の払戻は{dream.over50k}日ありました。</p>
+        </div>
+        <dl class="od-nums">
+          <div><dt>3レースすべてで的中</dt><dd>{solid.allDays}<small>日</small></dd><p>堅実・バランス</p></div>
+          <div><dt>1日の平均的中本数</dt><dd>{balance.perDay}<small>本</small></dd><p>バランス（堅実は{solid.perDay}本）</p></div>
+          <div><dt>連続的中</dt><dd>{solid.streak}<small>開催日</small></dd><p>堅実・バランス</p></div>
+        </dl>
       </div>
-      <a class="od-sample" href="/oneday/sample"><span>12月22日 浦和の見本レポート</span><b>中身をすべて見る</b></a>
+      <div class="od-scroll"><table class="od-cmp od-styles">
+        <thead><tr><th>買い方</th><th>的中した日</th><th>3レースすべて的中</th><th>1日の平均的中</th><th>1日の最高払戻</th></tr></thead>
+        <tbody>{Object.values(stats).map((x) => <tr><th>{x.label}<small>{x.lead}</small></th><td>{x.hitDays}日{x.streak === x.days && '連続'}</td><td>{x.allDays}日</td><td>{x.perDay}本</td><td>{yen(x.top.ret)}円</td></tr>)}</tbody>
+      </table></div>
+      <div class="od-terms">
+        <h3>検証の条件</h3>
+        <p>{term}の南関{solid.days}開催日。レースはおまかせの3つ、予算は1日{yen(record.budget)}円。的中した日は、買い目が1本以上的中した日です。払戻は確定した払戻金で計算し、取消の馬を含む買い目は購入額から除いています。ONE DAY の代金{yen(ONEDAY.priceYen)}円は購入額に含みません。<a href="/oneday/record">全開催日の購入額と払戻額</a></p>
+      </div>
     </section>
 
-    <section class="od-in">
-      <h2>月額プレミアムとの違い</h2>
-      <div class="od-scroll"><table class="od-cmp">
+    <section class="od-cases" aria-labelledby="case-h">
+      <div class="od-in">
+        <h2 id="case-h">払戻が大きかった開催日</h2>
+        <p class="od-sub">上の検証から、買い方ごとに払戻額の上位3日を選びました。買い目と金額は、その日のプランそのままです。</p>
+        <div class="od-tabs" role="group" aria-label="買い方">{cases.map((c, i) => <button type="button" data-tab={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}</div>
+        {cases.map((c, i) => (
+          <div data-panel={c.id} hidden={i !== 0}>
+            <div class="od-cards">
+              {c.list.map((x) => (
+                <article class="od-card">
+                  <header><p>{md(x.date)} {x.v}</p><p class="od-card-n">{yen(x.ret)}<small>円</small></p><p class="od-card-s">購入額 {yen(x.stake)}円 / {x.races}レース {x.hits}本的中</p></header>
+                  <ul>{x.won.slice(0, SHOW).map((w) => <li><span><b>{w.race}R {ticketLabel(w.type)}</b>{w.horses.join(ticketSep(w.type))}</span><span class="od-card-r"><b>{yen(w.ret)}円</b>{yen(w.yen)}円購入</span></li>)}</ul>
+                  {x.won.length > SHOW && <p class="od-card-m">ほか{x.won.length - SHOW}本 {yen(x.won.slice(SHOW).reduce((s, w) => s + w.ret, 0))}円</p>}
+                </article>
+              ))}
+            </div>
+            <figure class="od-chart"><figcaption><b>「{c.label}」の1日ごとの払戻額</b><span>濃い棒が上の3日・点線は予算{yen(record.budget)}円</span></figcaption>
+              <DayBars rows={c.rows} kind="payout" refYen={record.budget} label={`「${c.label}」の${c.days}開催日の払戻額。最高は${md(c.top.date)}の${yen(c.top.ret)}円。`} />
+            </figure>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="od-in" aria-labelledby="rep-h">
+      <div class="od-rep">
+        <div>
+          <h2 id="rep-h">買う理由から、<br>金額まで1通に。</h2>
+          <ul class="od-list">
+            <li><b>買い目と金額</b>予算を1点ごとに割り振り済み。そのまま購入に使えます。</li>
+            <li><b>選んだ理由と見立て</b>なぜこのレースか、どの馬が軸か、展開はどうか。</li>
+            <li><b>全頭の評価</b>出走馬すべてに、勝つ見込みと3着以内の見込み。</li>
+          </ul>
+          <a class="od-btn od-btn-o" href="/oneday/sample">見本レポートをすべて見る</a>
+        </div>
+        <div class="od-paper" aria-label="見本レポートの一部">
+          <div class="od-paper-h"><span>{md(preview.date)} {preview.venueName} / {preview.styleLabel} / 予算{yen(preview.budget)}円</span><b>あなたの1日プラン</b>
+            <p>{preview.races.map((x) => <span>{x.number}R<small>{yen(x.yen)}円</small></span>)}</p></div>
+          <h3>{preview.venueName}{pv.number}R<small>{pv.startTime}発走 / {pv.distance}m / {pv.field}頭</small></h3>
+          <p class="od-paper-t">{pv.reason}{pv.build}</p>
+          <div class="od-paper-g">{pv.groups.map((g) => <div><p><b>{g.label}</b>{yen(g.yen)}円</p><ul>{g.bets.slice(0, 3).map((b) => <li><b>{b.horses.join(g.sep)}</b>{yen(b.yen)}円</li>)}</ul></div>)}</div>
+          <ul class="od-paper-p">{pv.horses.slice(0, 4).map((h) => <li><span>{h.number} {h.name}</span><i><u style={`width:${h.top3}%`}></u></i><b>{h.top3}%</b></li>)}</ul>
+          <p class="od-paper-c">3着以内の見込み</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="od-in" aria-labelledby="own-h">
+      <h2 id="own-h">同じ日でも、あなたの買い方で別のプランになる</h2>
+      <p class="od-sub">{md(preview.date)} {preview.venueName}を、予算{yen(preview.budget)}円で組んだ3つのプランです。選ぶレースも、券種も、1点の金額も変わります。</p>
+      <div class="od-ways">{preview.byStyle.map((x) => <div><h3>{x.label}<small>{x.lead}</small></h3><p class="od-ways-r">{x.races.map((n) => <b>{n}R</b>)}</p><p>{x.tickets.join('・')}<br>{x.points}点 / 1点 {yen(x.min)}〜{yen(x.max)}円</p></div>)}</div>
+      <div class="od-scroll"><table class="od-cmp od-vs">
         <thead><tr><th></th><th>月額プレミアム</th><th>ONE DAY</th></tr></thead>
         <tbody>
-          <tr><th>対象</th><td>南関・中央の全レース</td><td>あなたに合う南関の3レース</td></tr>
+          <tr><th>届くもの</th><td>南関・中央の全レースの予想</td><td>あなたのための3レースのプラン</td></tr>
           <tr><th>券種</th><td>馬単</td><td>ワイド・馬連・馬単・三連複</td></tr>
-          <tr><th>金額の割り振り</th><td>ご自身で決める</td><td>予算から1点ごとに決定</td></tr>
+          <tr><th>金額</th><td>ご自身で決める</td><td>予算から1点ごとに決定済み</td></tr>
           <tr><th>作り方</th><td>会員のみなさまに共通</td><td>お一人ずつ専用</td></tr>
         </tbody>
       </table></div>
@@ -78,10 +161,11 @@ const closedText = {
       <div class="od-in">
         {sale.open ? (
           <>
-            <h2>{m}月{d}日 {day.venueName}のプランを申し込む</h2>
+            <h2>{m}月{d}日 {day.venueName}。<span>今日の分は、今日だけ。</span></h2>
+            <p class="od-sub">受付は{closesText}まで、1開催日{ONEDAY.seatsPerDay}名限定です。{left !== null && <b>本日の残りは{left}名。</b>}</p>
             <form id="od-form" novalidate>
               <fieldset><legend>買い方</legend><div class="od-opts">
-                {Object.entries(STYLES).map(([id, s], i) => <label><input type="radio" name="style" value={id} checked={i === 0}><span><b>{s.label}</b><small>{s.lead}</small></span></label>)}
+                {Object.entries(STYLES).map(([id, s], i) => <label><input type="radio" name="style" value={id} checked={i === 0}><span><b>{s.label}</b><small>{s.lead}</small><small class="od-opt-p">{formNote(stats[id])}</small></span></label>)}
               </div></fieldset>
               <fieldset><legend>1日の予算（馬券の購入額）</legend><div class="od-opts od-opts-4">
                 {BUDGETS.map((b) => <label><input type="radio" name="budget" value={b} checked={b === 30000}><span><b>{b / 10000}万円</b></span></label>)}
@@ -94,7 +178,7 @@ const closedText = {
                   {sale.races.map((r) => <label><input type="checkbox" name="races" value={r.raceInfo.raceNumber}><span><b>{r.raceInfo.raceNumber}R</b><small>{r.raceInfo.startTime}</small></span></label>)}
                 </div></fieldset>
               </details>
-              <div class="od-pay"><p><b>{yen(ONEDAY.priceYen)}円</b><span>税込・1回払い（自動更新なし）</span></p><button class="od-btn" type="submit">お支払いへ進む</button></div>
+              <div class="od-pay"><p><b>{yen(ONEDAY.priceYen)}円</b><span>税込・1回払い（自動更新なし）</span></p><button class="od-btn" type="submit">今日のプランを申し込む</button></div>
               <p class="od-msg" id="od-msg" role="alert" hidden></p>
               <p class="od-legal">20歳未満の方は勝馬投票券を購入できません（競馬法）。<a href="/tokushoho">特定商取引法に基づく表記</a></p>
             </form>
@@ -125,6 +209,10 @@ const closedText = {
     invalid_order: '選んだレースの受付が終わりました。画面を読み込み直して、選び直してください。',
   };
   const say = (t: string) => { if (msg) { msg.textContent = t; msg.hidden = !t; } };
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+  }));
   form?.addEventListener('submit', async (e) => {
     e.preventDefault(); say('');
     const f = new FormData(form); const races = f.getAll('races').map(Number);
@@ -138,27 +226,50 @@ const closedText = {
       trackFunnel(FUNNEL_EVENTS.CHECKOUT_ERROR, { plan: 'oneday', result: data.error || 'error' });
       say(texts[data.error] || 'お支払い画面を開けませんでした。少し待ってから、もう一度お試しください。');
     } catch { say('通信できませんでした。接続を確かめて、もう一度お試しください。'); }
-    btn.disabled = false; btn.textContent = 'お支払いへ進む';
+    btn.disabled = false; btn.textContent = '今日のプランを申し込む';
   });
 </script>
 
 <style>
   .od { color: #14213d; line-height: 1.8; } .od h1, .od h2 { font-family: var(--font-serif); }
-  .od-test { margin: 0; padding: 10px 16px; text-align: center; background: #e6ecf8; color: #14213d; font-size: .9rem; }
-  .od-in { max-width: 880px; margin: 0 auto; padding: 0 20px; } .od section { margin-top: 64px; }
-  .od-hero { background: #101d3a; color: #fff; padding: 64px 0 56px; }
-  .od-hero h1 { color: #fff; font-size: clamp(1.55rem, 6.4vw, 3.1rem); line-height: 1.35; margin: 18px 0; background: none; -webkit-text-fill-color: currentColor; }
-  .od-brand { margin: 0; color: #c9d5f2; } .od-brand b { color: #fff; margin-left: 6px; }
-  .od-lead { max-width: 34em; font-size: 1.08rem; color: #dfe7f8; }
-  .od-price { margin: 24px 0; font-size: 1.1rem; } .od-price b { font-size: 2.6rem; font-variant-numeric: tabular-nums; margin-right: 4px; } .od-price span { margin-left: 14px; color: #c9d5f2; }
-  .od-acts { display: flex; flex-wrap: wrap; gap: 16px 26px; align-items: center; }
+  .od-test { margin: calc(-1 * var(--spacing-2xl)) 0 0; padding: 10px 16px; text-align: center; background: #e6ecf8; color: #14213d; font-size: .9rem; }
+  .od-flush { margin-top: calc(-1 * var(--spacing-2xl)); }
+  .od-in { max-width: 1040px; margin: 0 auto; padding: 0 20px; } .od section { margin-top: 64px; }
+  .od-hero { background: #0c1733; color: #fff; padding: 44px 0 48px; }
+  .od-brand { margin: 0 0 26px; color: #b9c7ea; letter-spacing: .04em; } .od-brand b { color: #fff; margin-left: 8px; letter-spacing: .14em; }
+  .od-top { display: grid; grid-template-columns: 1fr 300px; gap: 40px; align-items: center; }
+  .od-hero h1 { color: #fff; font-size: clamp(2.3rem, 7vw, 4rem); line-height: 1.15; margin: 0 0 20px; background: none; -webkit-text-fill-color: currentColor; } .od-n { font-family: var(--font-sans); font-weight: 700; font-size: 1.9em; letter-spacing: -.03em; line-height: .95; margin-right: .06em; }
+  .od-lead { max-width: 30em; font-size: 1.06rem; color: #dfe7f8; margin: 0; }
+  .od-today { background: #fff; color: #14213d; border-radius: 14px; padding: 24px; } .od-today p { margin: 0; } .od-today-h { font-family: var(--font-serif); font-weight: 700; font-size: 1.25rem; }
+  .od-today dl { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0; padding: 12px 0; border-block: 1px solid #dbe2ef; } .od-today dt { font-size: .82rem; color: #4a5568; } .od-today dd { margin: 0; font-weight: 700; font-size: 1.2rem; }
+  .od-price b { font-size: 2.3rem; line-height: 1.3; letter-spacing: -.01em; margin-right: 3px; } .od-price span { display: block; font-size: .88rem; color: #4a5568; } .od-btn-w { width: 100%; margin-top: 16px; text-align: center; padding-inline: 12px !important; }
+  .od-streak { margin: 44px 0 0; } .od figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 16px; font-size: .9rem; } .od figcaption b { font-size: 1rem; }
+  .od-key { color: #dfe7f8; } .od-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin: 0 6px 0 14px; } .k1 { background: #456bb5; } .k2 { background: #7ba0e6; } .k3 { background: #c3d6fb; } .od-cond { margin: 12px 0 0; color: #b9c7ea; font-size: .9rem; }
+  .od-sub { margin: -8px 0 22px; color: #38445a; max-width: 62em; }
+  .od-proof { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .od-max { background: #1f3b7a; color: #fff; border-radius: 14px; padding: 30px 28px; } .od-max p { margin: 0; color: #dfe7f8; } .od-tag { display: inline-block; border: 1px solid #9db6ee; border-radius: 6px; padding: 1px 10px; font-size: .88rem; } .od-max-l { margin-top: 18px !important; font-weight: 700; }
+  .od-max .od-max-n { color: #fff; font-weight: 700; font-size: clamp(3rem, 9.5vw, 4.9rem); line-height: 1.15; letter-spacing: -.03em; margin-bottom: 14px; white-space: nowrap; } .od small { font-weight: 500; } .od-max-n small, .od-nums small { font-size: .36em; letter-spacing: 0; margin-left: 4px; }
+  .od-nums { margin: 0; display: grid; align-content: space-between; } .od-nums div { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 14px 0; border-bottom: 1px solid #c3cfe6; } .od-nums dt { font-weight: 700; align-self: end; } .od-nums dd { margin: 0; grid-row: 1 / 3; grid-column: 2; font-size: 3.1rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: #1f3b7a; } .od-nums dd small { color: #14213d; } .od-nums p { margin: 0; font-size: .88rem; color: #4a5568; }
+  .od-styles th small { display: block; color: #4a5568; font-size: .82rem; } .od-styles td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .od-terms { margin-top: 20px; font-size: .92rem; color: #38445a; } .od-terms h3 { font-size: .95rem; margin: 0 0 4px; color: #14213d; } .od-terms p { margin: 0; } .od-terms a { text-decoration: underline; text-underline-offset: 3px; }
+  .od-cases { background: #e9eef8; padding: 56px 0; }
+  .od-tabs { display: flex; gap: 8px; margin-bottom: 20px; } .od-tabs button { min-height: 46px; padding: 0 22px; border: 1px solid #1f3b7a; border-radius: 10px; background: #fff; color: #1f3b7a; font: inherit; font-weight: 700; cursor: pointer; } .od-tabs button[aria-pressed=true] { background: #1f3b7a; color: #fff; } .od-tabs button:focus-visible { outline: 3px solid #7fa4f5; outline-offset: 2px; }
+  .od-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } .od-card { background: #fff; border-radius: 14px; padding: 22px 20px; } .od-card p { margin: 0; } .od-card header { padding-bottom: 14px; }
+  .od-card .od-card-n { font-weight: 700; font-size: 2.35rem; line-height: 1.3; letter-spacing: -.02em; color: #1f3b7a; } .od-card-n small { font-size: .45em; margin-left: 3px; } .od-card-s, .od-card-m { font-size: .86rem; color: #4a5568; }
+  .od-card ul { list-style: none; margin: 0; padding: 0; } .od-card li { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid #dbe2ef; font-size: .88rem; line-height: 1.5; } .od-card li b { display: block; font-size: .95rem; } .od-card-r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: #4a5568; } .od-card-r b { color: #14213d; } .od-card-m { border-top: 1px solid #dbe2ef; padding-top: 9px; }
+  .od-chart { margin: 20px 0 0; background: #fff; border-radius: 14px; padding: 22px 22px 16px; }
+  .od-rep { display: grid; grid-template-columns: 1fr 1.1fr; gap: 44px; align-items: center; } .od-list { list-style: none; margin: 0 0 26px; padding: 0; } .od-list li { padding: 12px 0; border-bottom: 1px solid #dbe2ef; color: #38445a; } .od-list b { display: block; color: #14213d; font-size: 1.08rem; }
+  .od-paper { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px #0c173314, 0 22px 50px #0c173326; font-size: .86rem; } .od-paper p, .od-paper h3 { margin: 0 20px; } .od-paper-h { background: #0c1733; color: #b9c7ea; padding: 18px 20px; margin-bottom: 16px; } .od-paper-h > b { display: block; color: #fff; font-family: var(--font-serif); font-size: 1.25rem; } .od-paper-h p { margin: 8px 0 0; display: flex; gap: 18px; color: #fff; font-weight: 700; } .od-paper-h small { margin-left: 6px; color: #b9c7ea; }
+  .od-paper h3 { font-size: 1.05rem; } .od-paper h3 small { margin-left: 10px; font-size: .78rem; color: #4a5568; } .od-paper .od-paper-t { margin: 8px 20px 14px; line-height: 1.75; }
+  .od-paper-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 20px 14px; } .od-paper-g > div { background: #f3f6fc; border-radius: 8px; padding: 10px; } .od-paper-g p { margin: 0; display: flex; justify-content: space-between; flex-wrap: wrap; } .od-paper ul { list-style: none; padding: 0; margin: 0; } .od-paper-g li { display: flex; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid #dbe2ef; padding: 4px 0; font-variant-numeric: tabular-nums; }
+  .od-paper .od-paper-p { margin: 0 20px; } .od-paper-p li { display: grid; grid-template-columns: 11em 1fr 3em; gap: 8px; align-items: center; padding: 4px 0; } .od-paper-p i { height: 8px; border-radius: 4px; background: #dfe7f6; } .od-paper-p u { display: block; height: 100%; border-radius: 4px; background: #1f3b7a; } .od-paper-p b { text-align: right; } .od-paper .od-paper-c { margin: 2px 20px 18px; color: #4a5568; font-size: .8rem; }
+  .od-ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; } .od-ways > div { background: #fff; border: 1px solid #c3cfe6; border-radius: 14px; padding: 20px; } .od-ways h3 { margin: 0 0 12px; font-size: 1.2rem; } .od-ways h3 small { display: block; font-size: .84rem; color: #4a5568; margin-top: 4px; } .od-ways p { margin: 0; font-size: .93rem; } .od-ways .od-ways-r { display: flex; gap: 8px; margin-bottom: 12px; } .od-ways-r b { background: #1f3b7a; color: #fff; border-radius: 8px; padding: 4px 12px; }
+  .od-opts .od-opt-p { margin-top: 6px; font-weight: 700; color: #1f3b7a; } .od-opts input:checked + span .od-opt-p { color: #fff; }
   .od-btn { display: inline-block; min-height: 54px; padding: 14px 30px; border: 0; border-radius: 10px; background: #d9433f; color: #fff; font-weight: 700; font-size: 1.05rem; text-decoration: none; cursor: pointer; } .od-btn:hover { background: #bf3632; color: #fff; } .od-btn:disabled { opacity: .7; cursor: progress; }
-  .od-btn:focus-visible, .od-link:focus-visible, .od-sample:focus-visible { outline: 3px solid #7fa4f5; outline-offset: 3px; }
-  .od-link { color: inherit; text-decoration: underline; text-underline-offset: 4px; } .od-seat { margin: 22px 0 0; color: #dfe7f8; }
-  .od-fact p { margin: 0; } .od-fact > p:first-child { font-family: var(--font-serif); font-size: clamp(1.4rem, 4.6vw, 2.1rem); line-height: 1.6; } .od-fact-sub { margin-top: 10px !important; color: #4a5568; }
-  .od h2 { font-size: clamp(1.3rem, 5vw, 1.6rem); margin: 0 0 20px; text-wrap: balance; }
-  .od-gets { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 40px; } .od-gets h3 { margin: 0 0 4px; font-size: 1.12rem; } .od-gets p { margin: 0; color: #38445a; }
-  .od-sample { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 32px; padding: 20px 24px; background: #fff; border: 1px solid #c3cfe6; border-radius: 12px; color: #14213d; text-decoration: none; } .od-sample b { color: #1f3b7a; text-decoration: underline; text-underline-offset: 4px; }
+  .od-btn:focus-visible, .od-link:focus-visible { outline: 3px solid #7fa4f5; outline-offset: 3px; }
+  .od-btn-o { background: #fff; color: #1f3b7a; border: 1.5px solid #1f3b7a; } .od-btn-o:hover { background: #1f3b7a; color: #fff; }
+  .od-link { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+  .od h2 { font-size: clamp(1.4rem, 5.4vw, 2rem); line-height: 1.4; margin: 0 0 20px; text-wrap: balance; word-break: auto-phrase; } .od h2 span { display: inline-block; }
   .od-scroll { overflow-x: auto; } .od-cmp { width: 100%; border-collapse: collapse; background: #fff; } .od-cmp th, .od-cmp td { padding: 14px; border-bottom: 1px solid #dbe2ef; text-align: left; font-size: .96rem; } .od-cmp td:last-child { font-weight: 700; background: #f3f6fc; } .od-cmp thead th { background: #fff; }
   .od-order { background: #e9eef8; padding: 48px 0; scroll-margin-top: 70px; }
   .od fieldset { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; } .od legend { font-weight: 700; margin-bottom: 8px; }
@@ -170,5 +281,6 @@ const closedText = {
   .od-pay { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: #fff; border-radius: 12px; padding: 18px 22px; } .od-pay p { margin: 0; } .od-pay p b { font-size: 1.6rem; margin-right: 12px; } .od-pay p span { color: #4a5568; font-size: .92rem; }
   .od-msg { color: #b3261e; font-weight: 700; } .od-legal { font-size: .85rem; color: #38445a; margin: 14px 0 0; } .od-closed { text-align: center; }
   .od-faq { padding-bottom: 72px; } .od-faq details { border-bottom: 1px solid #dbe2ef; } .od-faq p { margin: 0 0 14px; }
-  @media (max-width: 640px) { .od section { margin-top: 48px; } .od-gets { grid-template-columns: 1fr; } .od-opts { grid-template-columns: 1fr; } .od-opts-4 { grid-template-columns: 1fr 1fr; } .od-pay .od-btn { width: 100%; } .od-cmp th, .od-cmp td { padding: 12px 8px; font-size: .88rem; } }
+  @media (max-width: 860px) { .od-top, .od-proof, .od-rep { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+  @media (max-width: 640px) { .od section { margin-top: 48px; } .od-hero { padding: 28px 0 36px; } .od-brand { margin-bottom: 18px; } .od-cards, .od-ways { grid-template-columns: 1fr; } .od-tabs button { flex: 1; padding: 0 6px; } .od-chart { padding: 18px 14px 12px; } .od-max { padding: 24px 20px; } .od-key i:first-child { margin-left: 0; } .od-paper-g { grid-template-columns: 1fr; } .od-styles th small { display: none; } .od-styles tbody th { white-space: nowrap; } .od-opts { grid-template-columns: 1fr; } .od-opts-4 { grid-template-columns: 1fr 1fr; } .od-pay .od-btn { width: 100%; } .od-cmp th, .od-cmp td { padding: 12px 8px; font-size: .88rem; } }
 </style>
