@@ -7,6 +7,7 @@
  */
 import { VENUE_HUBS, hubPath, hubsForVenueNames } from '../lib/seo/venueHubs.js';
 import { ARIMA_KINEN } from '../lib/seo/arimaKinen.js';
+import { TOKYO_DAISHOTEN } from '../lib/seo/tokyoDaishoten.js';
 import { AI_INDEX_PATH } from '../lib/seo/aiIndex.js';
 import { archiveFor } from '../lib/seo/predictionArchive.js';
 
@@ -34,6 +35,7 @@ const archive = archiveFor(category);
   <ul>
     {rest.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬</a></li>)}
     {category === 'jra' && <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想</a></li>}
+    {category === 'nankan' && <li><a href={TOKYO_DAISHOTEN.path}>{TOKYO_DAISHOTEN.name} AI予想</a></li>}
   </ul>
   <p class="vhl-archive"><a href={archive.path} data-prediction-archive-link={category}>📅 {archive.label} →</a></p>
   <p class="vhl-index"><a href={AI_INDEX_PATH}>競馬AI指数とは — 近走重視の評価の決まり方 →</a></p>

@@ -15,6 +15,7 @@ import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
 import { ARIMA_KINEN, findArimaRace, summarizeArimaHistory } from '../../lib/seo/arimaKinen.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 import { NANKAN_NEW_YEAR_PATH } from '../../lib/seo/newYearNankan.js';
+import { TOKYO_DAISHOTEN } from '../../lib/seo/tokyoDaishoten.js';
 import { hubPath, faqPageLd, applyHubCacheHeaders } from '../../lib/seo/venueHubs.js';
 import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
@@ -166,6 +167,7 @@ const jsonLd = {
         <li><a href={hubPath(A.venueSlug)}>{A.venue}競馬 AI予想（無料）— 開催日の全レース</a></li>
         <li><a href={`/stats/${A.venueSlug}`}>{A.venue}競馬場の統計データ</a></li>
         <li><a href="/free-prediction/jra">中央競馬の最新の無料 AI 予想</a></li>
+        <li><a href={TOKYO_DAISHOTEN.path}>{TOKYO_DAISHOTEN.name} AI予想（{formatRaceDate(TOKYO_DAISHOTEN.date)} {TOKYO_DAISHOTEN.venue}{TOKYO_DAISHOTEN.surface}{TOKYO_DAISHOTEN.distance}m）</a></li>
         <li><a href={NANKAN_NEW_YEAR_PATH}>正月の南関競馬 AI予想（無料）</a></li>
         <li><a href={AI_INDEX_PATH}>競馬AI指数とは — 近走重視の評価の決まり方</a></li>
         <li><a href="/archive/jra">中央競馬の的中実績</a></li>
