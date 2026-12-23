@@ -106,3 +106,12 @@ test('受付終了は、3 レース選べる最後の時刻と一致する', () 
   const c = P.closesAtMs(day.date, day.races);
   assert.ok(P.eligibleRaces(day.date, day.races, c).length >= 3); assert.ok(P.eligibleRaces(day.date, day.races, c + 1).length < 3);
 });
+
+test('同じ日に 2 場ある日は、受付が遅くまで開いている場を並び順によらず選ぶ', async () => {
+  const { pickVenue } = await import('./raceDay.js');
+  const venue = (venueSlug, times) => ({ venueSlug, data: { predictions: times.map((startTime) => ({ raceInfo: { startTime }, horses: [1, 2, 3, 4, 5] })) } });
+  const early = venue('funabashi', ['12:10', '17:00', '17:35', '18:10']); const late = venue('ooi', ['14:55', '19:35', '20:10', '20:50']);
+  assert.equal(pickVenue('2026-12-24', [early, late]).venueSlug, 'ooi');
+  assert.equal(pickVenue('2026-12-24', [late, early]).venueSlug, 'ooi');
+  assert.equal(pickVenue('2026-12-24', []), undefined);
+});

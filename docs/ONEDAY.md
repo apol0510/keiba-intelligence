@@ -35,6 +35,7 @@ MK 決定: MKD-0200 / MKD-0202（2026-12-23）。1 日 29,800 円の単発販売
 - Stripe Checkout `mode: payment`・JPY 29,800。金額はコードの `ONEDAY.priceYen`（Price ID は使わない）。
 - 購入の記録と残席の正本は Checkout Session の metadata（`ki_product=ki_oneday`）。DB・env の追加費用なし。
 - `ki_plan` / `ki_email` は付けない。会員の権限・契約価格・リワードには触れない。
+- 同じ日に南関が 2 場ある日は、受付が最も遅くまで開いている場を扱う（`pickVenue`）。残席はその場で 3 名。
 - 発走 45 分前まで・残り 3 レース以上のときだけ受け付ける。決済画面は 31 分で閉じる。
 - 本番の受付は env `ONEDAY_SALES_ENABLED=true`（production スコープ）で開く。無いときは案内だけ（noindex・決済は 503）。止めるときは env を消して再 deploy。
 - プレビュー / UAT はテスト鍵のときだけ開き、最新の開催日の 10:00 を基準にする（いつでも画面を確認できる）。
