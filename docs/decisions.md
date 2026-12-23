@@ -10,6 +10,14 @@
 
 ---
 
+## 2026-12-23 — ONE DAY（1 日 29,800 円・単発の専用プラン）を追加する（**MK 決定** MKD-0200・MKD-0202）
+
+- **決定**: 月額・自動更新なしの 1 日限定商品を 29,800 円で販売する。お客様の条件に合わせた専用プランを自動で作り、自動で販売・提供する。通常版の内容・価格・会員特典・実績表示は変えない（MKD-0199）。
+- **設計**: 通常版（馬単・全員共通）と分けるため、4 券種・金額の割り振り・3 レースの選定を条件ごとに計算する。購入の記録と残席は Stripe を正本にし、会員 DB に触れない。正本 `docs/ONEDAY.md`。
+- **販売開始**: `ONEDAY_SALES_ENABLED` を入れるまで受付しない。
+
+---
+
 ## 2026-12-23 — 会員データを Airtable から Cloudflare D1 へ移す・入金確認はサイトの管理画面で行う（**MK 承認** MKD-0144・MKD-0145）
 
 - **決定**: 会員 base（`Customers`・`AuthTokens`・`RewardLedger`・`RewardRedemptions`）を、Airtable と同じ API で答える Cloudflare Worker＋D1（private repo `apol0510/airtable-d1`・Worker `airtable-d1-ki`・D1 `airtable-ki`）へ移す。追加の費用は無い。
