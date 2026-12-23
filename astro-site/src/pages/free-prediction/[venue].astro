@@ -23,6 +23,7 @@ import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
 import { TOKYO_DAISHOTEN, isSeasonalRaceVisible } from '../../lib/seo/seasonalRaces.js';
+import { NANKAN_NEW_YEAR_PATH, NANKAN_NEW_YEAR } from '../../lib/seo/newYearNankan.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 import {
   listNankanPredictionFiles, listJraPredictionDates, jraDay, nankanDay, venueIndexOf, venueRaceSummaries, firstRaceHref, readArchive,
@@ -104,6 +105,7 @@ const sameCategory = VENUE_HUBS.filter((h) => h.category === hub.category && h.s
 const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
 const isOoi = hub.slug === TOKYO_DAISHOTEN.venueSlug;
 const showTokyoDaishoten = isOoi && isSeasonalRaceVisible(new Date(), TOKYO_DAISHOTEN);
+const showNewYear = !isJra && ['ooi', 'kawasaki', 'urawa'].includes(hub.slug) && isSeasonalRaceVisible(new Date(), NANKAN_NEW_YEAR);
 const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register';
 ---
 
@@ -130,7 +132,18 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
         <h2 id="tokyo-daishoten-h">東京大賞典 12月29日(火) 大井 無料AI予想</h2>
         <p>ダート2000m</p>
         <p class="seasonal-ooi-hits">大井の馬単的中：10月6日 1R 9,010円・12月4日 8R 3,280円</p>
-        <a class="btn primary" href={registerHref} data-cta="ooi_seasonal_register">無料会員に登録する</a>
+        <div class="seasonal-ooi-btns">
+          <a class="btn primary" href={TOKYO_DAISHOTEN.path} data-cta="ooi_seasonal_tokyo_daishoten">東京大賞典の AI 予想と過去の結果を見る →</a>
+          <a class="btn" href={registerHref} data-cta="ooi_seasonal_register">無料会員に登録する</a>
+        </div>
+      </section>
+    )}
+
+    {showNewYear && (
+      <section class="seasonal-new-year" aria-labelledby="new-year-h">
+        <h2 id="new-year-h">正月の南関競馬（川崎・浦和・大井） AI予想</h2>
+        <p>1月1日から15日までの開催カレンダーと、公開済みの全レースAI予想をまとめています。</p>
+        <a class="btn primary" href={NANKAN_NEW_YEAR_PATH} data-cta="venue_new_year_link">正月の南関競馬 AI予想を見る →</a>
       </section>
     )}
 
@@ -214,6 +227,9 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
         {hub.slug === ARIMA_KINEN.venueSlug && (
           <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想（{formatRaceDate(ARIMA_KINEN.date)} 中山芝2500m）</a></li>
         )}
+        {isOoi && (
+          <li><a href={TOKYO_DAISHOTEN.path}>{TOKYO_DAISHOTEN.name} AI予想（{formatRaceDate(TOKYO_DAISHOTEN.date)} {TOKYO_DAISHOTEN.venue}{TOKYO_DAISHOTEN.surface}{TOKYO_DAISHOTEN.distance}m）</a></li>
+        )}
         <li><a href={`/stats/${hub.statsSlug}`}>{hub.name}競馬場の統計データ</a></li>
         {!isJra && <li><a href={`/venues/${hub.slug}`}>{hub.name}競馬の予想結果</a></li>}
         {!isJra && <li><a href="/course">南関4場のコース別データ</a></li>}
@@ -261,6 +277,7 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
   .seasonal-ooi h2 { margin-bottom: 0.45rem; }
   .seasonal-ooi p { margin: 0 0 0.45rem; color: var(--text-secondary); }
   .seasonal-ooi-hits { font-weight: 700; }
+  .seasonal-ooi-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
   section, nav.others { margin-bottom: 2.25rem; }
   h2 { font-size: 1.3rem; margin: 0 0 0.9rem; color: var(--text-primary); }
   a { color: var(--primary-start); }

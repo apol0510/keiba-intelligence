@@ -140,7 +140,8 @@ exports.handler = async (event) => {
     const token = uuidv4();
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15分後
 
-    // 3. AuthTokensテーブルに挿入
+    // 3. AuthTokensテーブルに挿入（Cloudflare D1 の写しへも送る。読み込めなくてもログインは止めない）
+    await import('../../src/lib/ops/airtableMirror.js').then((m) => m.mirrorSdkBase(base)).catch(() => {});
     await authTokensTable.create([
       {
         fields: {

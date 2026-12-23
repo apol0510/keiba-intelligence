@@ -106,6 +106,11 @@ before(() => {
         return {
           get: async (k) => blobs.store.get(k) ?? null,
           set: async (k, v) => { blobs.store.set(k, v); },
+          setJSON: async (k, v, { onlyIfNew } = {}) => {
+            if (onlyIfNew && blobs.store.has(k)) return { modified: false };
+            blobs.store.set(k, v);
+            return { modified: true };
+          },
         };
       },
     },
@@ -594,6 +599,96 @@ test('🔴 有料ページ・マイページ・料金ページは退会記録を
   for (const p of ['netlify/functions/refresh-session.js', 'netlify/functions/verify-magic-link.js']) {
     assert.match(read(p), /tierForNewSession\(/, `${p} が退会直後に有料を発行してしまう`);
   }
+});
+
+// ---------------------------------------------------------------- 退会の理由（§3.5）
+
+const reasonRows = () => [...blobs.store].filter(([k]) => /^[rt]\//.test(k));
+const withdrawnSub = (id = 'sub_alice', email = ALICE, extra = {}) => sub(id, email, {
+  status: 'canceled', cancellation_details: { comment: WITHDRAW_COMMENT },
+  start_date: 1790000000, ended_at: 1790000000 + 10 * 86400, ...extra,
+});
+const sendReason = (reason, cookie = cookieFor(ALICE, TIER.FREE)) => call({ cookie, body: { action: 'reason', reason } });
+
+test('退会の理由: 退会 → 選んだ項目・日付・日数の区分だけを 1 件残す（契約・権限には触れない）', async () => {
+  behavior.subsByCustomer.cus_alice = [continuing()];
+  Object.assign(behavior.subsByCustomer.cus_alice[0], { start_date: 1790000000, ended_at: 1790000000 + 10 * 86400 });
+  const w = await call({ cookie: cookieFor(ALICE), body: { action: 'withdraw', confirm: true } });
+  const free = w.headers['Set-Cookie'].split(';')[0];
+  const cancels = calls.cancel.length;
+  const res = await sendReason('login', free);
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(JSON.parse(res.body), { recorded: true });
+  assert.equal(res.headers['Set-Cookie'], undefined);
+  assert.equal(calls.cancel.length, cancels);
+  assert.equal(calls.update.length, 0);
+  const rows = reasonRows();
+  assert.equal(rows.length, 1);
+  assert.deepEqual(Object.keys(rows[0][1]).sort(), ['day', 'reason', 'tenure']);
+  assert.equal(rows[0][1].reason, 'login');
+  assert.equal(rows[0][1].tenure, 'd3_14');
+  assert.match(rows[0][1].day, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(!/alice|@|sub_|cus_/.test(JSON.stringify(rows)));
+});
+
+test('退会の理由: 2 回目は数えない（最初の 1 件を残す）', async () => {
+  behavior.subsByCustomer.cus_alice = [withdrawnSub()];
+  await sendReason('price');
+  assert.equal((await sendReason('usage')).statusCode, 200);
+  assert.deepEqual(reasonRows().map(([, v]) => v.reason), ['price']);
+});
+
+test('🔴 退会の理由: 未ログイン 401・一覧に無い値 400・退会していない人と他人の退会は 409 で、何も残さない', async () => {
+  behavior.subsByCustomer.cus_alice = [withdrawnSub('sub_m', MALLORY)];
+  assert.equal((await call({ body: { action: 'reason', reason: 'price' } })).statusCode, 401);
+  for (const bad of [undefined, '', 'other', ALICE, { id: 'price' }, ['price']]) assert.equal((await sendReason(bad)).statusCode, 400);
+  assert.equal((await sendReason('price')).statusCode, 409);
+  behavior.subsByCustomer.cus_alice = [continuing()];
+  assert.equal((await sendReason('price', cookieFor(ALICE))).statusCode, 409);
+  behavior.subsByCustomer.cus_alice = [withdrawnSub('sub_alice', ALICE, { cancellation_details: null })];
+  assert.equal((await sendReason('price')).statusCode, 409);
+  assert.equal(reasonRows().length, 0);
+});
+
+test('退会の理由: 保存できなければ 502（受け取ったことにしない）', async () => {
+  behavior.subsByCustomer.cus_alice = [withdrawnSub()];
+  blobs.broken = true;
+  assert.equal((await sendReason('price')).statusCode, 502);
+});
+
+test('退会の理由の集計: 件数だけ・テストモードと記録開始前の退会は入れない', async () => {
+  const { summarizeWithdrawalReasons, recordWithdrawalReason, tenureBand, REASON_LOG_START } = await import('./withdrawalReason.js');
+  const m = new Map();
+  const store = {
+    setJSON: async (k, v) => { m.set(k, v); return { modified: true }; },
+    get: async (k) => m.get(k) ?? null,
+    list: async ({ prefix }) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }),
+  };
+  const from = Date.parse(`${REASON_LOG_START}T00:00:00+09:00`) / 1000;
+  const mk = (id, days, end = from + 86400, extra = {}) => withdrawnSub(id, `${id}@example.com`, { start_date: end - days * 86400, ended_at: end, ...extra });
+  const subs = [mk('sub_a', 1), mk('sub_b', 40), mk('sub_c', 40), mk('sub_old', 5, from - 1), mk('sub_t', 1, from + 86400, { livemode: false })];
+  await recordWithdrawalReason({ sub: subs[0], reason: 'login' }, { store });
+  await recordWithdrawalReason({ sub: subs[1], reason: 'login' }, { store });
+  await recordWithdrawalReason({ sub: subs[4], reason: 'price' }, { store });
+  const s = await summarizeWithdrawalReasons({ subscriptions: [...subs.slice(0, 4), continuing()], store });
+  assert.deepEqual(s, {
+    from: REASON_LOG_START, withdrawals: 3, churn_reason_count: 2,
+    by_reason: { usage: 0, login: 2, price: 0, mismatch: 0, break: 0 },
+    by_tenure: { d0_2: 1, d3_14: 0, d15_31: 0, d32_90: 1, d91_plus: 0, unknown: 0 },
+  });
+  assert.deepEqual([2, 2.5, 14, 31, 90, 91].map((d) => tenureBand(mk('x', d))), ['d0_2', 'd3_14', 'd3_14', 'd15_31', 'd32_90', 'd91_plus']);
+  assert.equal(tenureBand({ ended_at: 1 }), 'unknown');
+});
+
+test('退会の理由: 完了画面だけに 5 つ出し、引き止め・値引きを入れない（退会の手数は変えない）', async () => {
+  const { WITHDRAWAL_REASONS } = await import('./withdrawalReason.js');
+  assert.deepEqual(WITHDRAWAL_REASONS.map((r) => r.label), ['買い目の使い方が分かりにくい', 'ログインが手間', '料金', '内容が思っていたものと違う', '競馬をしばらく休む']);
+  const i = MYPAGE.indexOf('id="mp-reason"');
+  assert.match(MYPAGE.slice(i - 60, i), /\{justWithdrawn && \(/);
+  assert.equal(confirmBlock().includes('mp-reason'), false, '確認画面では理由を聞かない');
+  const block = MYPAGE.slice(i, MYPAGE.indexOf('</div>\n          )}', i));
+  assert.match(block, /よろしければ理由を教えてください/);
+  for (const w of ['割引', '値引', 'クーポン', '今だけ', '再開', '戻', '必須']) assert.equal(block.includes(w), false, w);
 });
 
 test('🔴 GA4 計測に個人情報を載せない', () => {

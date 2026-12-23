@@ -28,7 +28,7 @@ export const FUNNEL_EVENTS = Object.freeze({
   SIGNUP_RESEND_RESULT: 'ki_signup_resend_result',
   /** 料金ページで申込ボタンが画面に入った（1 表示 1 回）`{placement: hero|link|scroll}`（PRICING_HERO_CTA_2026_12.md） */
   PLANS_VIEW: 'ki_plans_view',
-  /** 「このプランを申し込む」を押した（認証から戻った自動再開を含む）`{plan, resumed}` */
+  /** 「このプランを申し込む」を押した（認証から戻った自動再開を含む）`{plan, resumed, placement: checkout_return}`（placement は「お申し込みの続き」の箱から押したときだけ） */
   CHECKOUT_CLICK: 'ki_checkout_click',
   /** 未ログインのためメール確認フォームを開いた `{plan}` */
   PURCHASE_AUTH_OPEN: 'ki_purchase_auth_open',
@@ -40,6 +40,8 @@ export const FUNNEL_EVENTS = Object.freeze({
   CHECKOUT_ERROR: 'ki_checkout_error',
   /** Stripe からキャンセルで戻った */
   CHECKOUT_CANCELLED: 'ki_checkout_cancelled',
+  /** 戻った人に「お申し込みの続き」の箱を出した `{plan}`（CHECKOUT_RETURN_2026_12.md） */
+  CHECKOUT_RETURN_BOX_VIEW: 'ki_checkout_return_box_view',
   /** Stripe から success_url（/mypage?checkout=success）へ戻った */
   CHECKOUT_RETURN: 'ki_checkout_return',
   /** 戻った後の権限反映 `{result: changed|pending}` */

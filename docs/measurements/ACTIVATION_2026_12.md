@@ -31,6 +31,7 @@
 | 記録 | 有料ページを描画したとき、会員 × 日（JST）で 1 回、最初の時刻だけを Netlify Blobs `ki-activation` に書く。キーはメールアドレスのハッシュ。見たレースは残さない。本番ホストだけ。失敗・0.8 秒の遅れではページを止めない（`src/lib/analytics/activation.js`） |
 | GA4 | `ki_premium_prediction_view`（`contentId` = nankan / jra / nankan_day）。会員を識別する値は送らないので、契約との突き合わせには使わず、有料会員の閲覧の量を見る |
 | 集計口 | `activation-stats`（read-only・件数だけ）。本 repo の main の `activation-weekly.yml` の ID token だけを通す。共有の鍵は無い |
+| 退会の理由 | 同じ集計口が `withdrawal_reasons`（件数だけ）も返す。読み方は `WITHDRAWAL_REASON_2026_12.md` |
 | 週次 | 毎週月曜 09:40 JST に `docs/measurements/activation.json` を更新（過去の値は git の履歴） |
 
 計測の開始日 `instrumented_from` は、最初の記録の翌日。それより前の加入者は活性化率の分母に入れない。

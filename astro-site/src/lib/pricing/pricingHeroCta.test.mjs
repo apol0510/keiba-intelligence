@@ -36,3 +36,20 @@ test('料金比較表はスマホ幅でも4列を横スクロールなしで収�
   assert.match(src, /@media \(max-width: 640px\)[\s\S]*?\.pr-matrix th,[\s\S]*?\.pr-matrix td \{[\s\S]*?padding: 8px 3px;/,
     'スマホ幅のセル余白が詰められていない');
 });
+
+test('決済画面から戻った人にだけ「お申し込みの続き」を出す（契約中・購入不可のときは出さない）', () => {
+  const src = read('src/pages/pricing.astro');
+  assert.match(src, /const resumePlan = !view\.showBetting && Astro\.url\.searchParams\.get\('checkout'\) === 'cancelled'\s*\? plans\.find\(\(p\) => p\.purchasable\) \|\| null/);
+  const box = src.slice(src.indexOf('{resumePlan && ('), src.indexOf('<header class="pr-hero">'));
+  assert.match(box, /data-checkout-resume=\{resumePlan\.id\}>お支払いへ進む</, '続きのボタンが無い');
+  assert.match(box, /href="\/apply">銀行振込の年払いで申し込む</, '年払いへのリンクが無い');
+  // プランの箱のボタン（自動再開・表示の計測が見る [data-checkout]）と混ざらない
+  assert.doesNotMatch(box, /data-checkout=/);
+  // 既存の申込処理（二重契約の防止を含む）をそのまま使う
+  assert.match(src, /startCheckout\(resumeBtn\.getAttribute\('data-checkout-resume'\), resumeBtn\)/);
+});
+
+test('ブラウザの「戻る」で復元されたページを「手続きへ移動中…」のまま残さない', () => {
+  const src = read('src/pages/pricing.astro');
+  assert.match(src, /e\.persisted && leftForCheckout\) window\.location\.replace\('\/pricing\?checkout=cancelled'\)/);
+});

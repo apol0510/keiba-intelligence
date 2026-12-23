@@ -548,7 +548,7 @@ Stripe API で直接作る**。
 | `line_items` | `[{ price: <STRIPE_PRICE_PREMIUM>, quantity: 1 }]` | 🔴 **env の値**。`priceIdFor()` と同じ |
 | **`customer`** | 🔴 **Test Clock の Customer ID** | **ここだけが差分**（`customer_email` は同時に指定できない）|
 | `client_reference_id` | QA 会員の Email | 同上 |
-| `allow_promotion_codes` | `true` | 同上 |
+| `allow_promotion_codes` | 有効なコードがあるときだけ `true`（2026-12-23〜） | 同上 |
 | `success_url` | `<QA branch deploy>/mypage?checkout=success` | 同上（origin が QA になる）|
 | `cancel_url` | `<QA branch deploy>/pricing?checkout=cancelled` | 同上 |
 | `metadata` | `{ ki_plan: 'premium', ki_email: <QA 会員>, ki_price_id: <Price ID> }` | 同上 |

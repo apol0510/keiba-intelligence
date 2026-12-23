@@ -23,6 +23,7 @@ import { createContractPrice } from './priceLock.js';
 import { ENTRY_TYPE } from './rewards.js';
 import { isAccrualForbidden } from './rewardScope.js';
 import { escapeFormulaString } from '../airtable/formula.js';
+import { mirrorFetchResponse } from '../ops/airtableMirror.js';
 
 /**
  * 🔴 **読むだけ**の既存列。`CUSTOMER_FIELDS` には入れない（あれは書き込む列）。
@@ -194,7 +195,11 @@ export function createAirtableMembershipStore({
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    if (res.ok) return { ok: true, data: await res.json() };
+    // 書き込みは Cloudflare D1 の写しへも送る（読み取り・別の base は素通り・失敗しても本体は止めない）
+    if (res.ok) {
+      await mirrorFetchResponse(`${API}/${baseId}/${path}`, { method }, res, { env: { AIRTABLE_API_KEY: apiKey }, fetchImpl: doFetch });
+      return { ok: true, data: await res.json() };
+    }
 
     // 🔴 本文は判定にだけ使い、呼び出し側へは返さない
     let text = '';

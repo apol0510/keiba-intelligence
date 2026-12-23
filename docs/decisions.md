@@ -10,6 +10,18 @@
 
 ---
 
+## 2026-12-23 — 会員データを Airtable から Cloudflare D1 へ移す・入金確認はサイトの管理画面で行う（**MK 承認** MKD-0144・MKD-0145）
+
+- **決定**: 会員 base（`Customers`・`AuthTokens`・`RewardLedger`・`RewardRedemptions`）を、Airtable と同じ API で答える Cloudflare Worker＋D1（private repo `apol0510/airtable-d1`・Worker `airtable-d1-ki`・D1 `airtable-ki`）へ移す。追加の費用は無い。
+- **順番**: ① 入金確認の画面 → ② 書き込みを D1 の写しへも送る（2 週間・毎日全件を照合） → ③ 差 0 が続いたら宛先を D1 へ切り替える。③ までは **Airtable が正本**で、画面・ログイン・決済・価格・会員権利は変わらない。
+- **写し**: `src/lib/ops/airtableMirror.js`。Airtable が書き込みに成功した応答をそのまま送る。写しが落ちても本体は続ける（最大 1.5 秒・続けて 3 回失敗したら 1 分休む）。鍵は `AIRTABLE_API_KEY` から HMAC で作り、env は増やさない。
+- **入金確認**: `/admin/payments`（`admin-bank-payments.js`・管理キー `KI_ADMIN_API_KEY`）。「入金を確認した」を押すと、確認メール・有効期限・ポイントは今までと同じ `send-payment-confirmation-auto` が行い、最後に `Status` を active にする。
+  - 無料会員・契約が終わった人の振込も、メールアドレスで探して同じボタンで確認できる（今の商品＝年払い）。有料の利用中の人には動かない。
+  - 🔴 メールが先・active が最後。逆にすると、Airtable の Automation も動いてメールが 2 通になる。Automation は切り替えのときに止める。
+- **止め方・戻し方**: 写しは `MIRROR_ENABLED` を false。画面を使わず、これまでどおり Airtable で `Status` を active にしても動く（③ まで）。
+
+---
+
 ## 2026-12-20 — 登録者の連絡先は Airtable `Customers` だけに保存する（**MK 承認**・MKD-0137）
 
 - **決定**: 無料登録・銀行振込の申込のときに SendGrid Marketing Campaigns の Contacts へ書くのをやめる。SendGrid の Marketing プラン（月 15 ドル）を使わないため。
