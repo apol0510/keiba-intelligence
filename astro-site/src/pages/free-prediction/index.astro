@@ -9,7 +9,7 @@ import { PREDICTION_ARCHIVE } from '../../lib/seo/predictionArchive.js';
 import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
 import { jraDay, nankanDay, listNankanPredictionFiles } from '../../lib/seo/hubData.js';
-import { FREE_HUB_H1, FREE_HUB_H1_SUB, FREE_HUB_FAQ, latestVenueCards, freeHubJsonLd } from '../../lib/seo/freePredictionHub.js';
+import { FREE_HUB_TITLE, FREE_HUB_H1, FREE_HUB_H1_SUB, FREE_HUB_FAQ, freeHubDescription, latestVenueCards, freeHubJsonLd } from '../../lib/seo/freePredictionHub.js';
 
 // 静的化（CDN即時配信）。データはbuild時に確定し、日次データpushの再ビルドで更新される。リクエスト依存なし。
 export const prerender = true;
@@ -69,10 +69,6 @@ const formatDate = (date: string | null): string => {
   return `${parseInt(m, 10)}月${parseInt(d, 10)}日`;
 };
 
-// 🔴 2026-12-05 CTR（docs/measurements/SEARCH_HUBS_2026_12.md）: 検索語「競馬 AI予想 無料」「中央競馬 AI予想 無料」「<場>競馬 AI予想 無料」に合わせる。
-const pageTitle = '競馬AI予想【無料】中央競馬・南関競馬 今日の全レース';
-const pageDescription = '中央競馬（JRA）と南関競馬（大井・川崎・船橋・浦和）の今日の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで無料公開。競馬場別のAI予想ページから最新の開催へ。';
-
 // 最新の開催（競馬場ごとのレース数・メインレース・AI展望）。日次データの commit ごとの build で入れ替わる。
 const nankanLatestSlugs = listNankanPredictionFiles().map((f) => f.replace(/\.json$/, '')).filter((s) => nankanLatest && s.startsWith(nankanLatest)).sort();
 const latestGroups = [
@@ -82,6 +78,10 @@ const latestGroups = [
     cards: nankanLatestSlugs.flatMap((slug) => latestVenueCards(nankanDay(slug), { category: 'nankan', venueSlug: slug.slice(11) })),
   },
 ].filter((g) => g.cards.length > 0);
+
+// 🔴 CTR（docs/measurements/SEARCH_HUBS_2026_12.md §3・§9）: 文面の正本は lib/seo/freePredictionHub.js。
+const pageTitle = FREE_HUB_TITLE;
+const pageDescription = freeHubDescription(latestGroups.map((g) => ({ date: g.date ?? '', dateLabel: formatDate(g.date), cards: g.cards })));
 
 const nankanHubs = VENUE_HUBS.filter((h) => h.category === 'nankan');
 const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
@@ -109,11 +109,7 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
           東京・中山・京都・阪神を中心とするJRA全10場の無料予想。重賞レースを含む全レースを毎週末公開。
         </p>
         <div class="card-venues">
-          <span class="venue-tag">東京</span>
-          <span class="venue-tag">中山</span>
-          <span class="venue-tag">京都</span>
-          <span class="venue-tag">阪神</span>
-          <span class="venue-tag">中京・新潟・福島・小倉・札幌・函館</span>
+          {jraHubs.map((h) => <a class="venue-tag" href={hubPath(h.slug)} data-cta="free_hub_venue_tag">{h.name}</a>)}
         </div>
         {jraLatest && (
           <span class="latest-badge">📅 最新: {formatDate(jraLatest)}の予想を公開中</span>
@@ -133,10 +129,7 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
           大井・川崎・船橋・浦和の南関4場の無料予想。平日夜のナイター開催を含む全レースを毎日公開。
         </p>
         <div class="card-venues">
-          <span class="venue-tag">大井</span>
-          <span class="venue-tag">川崎</span>
-          <span class="venue-tag">船橋</span>
-          <span class="venue-tag">浦和</span>
+          {nankanHubs.map((h) => <a class="venue-tag" href={hubPath(h.slug)} data-cta="free_hub_venue_tag">{h.name}競馬</a>)}
         </div>
         {nankanLatest && (
           <span class="latest-badge">📅 最新: {formatDate(nankanLatest)}の予想を公開中</span>
@@ -174,11 +167,11 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
       <p class="venue-hubs-note">どの競馬場も、全レースを近走重視の<a href={AI_INDEX_PATH}>競馬AI指数</a>で評価しています。</p>
       <p class="venue-hubs-group">南関競馬</p>
       <ul class="venue-hubs-list">
-        {nankanHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+        {nankanHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想（無料）</a></li>)}
       </ul>
       <p class="venue-hubs-group">中央競馬</p>
       <ul class="venue-hubs-list">
-        {jraHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+        {jraHubs.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想（無料）</a></li>)}
       </ul>
       <a class="g1-card" href={ARIMA_KINEN.path}>
         <span class="g1-card-tag">G1 特集</span>
@@ -266,7 +259,10 @@ const jraHubs = VENUE_HUBS.filter((h) => h.category === 'jra');
     background: var(--bg-muted);
     color: var(--text-secondary);
     border: 1px solid rgba(100, 116, 139, 0.4);
+    text-decoration: none;
+    font-weight: 700;
   }
+  .venue-tag:hover { border-color: #60a5fa; color: #60a5fa; }
 
   .latest-badge {
     display: inline-block;
