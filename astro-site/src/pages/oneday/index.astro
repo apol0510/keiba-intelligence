@@ -12,11 +12,13 @@ import { ONEDAY, saleState, closesAtMs } from '../../lib/oneday/product.js';
 import { modeFor, seatsLeft } from '../../lib/oneday/server.js';
 import { latestDay } from '../../lib/oneday/raceDay.js';
 import { styleStats, ticketLabel, ticketSep } from '../../lib/oneday/proof.js';
+import { onedayGate } from '../../lib/oneday/access.js';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const away = await onedayGate(Astro); if (away) return Astro.redirect(away, 302);
 
 const mode = modeFor(Astro.request.headers.get('host') || Astro.url.host);
-if (mode !== 'live') Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 const day = latestDay(); const nowMs = Date.now();
 let sale = saleState({ mode, raceDate: day?.date, races: day?.races, nowMs });
 let left = null;
@@ -47,7 +49,7 @@ const closedText = {
   <div class="od">
     <header class="od-hero">
       <div class="od-in">
-        <p class="od-brand">KEIBA Intelligence <b>ONE DAY</b></p>
+        <p class="od-brand">KEIBA Intelligence <b>ONE DAY</b>　有料会員限定</p>
         <div class="od-top">
           <div>
             <h1><span class="od-n">{solid.streak}</span>開催日<br>連続的中。</h1>
@@ -180,7 +182,7 @@ const closedText = {
               </details>
               <div class="od-pay"><p><b>{yen(ONEDAY.priceYen)}円</b><span>税込・1回払い（自動更新なし）</span></p><button class="od-btn" type="submit">今日のプランを申し込む</button></div>
               <p class="od-msg" id="od-msg" role="alert" hidden></p>
-              <p class="od-legal">20歳未満の方は勝馬投票券を購入できません（競馬法）。<a href="/tokushoho">特定商取引法に基づく表記</a></p>
+              <p class="od-legal">販売価格 {yen(ONEDAY.priceYen)}円（税込）。お支払いはクレジットカードで、お申し込み時の1回だけです。プランは決済後すぐに画面でお届けします。20歳未満の方は勝馬投票券を購入できません（競馬法）。<a href="/tokushoho">特定商取引法に基づく表記</a></p>
             </form>
           </>
         ) : closedText && <div class="od-closed"><h2>{closedText[0]}</h2><p>{closedText[1]}</p><a class="od-link" href="/oneday/sample">見本レポートを見る</a></div>}
@@ -191,7 +193,7 @@ const closedText = {
       <h2>よくあるご質問</h2>
       <details><summary>いつ届きますか？</summary><p>お支払いが終わると、そのまま画面に表示されます。同じプランを開けるメールもお送りします。</p></details>
       <details><summary>毎月の請求はありますか？</summary><p>ありません。お申し込みいただいた1日分だけのお支払いです。</p></details>
-      <details><summary>会員登録は必要ですか？</summary><p>必要ありません。月額プレミアムの会員の方も、同じ手順でお申し込みいただけます。</p></details>
+      <details><summary>月額プランはどうなりますか？</summary><p>そのままご利用いただけます。ONE DAY は、有料会員の方だけがお申し込みいただける1日分のプランです。</p></details>
       <details><summary>予算は代金に含まれますか？</summary><p>予算は、ご自身で馬券を購入される金額です。ONE DAY の代金とは別になります。</p></details>
     </section>
   </div>
@@ -206,6 +208,7 @@ const closedText = {
     sold_out: '本日分は満席になりました。次の開催日の朝に、また受付を始めます。',
     closed_today: '本日の受付は終わりました。次の開催日の朝に、また受付を始めます。',
     no_race_day: '本日の受付は終わりました。次の開催日の朝に、また受付を始めます。',
+    members_only: 'ログインの有効期限が切れました。ログインし直してから、もう一度お申し込みください。',
     invalid_order: '選んだレースの受付が終わりました。画面を読み込み直して、選び直してください。',
   };
   const say = (t: string) => { if (msg) { msg.textContent = t; msg.hidden = !t; } };

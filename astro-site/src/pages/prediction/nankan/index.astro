@@ -18,6 +18,8 @@
  */
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MemberCard from '../../../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../../../lib/oneday/access.js';
 import KeibaOwnerCard from '../../../components/KeibaOwnerCard.astro';
 import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
@@ -49,6 +51,7 @@ const description = '南関東4競馬場（大井・川崎・船橋・浦和）�
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
+    <MemberCard member={!memberRedirect(view)} placement="premium_nankan" />
     <PremiumViewEvent board="nankan" />
     <RaceDayBoard day={day} view={view} category="nankan" />
     <KeibaOwnerCard placement="premium-nankan" />

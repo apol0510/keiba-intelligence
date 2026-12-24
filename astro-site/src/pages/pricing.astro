@@ -22,6 +22,8 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MemberCard from '../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../lib/oneday/access.js';
 import SeasonalRaceEntry from '../components/SeasonalRaceEntry.astro';
 import { publicPlans, BANK_YEARLY_PRICE_YEN } from '../lib/billing/plans.js';
 import { checkedEntitlementFromAstro, viewFlags } from '../lib/auth/entitlement.js';
@@ -65,6 +67,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   description="KEIBA Intelligence の料金プラン。馬柱・過去走・AI短評・展開予想は登録不要で無料公開。印は無料会員、馬単買い目は月額プランで提供します。"
 >
   <div class="container pricing">
+    <MemberCard member={!memberRedirect(view)} placement="pricing" />
     {resumePlan && (
       <section class="pr-resume" aria-labelledby="pr-resume-title" data-checkout-return>
         <h2 class="pr-resume-title" id="pr-resume-title">お申し込みの続き</h2>

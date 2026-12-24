@@ -115,3 +115,27 @@ test('同じ日に 2 場ある日は、受付が遅くまで開いている場�
   assert.equal(pickVenue('2026-12-24', [late, early]).venueSlug, 'ooi');
   assert.equal(pickVenue('2026-12-24', []), undefined);
 });
+
+test('有料会員限定: 会員だけが入れ、未ログイン・無料会員・判定の失敗は入れない', async () => {
+  const { memberRedirect, onedayGate } = await import('./access.js');
+  assert.equal(memberRedirect({ tier: 'premium', authenticated: true }), null);
+  assert.equal(memberRedirect({ tier: 'light', authenticated: true }), null);
+  assert.equal(memberRedirect({ tier: 'free', authenticated: true }), '/mypage');
+  for (const e of [{ tier: 'guest' }, { tier: 'gold' }, {}, null, undefined]) assert.equal(memberRedirect(e), '/login');
+  assert.equal(await onedayGate({ request: { headers: new Headers() }, url: new URL('https://keiba-intelligence.jp/oneday') }), '/login');
+  assert.equal(await onedayGate(null), '/login');
+});
+test('非公開: ONE DAY の全ページは入場の判定を通し、公開のページ・配信設定・sitemap に名前を出さない', () => {
+  const read = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
+  for (const f of ['index', 'sample', 'record', 'report']) {
+    const s = read(`src/pages/oneday/${f}.astro`);
+    assert.match(s, /export const prerender = false/, f); assert.match(s, /await onedayGate\(Astro\)/, f); assert.match(s, /noindex, nofollow/, f);
+  }
+  const api = read('src/pages/oneday/checkout.js');
+  assert.ok(api.indexOf('await onedayGate(context)') < api.indexOf('await request.json()'));
+  for (const f of ['src/pages/tokushoho.astro', 'src/pages/index.astro', 'src/pages/sitemap.xml.js', 'netlify.toml', 'src/layouts/BaseLayout.astro']) assert.doesNotMatch(read(f), /one ?day/i, f);
+  for (const f of ['mypage', 'pricing', 'prediction/nankan/index', 'prediction/[slug]', 'free-prediction/nankan/index']) {
+    const s = read(`src/pages/${f}.astro`);
+    assert.match(s, /export const prerender = false/, f); assert.match(s, /<MemberCard member=\{!memberRedirect\((view|ent)\)\}/, f);
+  }
+});

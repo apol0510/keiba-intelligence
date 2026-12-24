@@ -14,7 +14,7 @@ export const ONEDAY = Object.freeze({
   priceYen: 29800,
   seatsPerDay: 3,
 });
-export const SALES_ENV = 'ONEDAY_SALES_ENABLED';
+export const SALES_ENV = 'ONEDAY_MEMBER_SALES_ENABLED';
 /** 決済画面の有効時間（Stripe の最短 30 分＋余裕）。 */
 export const CHECKOUT_MINUTES = 31;
 /** 発走までこの分数より近いレースは選べない（決済の途中で発走しないように）。 */
