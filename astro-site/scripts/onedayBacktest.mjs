@@ -4,7 +4,9 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildPlan, winProbabilities, STYLES } from '../src/lib/oneday/engine.js';
-import { buildPreview, PREVIEW_DAY } from '../src/lib/oneday/proof.js';
+import { buildPreview, PREVIEW_DAY, SAMPLE_ORDER } from '../src/lib/oneday/proof.js';
+import { dayBySlug, raceTexts } from '../src/lib/oneday/raceDay.js';
+import { buildReport } from '../src/lib/oneday/report.js';
 
 const kds = process.argv[2]; const BUDGET = 30000;
 const names = { ooi: '大井', funabashi: '船橋', kawasaki: '川崎', urawa: '浦和' };
@@ -57,4 +59,5 @@ for (const style of Object.keys(STYLES)) for (const [nm, a, b] of [['1〜8月', 
 }
 if (process.argv[3] === '--write') { mkdirSync('src/data/oneday', { recursive: true }); writeFileSync('src/data/oneday/record.json', JSON.stringify(record));
   const pd = days.find((d) => d.date === PREVIEW_DAY.date); const src = JSON.parse(readFileSync(join('src/data/predictions', `${PREVIEW_DAY.slug}.json`)));
-  writeFileSync('src/data/oneday/preview.json', JSON.stringify(buildPreview({ date: pd.date, venueName: pd.v, races: src.predictions }))); }
+  writeFileSync('src/data/oneday/preview.json', JSON.stringify(buildPreview({ date: pd.date, venueName: pd.v, races: src.predictions })));
+  writeFileSync('src/data/oneday/sample.json', JSON.stringify(buildReport(dayBySlug(PREVIEW_DAY.slug), { order: SAMPLE_ORDER, atMs: PREVIEW_DAY.atMs }, raceTexts))); }

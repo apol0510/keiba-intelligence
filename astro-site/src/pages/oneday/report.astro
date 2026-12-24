@@ -6,6 +6,7 @@ import { fromMetadata, SESSION_ID_RE } from '../../lib/oneday/product.js';
 import { stripeClient, frozenReport } from '../../lib/oneday/server.js';
 import { dayBySlug, raceTexts } from '../../lib/oneday/raceDay.js';
 import { buildReport } from '../../lib/oneday/report.js';
+import { onedayGate } from '../../lib/oneday/access.js';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -20,6 +21,7 @@ if (SESSION_ID_RE.test(sid)) {
     if (got && !report) state = 'retry';
   } catch (e) { state = e?.statusCode === 404 ? 'not_found' : 'retry'; }
 }
+if (!report && state === 'not_found') { const away = await onedayGate(Astro); if (away) return Astro.redirect(away, 302); }
 if (!report) Astro.response.status = state === 'retry' ? 503 : 404;
 ---
 <BaseLayout title="ONE DAY あなたの1日プラン" description="ONE DAY の専用プランです。" canonicalPath="/oneday">

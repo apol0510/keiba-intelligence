@@ -15,6 +15,8 @@
  */
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import MemberCard from '../../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../../lib/oneday/access.js';
 import RaceDayBoard from '../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../components/newspaper/TierRibbon.astro';
 import PremiumViewEvent from '../../components/PremiumViewEvent.astro';
@@ -46,6 +48,7 @@ const description = `${venueNames || '南関東'}${day.date || ''}の全レー�
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
+    <MemberCard member={!memberRedirect(view)} placement="premium_day" />
     <PremiumViewEvent board="nankan_day" />
     <RaceDayBoard day={day} view={view} category="nankan" />
     <p class="pp-back"><a href="/prediction/nankan">← 最新の南関予想へ</a></p>

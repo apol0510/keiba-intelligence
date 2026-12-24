@@ -1,6 +1,6 @@
 # ONE DAY（1 日 29,800 円・単発）— 正本
 
-MK 決定: MKD-0200 / MKD-0202（2026-12-23）。1 日 29,800 円の単発販売。月額契約・自動更新なし。購入当日だけの専用プラン。
+MK 決定: MKD-0200 / MKD-0202（2026-12-23）・MKD-0214 / MKD-0215（2026-12-24・**有料会員限定の非公開商品**）。1 日 29,800 円の単発販売。月額契約・自動更新なし。購入当日だけの専用プラン。
 通常版（月額プレミアム）の内容・価格・会員特典・実績表示は変えない（MKD-0199）。AI が価格を変えない。
 
 ## 1. 商品
@@ -17,6 +17,7 @@ MK 決定: MKD-0200 / MKD-0202（2026-12-23）。1 日 29,800 円の単発販売
 | 決済の作成 / API | `src/lib/oneday/checkout.js` / `src/pages/oneday/checkout.js` |
 | 案内ページの実績と見本の値 | `src/lib/oneday/proof.js`（数字は `record.json`・`preview.json` から出す）/ `src/components/oneday/DayBars.astro` |
 | 案内・見本・レポート・結果 | `/oneday` `/oneday/sample` `/oneday/report?sid=` `/oneday/record` |
+| 入場の判定 / 会員向けの案内 | `src/lib/oneday/access.js` / `src/components/oneday/MemberCard.astro` |
 | お届けメール | `src/lib/oneday/mail.js`（`stripe-webhook` の `checkout.session.completed` から） |
 
 ## 3. レポート
@@ -35,10 +36,17 @@ MK 決定: MKD-0200 / MKD-0202（2026-12-23）。1 日 29,800 円の単発販売
 - Stripe Checkout `mode: payment`・JPY 29,800。金額はコードの `ONEDAY.priceYen`（Price ID は使わない）。
 - 購入の記録と残席の正本は Checkout Session の metadata（`ki_product=ki_oneday`）。DB・env の追加費用なし。
 - `ki_plan` / `ki_email` は付けない。会員の権限・契約価格・リワードには触れない。
+- 同じ日に南関が 2 場ある日は、受付が最も遅くまで開いている場を扱う（`pickVenue`）。残席はその場で 3 名。
 - 発走 45 分前まで・残り 3 レース以上のときだけ受け付ける。決済画面は 31 分で閉じる。
-- 本番の受付は env `ONEDAY_SALES_ENABLED=true`（production スコープ）で開く。無いときは案内だけ（noindex・決済は 503）。止めるときは env を消して再 deploy。
+- 本番の受付は env `ONEDAY_MEMBER_SALES_ENABLED=true`（production スコープ）で開く。無いときは会員にも案内だけ（決済は 503）。止めるときは env を消して再 deploy。
 - プレビュー / UAT はテスト鍵のときだけ開き、最新の開催日の 10:00 を基準にする（いつでも画面を確認できる）。
 - レポートは初回表示の内容を Netlify Blobs `oneday-reports` に残し、以後同じ内容を出す。
 
 ## 6. メール
 支払い済みの購入者へレポートのリンクを送る。送れなければ webhook が 500 を返し Stripe が再送する。プレビューでは送らない。
+
+## 7. 公開範囲（MKD-0215）
+- 案内・見本・結果・申込は有料会員（light 以上）だけ。未ログインは `/login`、無料会員は `/mypage` へ送る。全ページ noindex。
+- レポートは、支払い済みの購入者がメールのリンクから開く（ログイン不要）。
+- 会員向けの案内はマイページ・有料予想（南関）・料金ページ・無料予想（南関）に、サーバーで会員と判定したときだけ出す。
+- 🔴 静的ページ（トップ・`/free-prediction` など全員に同じ HTML を配るページ）、特商法・sitemap・公開の文面・公開向けのメールには商品名を出さない。販売価格・支払い・お届けの表記は申込欄に置く。

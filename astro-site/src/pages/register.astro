@@ -20,7 +20,7 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
     <div class="register-page">
       <div class="register-header">
         <h1>🎁 無料会員登録</h1>
-        <p class="subtitle">全12レースの全頭予想が見られる！</p>
+        <p class="subtitle">全レースの印（◎○▲△）が、メールアドレスだけで開きます</p>
       </div>
 
       <!-- 無料会員の特典 -->
@@ -28,19 +28,19 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
         <h2>無料会員の特典</h2>
         <div class="benefit-grid">
           <div class="benefit-card">
-            <div class="benefit-icon">🏇</div>
-            <h3>全頭の馬柱</h3>
-            <p>全レースの馬柱・過去走・AI短評（登録なしでも公開）</p>
-          </div>
-          <div class="benefit-card">
             <div class="benefit-icon">🎯</div>
-            <h3>印（◎○▲△）</h3>
-            <p>1頭に複数の印。該当しない馬は空欄</p>
+            <h3>全レースの印（◎○▲△）</h3>
+            <p>南関東・中央競馬の狙いたい馬がひと目で分かる</p>
           </div>
           <div class="benefit-card">
-            <div class="benefit-icon">📊</div>
-            <h3>AI分析</h3>
-            <p>Feature Importance分析データ</p>
+            <div class="benefit-icon">🏇</div>
+            <h3>全頭の馬柱・過去走</h3>
+            <p>AI短評・展開予想もあわせて読める</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon">🎁</div>
+            <h3>KIリワード</h3>
+            <p>サイトを開くだけでポイントが貯まる</p>
           </div>
           <div class="benefit-card">
             <div class="benefit-icon">📧</div>
@@ -166,6 +166,12 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
   // 送信後の案内・再送（SIGNUP_COMPLETION_2026_10.md）
   import { maskEmailForDisplay, resendResultCopy, RESEND_COOLDOWN_SEC, SIGNUP_SOURCE } from '../lib/auth/signupGuidance.js';
 
+  // 登録を確認した後に戻るページ（許可リストのパスだけ。/login と同じ決め方・FREE_TO_REGISTER_2026_12.md）
+  import { normalizeReturnTo, returnToFromReferrer, RETURN_PARAM } from '../lib/auth/returnTo.js';
+
+  const returnTo = normalizeReturnTo(new URLSearchParams(window.location.search).get(RETURN_PARAM))
+    || returnToFromReferrer(document.referrer, window.location.origin);
+
   const form = document.getElementById('registerForm') as HTMLFormElement;
   const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
   const messageDiv = document.getElementById('message') as HTMLDivElement;
@@ -232,7 +238,7 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
       const response = await fetch('/.netlify/functions/send-magic-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: sentEmail, source: SIGNUP_SOURCE }),
+        body: JSON.stringify({ email: sentEmail, source: SIGNUP_SOURCE, ...(returnTo ? { next: returnTo } : {}) }),
       });
       status = response.status;
     } catch {
@@ -303,7 +309,7 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify(returnTo ? { email, next: returnTo } : { email }),
       });
 
       const data = await response.json();

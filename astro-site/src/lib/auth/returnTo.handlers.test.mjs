@@ -185,6 +185,69 @@ describe('send-magic-link（実ハンドラ）: マジックリンクに載せ�
   });
 });
 
+// ── register-free: 登録前に見ていたページへ戻す（FREE_TO_REGISTER_2026_12.md） ─────────
+describe('register-free（実ハンドラ）: 登録の確認リンクに載せる戻り先', () => {
+  /** Airtable・SendGrid への fetch をすべて差し替え、メール本文の確認リンクだけを返す。 */
+  async function register(body) {
+    const html = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = async (url, init = {}) => {
+      const host = new URL(String(url)).hostname;
+      if (host === 'api.sendgrid.com') {
+        html.push(...JSON.parse(init.body).content.map((c) => c.value));
+        return new Response(null, { status: 202 });
+      }
+      if (host === 'api.airtable.com') {
+        return Response.json({ records: (init.method || 'GET') === 'POST' ? [{ id: 'recNew', fields: {} }] : [] });
+      }
+      throw new Error(`想定外の宛先: ${host}`);
+    };
+    try {
+      const { handler } = loadCjsFunction('netlify/functions/register-free.js', {});
+      const res = await handler({ httpMethod: 'POST', headers: { host: PROD_HOST }, body: JSON.stringify(body) });
+      const href = (html.join('\n').match(/href="([^"]*\/auth\/verify[^"]*)"/) || [])[1];
+      return { res, mail: html.join('\n'), link: href ? new URL(href) : null };
+    } finally {
+      globalThis.fetch = original;
+    }
+  }
+
+  test('許可リストの next を載せる（email は載せない）', async () => {
+    const { res, link } = await register({ email: MEMBER, next: '/free-prediction/jra' });
+    assert.equal(res.statusCode, 200);
+    assert.equal(link.origin, 'https://keiba-intelligence.jp');
+    assert.equal(link.searchParams.get('next'), '/free-prediction/jra');
+    assert.deepEqual([...link.searchParams.keys()].sort(), ['next', 'src', 'token']);
+    assert.equal(link.href.includes(encodeURIComponent(MEMBER)), false, '🔴 email を URL に載せた');
+  });
+
+  test('確認メールの特典は無料会員が見られるものだけ（買い目は有料）', async () => {
+    const { mail } = await register({ email: MEMBER });
+    const list = mail.slice(mail.indexOf('無料会員の特典'), mail.indexOf('有料会員になると'));
+    assert.match(list, /全レースの印（◎○▲△）[\s\S]*全頭の馬柱・過去走・AI短評・展開予想[\s\S]*KIリワード/);
+    assert.doesNotMatch(list, /買い目/);
+  });
+
+  test('next が無ければ従来どおり', async () => {
+    const { link } = await register({ email: MEMBER });
+    assert.deepEqual([...link.searchParams.keys()], ['token', 'src']);
+  });
+
+  for (const bad of BAD_NEXT) {
+    test(`🔴 不正な next は載せない（登録は止めない）: ${JSON.stringify(bad).slice(0, 40)}`, async () => {
+      const { res, link } = await register({ email: MEMBER, next: bad });
+      assert.equal(res.statusCode, 200);
+      assert.deepEqual([...link.searchParams.keys()], ['token', 'src']);
+    });
+  }
+
+  test('🔴 購入意図があれば購入が優先', async () => {
+    const { link } = await register({ email: MEMBER, intent: 'premium', next: '/free-prediction/jra' });
+    assert.equal(link.searchParams.get('intent'), 'premium');
+    assert.equal(link.searchParams.has('next'), false);
+  });
+});
+
 // ── send-magic-link: 登録画面からの再送（SIGNUP_COMPLETION_2026_10.md） ─────────
 describe('send-magic-link（実ハンドラ）: 登録画面からの再送の目印 src=signup', () => {
   test('source=signup なら &src=signup を付ける（email は載せない・pending にも送る）', async () => {

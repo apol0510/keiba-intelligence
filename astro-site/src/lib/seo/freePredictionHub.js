@@ -13,6 +13,25 @@ import { faqPageLd, hubByName, hubPath } from './venueHubs.js';
 export const FREE_HUB_H1 = '競馬AI予想（無料）';
 export const FREE_HUB_H1_SUB = '中央競馬・南関競馬の全レース';
 
+/**
+ * title。検索語「川崎競馬ai予想無料」「中央競馬 ai」「南関ai」はこのページが 8〜9 位で受けている（§9）。
+ * 検索した人が自分の競馬場のページだと分かるよう、南関 4 場の名前まで入れる。先頭の「競馬AI予想【無料】中央競馬」は変えない。
+ */
+export const FREE_HUB_TITLE = '競馬AI予想【無料】中央競馬・南関競馬（川崎・大井・船橋・浦和）今日の全レース';
+
+/**
+ * description。最新の開催（日付・競馬場・レース数）を新しい順に先頭へ置く。日次データの build ごとに入れ替わる。
+ * @param {Array<{ date: string, dateLabel: string, cards: Array<{ venueName: string, raceCount: number }> }>} groups
+ */
+export function freeHubDescription(groups = []) {
+  const latest = (Array.isArray(groups) ? groups : [])
+    .filter((g) => g?.dateLabel && g.cards?.length > 0)
+    .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+    .map((g) => `${g.dateLabel} ${g.cards.map((c) => c.venueName).join('・')} 全${g.cards.reduce((n, c) => n + c.raceCount, 0)}レース`);
+  const lead = latest.length > 0 ? `${latest.join('、')}のAI予想を無料公開中。` : '';
+  return `${lead}中央競馬（JRA）と南関競馬（川崎・大井・船橋・浦和）の全レースをAIが予想。出走全頭の馬柱・AI短評・展開予想を登録なしで見られます。`;
+}
+
 export const FREE_HUB_FAQ = Object.freeze([
   {
     q: '中央競馬のAI予想は無料で見られますか？',
