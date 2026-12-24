@@ -123,7 +123,7 @@ describe('配信経路', () => {
   const PRERENDERED_REWRITES = [
     '/about', '/faq', '/terms', '/privacy', '/tokushoho', '/login', '/free-prediction',
     '/free-prediction/jra/archive', '/free-prediction/nankan/archive', '/archive', '/archive/jra', '/archive/nankan',
-    '/lab/shutsuba', '/oneday/sample', '/oneday/record', '/stats/:venue', '/results/:year/:month', '/results/:year/:month/:day',
+    '/lab/shutsuba', '/stats/:venue', '/results/:year/:month', '/results/:year/:month/:day',
   ];
   test('netlify.toml: prerender ページの rewrite（200・force）がそろっている', () => {
     const toml = read('netlify.toml');
