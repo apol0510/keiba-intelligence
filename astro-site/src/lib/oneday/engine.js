@@ -25,6 +25,8 @@ export const STYLES = Object.freeze({
 export const BUDGETS = Object.freeze([10000, 30000, 50000, 100000]);
 export const RACE_COUNT = 3;
 export const UNIT_YEN = 100;
+/** 1 開催日の中でレースを一意に指す番号。南関は 1 場なのでレース番号、中央は全場から選ぶので raceDay.js が付けた key（場コード×100＋レース番号）。 */
+export const raceKey = (race) => race.raceInfo.key ?? race.raceInfo.raceNumber;
 /** 評価の差を勝つ見込みへ直す係数（2026-01〜08 の南関で推定・docs/ONEDAY.md §4） */
 export const BETA = 1.1;
 
@@ -120,21 +122,24 @@ export function rankRaces(races, styleId) {
     const top3 = p.slice(0, 3).reduce((s, x) => s + x.p, 0);
     return { race, score: pick === 'hit' ? top3 : p.length >= 10 ? 1 - top3 : -top3, n: p.length };
   }).filter((x) => x.n >= 5)
-    .sort((a, b) => b.score - a.score || a.race.raceInfo.raceNumber - b.race.raceInfo.raceNumber)
+    .sort((a, b) => b.score - a.score || raceKey(a.race) - raceKey(b.race))
     .map((x) => x.race);
 }
+
+/** 発走の早い順に並べる（時刻が無いレースはレース番号順のまま）。 */
+function startMinutes(race) { const m = /^(\d{1,2}):(\d{2})$/.exec(race.raceInfo.startTime || ''); return m ? m[1] * 60 + Number(m[2]) : 0; }
 
 /** お客様 1 人ぶんの 1 日プラン。raceNumbers が空ならおまかせで選ぶ。 */
 export function buildPlan(races, { style, budget, tickets = [], raceNumbers = [] }) {
   if (!STYLES[style]) throw new Error('unknown_style');
   const chosen = raceNumbers.length
-    ? races.filter((r) => raceNumbers.includes(r.raceInfo.raceNumber))
+    ? races.filter((r) => raceNumbers.includes(raceKey(r)))
     : rankRaces(races, style).slice(0, RACE_COUNT);
   if (!chosen.length) return null;
   const strength = chosen.map((r) => winProbabilities(r.horses).slice(0, 3).reduce((s, x) => s + x.p, 0));
   const units = allocate(Math.floor(budget / UNIT_YEN), strength);
   const plans = chosen.map((race, i) => ({ race, ...planRace(race, { style, yen: units[i] * UNIT_YEN, tickets }) }))
     .filter((x) => x.groups)
-    .sort((a, b) => a.race.raceInfo.raceNumber - b.race.raceInfo.raceNumber);
+    .sort((a, b) => startMinutes(a.race) - startMinutes(b.race) || raceKey(a.race) - raceKey(b.race));
   return { style, budget, yen: plans.reduce((s, x) => s + x.yen, 0), races: plans.map((x) => ({ ...x, probs: x.probs.map((q) => ({ number: q.number, p: round(q.p) })) })) };
 }
