@@ -12,6 +12,8 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MemberCard from '../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../lib/oneday/access.js';
 import KeibaOwnerCard from '../components/KeibaOwnerCard.astro';
 import { checkedEntitlementFromAstro } from '../lib/auth/entitlement.js';
 import { TIER, tierAtLeast } from '../lib/auth/tiers.js';
@@ -317,6 +319,8 @@ const expiresLabel = ent.expiresAtMs
           <p class="mp-syncing" id="mp-syncing" hidden>
             お支払いを確認しています。数秒お待ちください…
           </p>
+
+          <MemberCard member={!memberRedirect(ent)} placement="mypage" />
 
           <!-- プラン -->
           <div class={`mp-status ${isPaid ? 'is-paid' : ''}`}>

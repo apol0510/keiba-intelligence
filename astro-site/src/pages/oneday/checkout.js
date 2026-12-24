@@ -3,9 +3,12 @@ import { createOnedayCheckout } from '../../lib/oneday/checkout.js';
 import { modeFor, stripeClient } from '../../lib/oneday/server.js';
 import { latestDay } from '../../lib/oneday/raceDay.js';
 import { resolveSiteOrigin } from '../../lib/http/siteOrigin.js';
+import { onedayGate } from '../../lib/oneday/access.js';
 export const prerender = false;
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
-export async function POST({ request }) {
+export async function POST(context) {
+  if (await onedayGate(context)) return json(403, { error: 'members_only' });
+  const { request } = context;
   const host = request.headers.get('host') || new URL(request.url).host;
   const mode = modeFor(host);
   if (mode === 'closed') return json(503, { error: 'not_started' });

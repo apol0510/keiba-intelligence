@@ -1,0 +1,30 @@
+---
+/** 有料会員だけに出す ONE DAY の案内。正本: docs/ONEDAY.md §7
+ *  🔴 サーバーで出し分ける。会員でなければ HTML に何も出さない。静的（prerender）ページには置かない。 */
+import record from '../../data/oneday/record.json';
+import { styleStats } from '../../lib/oneday/proof.js';
+import { ONEDAY } from '../../lib/oneday/product.js';
+interface Props { member: boolean; placement: string }
+const { member, placement } = Astro.props;
+const s = member ? styleStats(record, 'solid') : null;
+const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+---
+{s && (
+  <aside class="odm" aria-label="会員限定のご案内">
+    <div>
+      <p class="odm-tag">有料会員限定</p>
+      <p class="odm-h">ONE DAY　{s.streak}開催日連続的中の組み立てで、あなた専用の1日プランを。</p>
+      <p class="odm-s">勝負する3レース、買い目、1点ごとの金額まで。1日{ONEDAY.priceYen.toLocaleString('ja-JP')}円・1開催日{ONEDAY.seatsPerDay}名（買い方「堅実」・{md(s.from)}〜{md(s.to)}の南関で検証）</p>
+    </div>
+    <a href="/oneday" data-ki-placement={`oneday_${placement}`}>今日のプランを見る</a>
+  </aside>
+)}
+<style>
+  .odm { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 18px 0; padding: 20px 24px; border-radius: 12px; background: #0d1733; color: #fff; }
+  .odm p { margin: 0; color: #fff; }
+  .odm .odm-tag { font-size: .78rem; font-weight: 700; color: #b9cdf5; }
+  .odm .odm-h { margin: 4px 0 6px; font-size: 1.08rem; font-weight: 700; line-height: 1.6; }
+  .odm .odm-s { font-size: .84rem; line-height: 1.7; color: #d5def2; }
+  .odm a { flex: none; padding: 12px 20px; border-radius: 8px; background: #d8443e; color: #fff; font-weight: 700; text-decoration: none; }
+  @media (max-width: 640px) { .odm { flex-direction: column; align-items: stretch; padding: 18px; } .odm a { text-align: center; } }
+</style>
