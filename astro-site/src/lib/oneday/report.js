@@ -1,5 +1,5 @@
 /** report.js — お客様の条件からレポートの中身（表示用の値）を作る純関数。正本: docs/ONEDAY.md §3 */
-import { buildPlan, STYLES, TICKETS, mixFor } from './engine.js';
+import { buildPlan, STYLES, TICKETS, mixFor, raceKey } from './engine.js';
 import { eligibleRaces } from './product.js';
 
 const ROLE = { wide: '当たりの土台', umaren: '軸どうしの本線', umatan: '着順までねらう本線', sanrenpuku: '配当を伸ばす' };
@@ -43,10 +43,10 @@ export function buildReport(day, { order, atMs }, textsOf) {
     budget: order.budget, yen: plan.yen, custom: order.raceNumbers.length > 0,
     tickets: mixFor(order.style, order.tickets).map((m) => TICKETS[m.type].label),
     races: plan.races.map(({ race, probs, groups, yen }) => {
-      const t = textsOf(race, day.featureScores); const top3 = top3Probs(probs); const info = race.raceInfo;
+      const t = textsOf(race, day.featuresOf?.(race)); const top3 = top3Probs(probs); const info = race.raceInfo;
       const horse = new Map(race.horses.map((h) => [h.horseNumber, h]));
       return {
-        number: info.raceNumber, name: info.raceName, startTime: info.startTime, distance: info.distance, field: race.horses.length, yen,
+        id: raceKey(race), number: info.raceNumber, place: info.place || day.venueName, label: `${info.place || ''}${info.raceNumber}R`, name: info.raceName, startTime: info.startTime, distance: info.distance, field: race.horses.length, yen,
         reason: reasonFor(order.style, probs, order.raceNumbers.length > 0), outlook: t.outlook, pace: PACE[t.pace] || '',
         build: buildText(groups, (n) => horse.get(n)?.horseName || ''),
         key: probs.slice(0, 3).map((x) => ({ number: x.number, name: horse.get(x.number)?.horseName || '', win: Math.round(x.p * 100) })),

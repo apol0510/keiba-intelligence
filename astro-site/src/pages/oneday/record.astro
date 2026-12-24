@@ -1,13 +1,16 @@
 ---
 /** 開催日ごとの結果（全件）と算定のしかた。正本: docs/ONEDAY.md §4 */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import record from '../../data/oneday/record.json';
+import OnedayTabs from '../../components/oneday/OnedayTabs.astro';
+import { proofOf } from '../../lib/oneday/proofData.js';
+import { MARKETS, isMarket } from '../../lib/oneday/product.js';
 import { STYLES } from '../../lib/oneday/engine.js';
 import { onedayGate } from '../../lib/oneday/access.js';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 const away = await onedayGate(Astro); if (away) return Astro.redirect(away, 302);
+const asked = Astro.url.searchParams.get('m'); const market = isMarket(asked) ? asked : 'nankan'; const area = MARKETS[market].label; const { record } = proofOf(market);
 const yen = (n) => new Intl.NumberFormat('ja-JP').format(Math.round(n));
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const groups = Object.entries(record.styles).map(([id, rows]) => {
@@ -18,11 +21,12 @@ const groups = Object.entries(record.styles).map(([id, rows]) => {
 });
 const first = groups[0].rows.at(-1)[0]; const last = groups[0].rows[0][0];
 ---
-<BaseLayout title="ONE DAY 開催日ごとの結果" description="ONE DAY の専用プランを南関の過去の開催に当てはめた、開催日ごとの的中本数・購入額・払戻額です。">
+<BaseLayout title="ONE DAY 開催日ごとの結果" description="ONE DAY の専用プランを過去の開催に当てはめた、開催日ごとの的中本数・購入額・払戻額です。">
   <div class="container odc">
-    <p><a href="/oneday">ONE DAY のご案内へ</a></p>
-    <h1>開催日ごとの結果</h1>
-    <p>{md(first)}から{md(last)}までの南関{groups[0].days}開催日に、ONE DAY の作り方をそのまま当てはめた結果です。レースはおまかせの3つ、予算は{yen(record.budget)}円。払戻は確定した払戻金で計算し、取消の馬を含む買い目は除いています。ONE DAY の代金は購入額に含みません。</p>
+    <p><a href={`/oneday?m=${market}`}>ONE DAY のご案内へ</a></p>
+    <OnedayTabs market={market} path="/oneday/record" />
+    <h1>{area} 開催日ごとの結果</h1>
+    <p>{md(first)}から{md(last)}までの{area}{groups[0].days}開催日に、ONE DAY の作り方をそのまま当てはめた結果です。レースは{market === 'jra' && 'その日の全競馬場から'}おまかせの3つ、予算は{yen(record.budget)}円。払戻は確定した払戻金で計算し、取消の馬を含む買い目は除いています。ONE DAY の代金は購入額に含みません。</p>
     <div class="odc-scroll"><table>
       <thead><tr><th>買い方</th><th>的中した日</th><th>1日の的中</th><th>払戻が購入額を上回った日</th><th>1日の払戻（中央の値）</th><th>上位25%の日</th><th>最高</th><th>購入額の合計</th><th>払戻の合計</th></tr></thead>
       <tbody>{groups.map((g) => <tr><th>{g.label}</th><td>{g.hitDays}日 / {g.days}日</td><td>{g.perDay}本</td><td>{g.plus}日</td><td>{yen(g.mid)}円</td><td>{yen(g.high)}円以上</td><td>{yen(g.max)}円</td><td>{yen(g.stake)}円</td><td>{yen(g.ret)}円</td></tr>)}</tbody>
@@ -36,7 +40,7 @@ const first = groups[0].rows.at(-1)[0]; const last = groups[0].rows[0][0];
   </div>
 </BaseLayout>
 <style>
-  .odc { max-width: 960px; padding-top: 28px; padding-bottom: 56px; line-height: 1.8; } .odc h1 { font-size: 1.7rem; }
+  .odc { max-width: 960px; padding-top: 28px; padding-bottom: 56px; line-height: 1.8; } .odc h1 { font-size: 1.7rem; margin-top: 24px; }
   .odc-scroll { overflow-x: auto; margin: 16px 0; } table { border-collapse: collapse; width: 100%; background: #fff; font-variant-numeric: tabular-nums; } th, td { border-bottom: 1px solid #dbe2ef; padding: 10px 12px; text-align: right; white-space: nowrap; font-size: .92rem; } th:first-child, td:first-child { text-align: left; } thead th { background: #f3f6fc; }
   summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
 </style>

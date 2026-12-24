@@ -3,7 +3,9 @@
 const { report } = Astro.props;
 const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 const [, m, d] = report.date.split('-').map(Number);
-const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.startTime}`, ...r.groups.flatMap((g) => g.bets.map((b) => `${g.label} ${b.horses.join(g.sep)} ${yen(b.yen)}円`))].join('\n')).join('\n\n');
+/** 中央は場をまたぐので、レースごとに場名を付ける。 */
+const full = (r) => `${r.place ?? report.venueName}${r.number}R`; const short = (r) => r.label ?? `${r.number}R`; const anchor = (r) => r.id ?? r.number;
+const copyText = report.races.map((r) => [`${full(r)} ${r.startTime}`, ...r.groups.flatMap((g) => g.bets.map((b) => `${g.label} ${b.horses.join(g.sep)} ${yen(b.yen)}円`))].join('\n')).join('\n\n');
 ---
 <article class="odr">
   <header class="odr-head">
@@ -13,7 +15,7 @@ const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.s
       <div><dt>買い方</dt><dd>{report.styleLabel}</dd></div>
       <div><dt>1日の予算</dt><dd>{yen(report.budget)}円</dd></div>
       <div><dt>券種</dt><dd>{report.tickets.join('・')}</dd></div>
-      <div><dt>対象</dt><dd>{report.races.map((r) => `${r.number}R`).join('・')}</dd></div>
+      <div><dt>対象</dt><dd>{report.races.map(short).join('・')}</dd></div>
     </dl>
   </header>
 
@@ -21,7 +23,7 @@ const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.s
     <h2 id="odr-day-h">今日の流れ</h2>
     <ol>
       {report.races.map((r) => (
-        <li><a href={`#r${r.number}`}><time>{r.startTime}</time><b>{r.number}R</b><span class="odr-key">{r.key.map((k) => k.name).slice(0, 2).join('・')}が中心</span><span class="odr-yen">{yen(r.yen)}円</span></a></li>
+        <li><a href={`#r${anchor(r)}`}><time>{r.startTime}</time><b>{short(r)}</b><span class="odr-key">{r.key.map((k) => k.name).slice(0, 2).join('・')}が中心</span><span class="odr-yen">{yen(r.yen)}円</span></a></li>
       ))}
     </ol>
     <p class="odr-total"><span>購入額の合計</span><b>{yen(report.yen)}円</b></p>
@@ -29,9 +31,9 @@ const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.s
   </section>
 
   {report.races.map((r) => (
-    <section class="odr-race" id={`r${r.number}`} aria-labelledby={`h${r.number}`}>
+    <section class="odr-race" id={`r${anchor(r)}`} aria-labelledby={`h${anchor(r)}`}>
       <div class="odr-race-head">
-        <h2 id={`h${r.number}`}>{report.venueName}{r.number}R <small>{r.name}</small></h2>
+        <h2 id={`h${anchor(r)}`}>{full(r)} <small>{r.name}</small></h2>
         <p>{r.startTime}発走 / {r.distance}m / {r.field}頭{r.pace && ` / ${r.pace}`}</p>
       </div>
       <p class="odr-reason">{r.reason}{r.build}</p>
@@ -83,7 +85,7 @@ const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.s
   .odr-day, .odr-race { background: #fff; border: 1px solid #dbe2ef; border-radius: 14px; padding: 24px; margin-top: 20px; }
   .odr h2 { font-size: 1.3rem; margin: 0 0 12px; }
   .odr-day ol { list-style: none; padding: 0; margin: 0; }
-  .odr-day a { display: grid; grid-template-columns: 56px 48px 1fr auto; gap: 8px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #e8edf6; color: inherit; text-decoration: none; }
+  .odr-day a { display: grid; grid-template-columns: 56px minmax(48px, auto) 1fr auto; gap: 8px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #e8edf6; color: inherit; text-decoration: none; }
   .odr-key { color: #4a5568; font-size: .92rem; } .odr-yen { font-variant-numeric: tabular-nums; font-weight: 700; }
   .odr-total { display: flex; justify-content: space-between; margin: 14px 0; font-size: 1.05rem; } .odr-total b { font-size: 1.3rem; }
   .odr-copy { width: 100%; min-height: 48px; border: 1px solid #1f3b7a; border-radius: 10px; background: #fff; color: #1f3b7a; font-weight: 700; font-size: 1rem; cursor: pointer; }
@@ -104,7 +106,7 @@ const copyText = report.races.map((r) => [`${report.venueName}${r.number}R ${r.s
   @media (max-width: 600px) {
     .odr-cond { grid-template-columns: 1fr 1fr; } .odr-day, .odr-race { padding: 20px 16px; }
     .odr-horses li { grid-template-columns: 34px 1fr; } .odr-h-prob { grid-column: 2; display: flex; gap: 18px; }
-    .odr-day a { grid-template-columns: 48px 40px 1fr auto; }
+    .odr-day a { grid-template-columns: 48px minmax(40px, auto) 1fr auto; }
   }
   @media print { .odr-copy { display: none; } .odr-race { break-before: page; } }
 </style>

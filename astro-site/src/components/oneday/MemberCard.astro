@@ -1,22 +1,25 @@
 ---
 /** 有料会員だけに出す ONE DAY の案内。正本: docs/ONEDAY.md §7
  *  🔴 サーバーで出し分ける。会員でなければ HTML に何も出さない。静的（prerender）ページには置かない。 */
-import record from '../../data/oneday/record.json';
+import { proofOf } from '../../lib/oneday/proofData.js';
 import { styleStats } from '../../lib/oneday/proof.js';
-import { ONEDAY } from '../../lib/oneday/product.js';
-interface Props { member: boolean; placement: string }
-const { member, placement } = Astro.props;
-const s = member ? styleStats(record, 'solid') : null;
+import { ONEDAY, MARKETS } from '../../lib/oneday/product.js';
+interface Props { member: boolean; placement: string; market?: 'nankan' | 'jra' }
+const { member, placement, market } = Astro.props;
+/** 予想ページではその区分だけ、マイページ・料金では南関と中央の両方。 */
+const list = member ? (market ? [market] : ['nankan', 'jra']).map((id) => ({ id, area: MARKETS[id].label, ...styleStats(proofOf(id).record, 'solid'), max: styleStats(proofOf(id).record, 'dream').top })) : [];
+const one = list.length === 1 ? list[0] : null;
+const yen = (n) => n.toLocaleString('ja-JP');
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 ---
-{s && (
+{list.length > 0 && (
   <aside class="odm" aria-label="会員限定のご案内">
     <div>
       <p class="odm-tag">有料会員限定</p>
-      <p class="odm-h">ONE DAY　{s.streak}開催日連続的中の組み立てで、あなた専用の1日プランを。</p>
-      <p class="odm-s">勝負する3レース、買い目、1点ごとの金額まで。1日{ONEDAY.priceYen.toLocaleString('ja-JP')}円・1開催日{ONEDAY.seatsPerDay}名（買い方「堅実」・{md(s.from)}〜{md(s.to)}の南関で検証）</p>
+      <p class="odm-h">ONE DAY　{list.map((x) => `${x.area}${x.streak}開催日`).join('・')}連続的中の組み立てで、あなた専用の1日プランを。</p>
+      <p class="odm-s">{one?.id === 'jra' ? '全競馬場から勝負する3レースを選び、' : '勝負する3レース、'}買い目、1点ごとの金額まで。1日の最高払戻は{list.map((x) => `${one ? '' : x.area}${yen(x.max.ret)}円`).join('・')}。1日{yen(ONEDAY.priceYen)}円・1開催日{!one && '各'}{ONEDAY.seatsPerDay}名（連続的中は買い方「堅実」、最高払戻は「高配当」・予算3万円・{list.map((x) => `${x.area}${md(x.from)}〜${md(x.to)}`).join('、')}で検証）</p>
     </div>
-    <a href="/oneday" data-ki-placement={`oneday_${placement}`}>今日のプランを見る</a>
+    <div class="odm-go">{list.map((x) => <a href={`/oneday?m=${x.id}`} data-ki-placement={`oneday_${placement}_${x.id}`}>{one ? '' : `${x.area}の`}プランを見る</a>)}</div>
   </aside>
 )}
 <style>
@@ -25,6 +28,7 @@ const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
   .odm .odm-tag { font-size: .78rem; font-weight: 700; color: #b9cdf5; }
   .odm .odm-h { margin: 4px 0 6px; font-size: 1.08rem; font-weight: 700; line-height: 1.6; }
   .odm .odm-s { font-size: .84rem; line-height: 1.7; color: #d5def2; }
-  .odm a { flex: none; padding: 12px 20px; border-radius: 8px; background: #d8443e; color: #fff; font-weight: 700; text-decoration: none; }
-  @media (max-width: 640px) { .odm { flex-direction: column; align-items: stretch; padding: 18px; } .odm a { text-align: center; } }
+  .odm-go { flex: none; display: grid; gap: 8px; }
+  .odm a { text-align: center; padding: 12px 20px; border-radius: 8px; background: #d8443e; color: #fff; font-weight: 700; text-decoration: none; }
+  @media (max-width: 640px) { .odm { flex-direction: column; align-items: stretch; padding: 18px; } }
 </style>

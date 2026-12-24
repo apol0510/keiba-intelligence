@@ -5,7 +5,7 @@
  * 🔴 会員の tier・通常版の商品（plans.js）とは独立。購入しても会員の権限は変わらない。
  * 🔴 購入の記録と残席の正本は Stripe の Checkout Session（metadata）。DB を持たない。
  */
-import { STYLES, TICKETS, BUDGETS, RACE_COUNT } from './engine.js';
+import { STYLES, TICKETS, BUDGETS, RACE_COUNT, raceKey } from './engine.js';
 
 export const ONEDAY = Object.freeze({
   id: 'ki_oneday',
@@ -14,6 +14,14 @@ export const ONEDAY = Object.freeze({
   priceYen: 29800,
   seatsPerDay: 3,
 });
+/** 南関版と中央版（MKD-0216: どちらも 29,800 円・各 3 名・有料会員限定）。残席は開催日の slug ごとに数えるので、同じ日でも別々に 3 名。 */
+export const MARKETS = Object.freeze({
+  nankan: { id: 'nankan', label: '南関' },
+  jra: { id: 'jra', label: '中央' },
+});
+export const isMarket = (m) => typeof m === 'string' && Object.hasOwn(MARKETS, m);
+/** slug は南関 `YYYY-MM-DD-<場>`、中央 `YYYY-MM-DD-jra`（全場で 1 つ）。 */
+export const marketOf = (slug) => (/-jra$/.test(slug || '') ? 'jra' : 'nankan');
 export const SALES_ENV = 'ONEDAY_MEMBER_SALES_ENABLED';
 /** 決済画面の有効時間（Stripe の最短 30 分＋余裕）。 */
 export const CHECKOUT_MINUTES = 31;
@@ -55,9 +63,9 @@ export function salesMode({ secretKey = '', enabled = false, preview = false } =
   return enabled && secretKey && !isTestKey ? 'live' : 'closed';
 }
 
-/** 基準時刻。確認用では、開催が終わった後も画面を見られるよう「その開催日の 10:00」にする。 */
+/** 基準時刻。確認用では、開催が終わった後も画面を見られるよう「その開催日の 8:00」にする。 */
 export function saleClock({ mode, raceDate, nowMs }) {
-  return mode === 'test' ? Date.parse(`${raceDate}T10:00:00+09:00`) : nowMs;
+  return mode === 'test' ? Date.parse(`${raceDate}T08:00:00+09:00`) : nowMs;
 }
 
 /** 今日の開催を、いま販売できるか。 */
@@ -80,7 +88,7 @@ export function parseOrder(body, races) {
   const raceNumbers = [...new Set((Array.isArray(b.races) ? b.races : []).map(Number))].sort((x, y) => x - y);
   if (!style || !budget) return null;
   if (tickets.some((t) => !Object.hasOwn(TICKETS, t))) return null;
-  const known = new Set((races || []).map((r) => r.raceInfo.raceNumber));
+  const known = new Set((races || []).map(raceKey));
   if (raceNumbers.length && (raceNumbers.length !== RACE_COUNT || raceNumbers.some((n) => !known.has(n)))) return null;
   return { style, budget, tickets, raceNumbers };
 }

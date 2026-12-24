@@ -5,7 +5,7 @@
  * 🔴 金額・販売時間・残席はサーバーで決める。mode は payment（自動更新なし）。
  * 🔴 `ki_plan` / `ki_email` を付けない（webhook の会員付与に入らない＝通常版の権限に触れない）。
  */
-import { ONEDAY, CHECKOUT_MINUTES, saleState, saleClock, parseOrder, toMetadata, seatHolders, listRecentSessions } from './product.js';
+import { ONEDAY, CHECKOUT_MINUTES, saleState, saleClock, parseOrder, toMetadata, marketOf, seatHolders, listRecentSessions } from './product.js';
 import { STYLES } from './engine.js';
 
 export async function createOnedayCheckout({ stripe, day, body, mode, nowMs, base }) {
@@ -28,7 +28,7 @@ export async function createOnedayCheckout({ stripe, day, body, mode, nowMs, bas
     expires_at: Math.floor(nowMs / 1000) + CHECKOUT_MINUTES * 60,
     metadata, payment_intent_data: { metadata, description: `${ONEDAY.fullName} ${day.date}` },
     success_url: `${base}/oneday/report?sid={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${base}/oneday?checkout=cancelled#order`,
+    cancel_url: `${base}/oneday?m=${marketOf(day.slug)}&checkout=cancelled#order`,
   });
   // 同時に申し込まれたときの売り越し防止: 作った後に並び順で確かめ、枠の外なら閉じる
   const holders = seatHolders(await listRecentSessions(stripe, nowMs), day.slug, nowMs);
