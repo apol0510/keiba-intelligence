@@ -1,0 +1,16 @@
+---
+/** 南関 / 中央の切り替え（リンク）。 */
+import { MARKETS } from '../../lib/oneday/product.js';
+interface Props { market: string; path: string; notes?: Record<string, string>; dark?: boolean }
+const { market, path, notes = {}, dark = false } = Astro.props;
+---
+<nav class:list={['odt', dark && 'odt-d']} aria-label="開催の区分">
+  {Object.values(MARKETS).map((x) => <a href={`${path}?m=${x.id}`} aria-current={x.id === market ? 'page' : undefined}><b>{x.label}</b>{notes[x.id] && <small>{notes[x.id]}</small>}</a>)}
+</nav>
+<style>
+  .odt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 520px; }
+  .odt a { display: grid; align-content: center; min-height: 48px; padding: 8px 18px; border: 1.5px solid #1f3b7a; border-radius: 10px; background: #fff; color: #1f3b7a; text-decoration: none; line-height: 1.5; }
+  .odt small { font-size: .82rem; } .odt a[aria-current] { background: #1f3b7a; color: #fff; }
+  .odt-d a { background: transparent; border-color: #6f86bd; color: #dfe7f8; } .odt-d a[aria-current] { background: #fff; border-color: #fff; color: #14213d; }
+  .odt a:focus-visible { outline: 3px solid #7fa4f5; outline-offset: 2px; }
+</style>

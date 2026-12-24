@@ -11,6 +11,8 @@
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import KeibaOwnerCard from '../../../components/KeibaOwnerCard.astro';
+import MemberCard from '../../../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../../../lib/oneday/access.js';
 import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
 import PremiumViewEvent from '../../../components/PremiumViewEvent.astro';
@@ -41,6 +43,7 @@ const description = '中央競馬（JRA）全10場の全レース馬柱・過去
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
+    <MemberCard member={!memberRedirect(view)} placement="premium_jra" market="jra" />
     <PremiumViewEvent board="jra" />
     <RaceDayBoard day={day} view={view} category="jra" />
     <KeibaOwnerCard placement="premium-jra" />

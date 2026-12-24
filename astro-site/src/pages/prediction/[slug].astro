@@ -48,7 +48,7 @@ const description = `${venueNames || '南関東'}${day.date || ''}の全レー�
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
-    <MemberCard member={!memberRedirect(view)} placement="premium_day" />
+    <MemberCard member={!memberRedirect(view)} placement="premium_day" market="nankan" />
     <PremiumViewEvent board="nankan_day" />
     <RaceDayBoard day={day} view={view} category="nankan" />
     <p class="pp-back"><a href="/prediction/nankan">← 最新の南関予想へ</a></p>

@@ -12,6 +12,8 @@
  */
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MemberCard from '../../../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../../../lib/oneday/access.js';
 import RaceDayBoard from '../../../components/newspaper/RaceDayBoard.astro';
 import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
 import { loadJraRaceDay } from '../../../lib/prediction/loadRaceDay.js';
@@ -38,6 +40,7 @@ const description = `中央競馬（JRA）の今日の全レースをAIが予想
 <BaseLayout title={title} description={description}>
   <div class="container prediction-page">
     <TierRibbon view={view} />
+    <MemberCard member={!memberRedirect(view)} placement="free_jra" market="jra" />
     <YouTubeLatest placement="free-jra" />
     <RaceDayBoard day={day} view={view} category="jra" />
     <VenueHubLinks category="jra" venueNames={day.venues.map((v) => v.venueName)} />

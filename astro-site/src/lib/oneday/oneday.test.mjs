@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildPlan, allocate, winProbabilities, ticketCandidates, STYLES, BUDGETS } from './engine.js';
+import { buildPlan, allocate, winProbabilities, ticketCandidates, raceKey, STYLES, BUDGETS } from './engine.js';
 import * as P from './product.js';
 import { buildReport } from './report.js';
 import { createOnedayCheckout } from './checkout.js';
@@ -90,9 +90,10 @@ test('メール: 支払い済みだけ・失敗は例外（Stripe が再送す�
 });
 
 test('案内ページの実績は record.json と一致し、事例は払戻額の上位 3 日', async () => {
-  const { styleStats, buildPreview, PREVIEW_DAY } = await import('./proof.js');
+  const { styleStats, buildPreview, PREVIEW_DAYS } = await import('./proof.js'); const { dayBySlug } = await import('./raceDay.js');
   const read = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url)));
-  const rec = read('oneday/record.json');
+  for (const [market, dir] of [['nankan', 'oneday'], ['jra', 'oneday/jra']]) {
+  const rec = read(`${dir}/record.json`);
   for (const [id, rows] of Object.entries(rec.styles)) {
     const s = styleStats(rec, id); const pays = rows.map((r) => r[5]).sort((a, b) => b - a);
     assert.equal(s.top.ret, pays[0]); assert.deepEqual(rec.best[id].map((x) => x.ret), pays.slice(0, 3));
@@ -100,7 +101,8 @@ test('案内ページの実績は record.json と一致し、事例は払戻額�
   }
   // 販売ページの見出し「N 開催日連続的中」が成り立つこと（崩れたら文言を直す）
   assert.equal(styleStats(rec, 'solid').streak, rec.styles.solid.length);
-  assert.deepEqual(buildPreview({ date: PREVIEW_DAY.date, venueName: '浦和', races: read(`predictions/${PREVIEW_DAY.slug}.json`).predictions }), read('oneday/preview.json'));
+  assert.deepEqual(buildPreview(dayBySlug(PREVIEW_DAYS[market].slug)), read(`${dir}/preview.json`));
+  }
 });
 test('受付終了は、3 レース選べる最後の時刻と一致する', () => {
   const c = P.closesAtMs(day.date, day.races);
@@ -134,8 +136,33 @@ test('非公開: ONE DAY の全ページは入場の判定を通し、公開の�
   const api = read('src/pages/oneday/checkout.js');
   assert.ok(api.indexOf('await onedayGate(context)') < api.indexOf('await request.json()'));
   for (const f of ['src/pages/tokushoho.astro', 'src/pages/index.astro', 'src/pages/sitemap.xml.js', 'netlify.toml', 'src/layouts/BaseLayout.astro']) assert.doesNotMatch(read(f), /one ?day/i, f);
-  for (const f of ['mypage', 'pricing', 'prediction/nankan/index', 'prediction/[slug]', 'free-prediction/nankan/index']) {
+  for (const f of ['mypage', 'pricing', 'prediction/nankan/index', 'prediction/[slug]', 'free-prediction/nankan/index', 'prediction/jra/index', 'free-prediction/jra/index']) {
     const s = read(`src/pages/${f}.astro`);
     assert.match(s, /export const prerender = false/, f); assert.match(s, /<MemberCard member=\{!memberRedirect\((view|ent)\)\}/, f);
   }
+});
+
+test('中央: 全場のレースを一意の番号で扱い、同じレース番号でも場を取り違えない', async () => {
+  const { jraShape, dayBySlug, raceDayFor } = await import('./raceDay.js');
+  const src = { date: D, venues: ['中山', '阪神'].map((venueName, i) => ({ venueName, featureScores: { v: venueName }, data: { predictions: races.map((r) => ({ ...r, horses: r.horses.map((h) => ({ ...h, horseName: `${venueName}${h.horseNumber}`, pt: h.pt + (i ? h.horseNumber : 0) })) })) } })) };
+  const j = jraShape(src); assert.equal(j.slug, `${D}-jra`); assert.equal(j.races.length, 24); assert.equal(new Set(j.races.map(raceKey)).size, 24);
+  assert.equal(src.venues[0].data.predictions[0].raceInfo.key, undefined); // 元のデータを書き換えない
+  assert.deepEqual(j.featuresOf(j.races[12]), { v: '阪神' });
+  const o = P.parseOrder({ ...order, races: [911, 611, 901] }, j.races); assert.deepEqual(o.raceNumbers, [611, 901, 911]);
+  assert.equal(P.parseOrder({ ...order, races: [1, 2, 3] }, j.races), null);
+  const got = P.fromMetadata(P.toMetadata(o, { slug: j.slug, atMs: at('08:00') })); assert.deepEqual(got.order, o);
+  const r = buildReport(j, got, text);
+  assert.deepEqual(r.races.map((x) => [x.place, x.number]), [['阪神', 1], ['中山', 11], ['阪神', 11]]); assert.deepEqual(r.races.map((x) => x.label), ['阪神1R', '中山11R', '阪神11R']);
+  for (const x of r.races) assert.ok(x.horses.every((h) => h.name.startsWith(x.place))); assert.equal(r.yen, 30000);
+  assert.equal(jraShape({ date: D, venues: [] }), null);
+  // 実データ: 今日の開催日を、後の日付のデータがあっても選ぶ
+  const past = Date.parse('2026-12-19T09:00:00+09:00'); assert.equal(raceDayFor('jra', past).date, '2026-12-19'); assert.equal(raceDayFor('nankan', Date.parse('2026-12-22T09:00:00+09:00')).slug, '2026-12-22-urawa');
+  assert.equal(dayBySlug('2026-12-20-jra').races.length, 36); assert.equal(dayBySlug('2026-12-21-jra'), null);
+});
+test('残席は南関と中央で別々に 3 名・価格は同じ', async () => {
+  const j = { ...day, slug: `${D}-jra`, venueName: '中央' }; const s = fakeStripe([paid(1), paid(2), paid(3)]);
+  const r = await createOnedayCheckout({ stripe: s, day: j, body: order, mode: 'live', nowMs: at('09:00'), base: 'https://x.test' });
+  assert.equal(r.status, 200); assert.equal(s.created[0].line_items[0].price_data.unit_amount, 29800); assert.match(s.created[0].line_items[0].price_data.product_data.name, /中央/); assert.match(s.created[0].cancel_url, /m=jra/);
+  const full = fakeStripe([1, 2, 3].map((n) => paid(n, j.slug))); assert.equal((await createOnedayCheckout({ stripe: full, day: j, body: order, mode: 'live', nowMs: at('09:00'), base: '' })).error, 'sold_out');
+  assert.equal(P.marketOf(j.slug), 'jra'); assert.equal(P.marketOf(day.slug), 'nankan'); assert.equal(P.isMarket('constructor'), false);
 });
