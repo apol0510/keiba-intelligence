@@ -1,0 +1,29 @@
+---
+/** 見本レポート（終わった開催日を固定の条件で作ったもの）。正本: docs/ONEDAY.md §3 */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OnedayReport from '../../components/oneday/OnedayReport.astro';
+import OnedayTabs from '../../components/oneday/OnedayTabs.astro';
+import { proofOf } from '../../lib/oneday/proofData.js';
+import { MARKETS, isMarket } from '../../lib/oneday/product.js';
+import { onedayGate } from '../../lib/oneday/access.js';
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const away = await onedayGate(Astro); if (away) return Astro.redirect(away, 302);
+const asked = Astro.url.searchParams.get('m'); const market = isMarket(asked) ? asked : 'nankan'; const { sample: report } = proofOf(market);
+const [, m, d] = report.date.split('-').map(Number);
+---
+<BaseLayout title="ONE DAY 見本レポート" description="1日限定の専用プラン ONE DAY の見本レポート。買い目と金額、レースの見立て、全頭の評価をご覧いただけます。">
+  <div class="container ods">
+    <div class="ods-tabs"><OnedayTabs market={market} path="/oneday/sample" /></div>
+    <p class="ods-note"><span>見本レポート（{m}月{d}日 {report.venueName}・{report.styleLabel}・予算{report.budget / 10000}万円）</span><a href={`/oneday?m=${market}`}>ONE DAY のご案内へ</a></p>
+    <OnedayReport report={report} />
+    <a class="ods-cta" href={`/oneday?m=${market}#order`} data-ki-placement="oneday_sample">今日のプランを申し込む</a>
+  </div>
+</BaseLayout>
+<style>
+  .ods { padding-top: 24px; padding-bottom: 48px; }
+  .ods-tabs { max-width: 760px; margin: 0 auto 14px; }
+  .ods-note { max-width: 760px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .92rem; }
+  .ods-cta { display: block; max-width: 420px; margin: 28px auto 0; text-align: center; background: #1f3b7a; color: #fff; font-weight: 700; padding: 16px; border-radius: 10px; text-decoration: none; }
+</style>

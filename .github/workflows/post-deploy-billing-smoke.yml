@@ -40,12 +40,12 @@ jobs:
       - name: Wait for the production deploy
         run: |
           F="$BASE/.netlify/functions/stripe-subscription"
-          # 🔴 新しい版の目印: 廃止した resume は「未ログインでも 400 invalid_action」になる
-          #    （旧版は 401 login_required を返すので、反映前と区別できる）
+          # 🔴 新しい版の目印: 退会の理由（reason・2026-12-23）は未ログインで 401 になる
+          #    （旧版は知らない action なので 400 invalid_action を返し、反映前と区別できる）
           for i in $(seq 1 30); do
-            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"action":"resume"}' "$F" || true)
+            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"action":"reason","reason":"price"}' "$F" || true)
             echo "attempt $i: $code"
-            [ "$code" = "400" ] && exit 0
+            [ "$code" = "401" ] && exit 0
             sleep 30
           done
           echo "::error::stripe-subscription が 15 分以内に本番へ反映されなかった"
@@ -72,6 +72,7 @@ jobs:
           chk "subscription 不明な action"        400 invalid_action -X POST -H "$J" -d '{"action":"cancel"}' "$F"
           chk "resume は廃止（予約取り消しなし）"  400 invalid_action -X POST -H "$J" -d '{"action":"resume"}' "$F"
           chk "withdraw（未ログイン）"            401 login_required -X POST -H "$J" -d '{"action":"withdraw","confirm":true}' "$F"
+          chk "退会の理由（未ログイン）"          401 login_required -X POST -H "$J" -d '{"action":"reason","reason":"price"}' "$F"
           chk "portal（未ログイン）"              401 login_required -X POST "$BASE/.netlify/functions/stripe-portal"
           chk "/mypage"                           200 ""             "$BASE/mypage"
           chk "/"                                 200 ""             "$BASE/"

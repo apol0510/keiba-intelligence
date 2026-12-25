@@ -119,7 +119,7 @@ test('register.astro: 再送は本人が押したときだけ・既存の send-m
   const src = read('src/pages/register.astro');
   assert.match(src, /resendBtn\?\.addEventListener\('click'/);
   assert.match(src, /fetch\('\/\.netlify\/functions\/send-magic-link'/);
-  assert.match(src, /body: JSON\.stringify\(\{ email: sentEmail, source: SIGNUP_SOURCE \}\)/);
+  assert.match(src, /body: JSON\.stringify\(\{ email: sentEmail, source: SIGNUP_SOURCE, \.\.\.\(returnTo \? \{ next: returnTo \} : \{\}\) \}\)/);
   // 自動で再送しない（setTimeout / setInterval から fetch しない）
   assert.equal(/set(Timeout|Interval)\([^)]*fetch/s.test(src), false);
   // 送った直後と押した直後に待ち時間を入れる
@@ -136,7 +136,7 @@ test('verify.astro: ki_login_verify_result に source を固定値で付ける',
 
 test('register-free / send-magic-link: src=signup は固定値だけをリンクへ足す', () => {
   const reg = read('netlify/functions/register-free.js');
-  assert.match(reg, /\+ intentQuery\(intent\) \+ signupSourceQuery\('signup'\);/);
+  assert.match(reg, /\+ \(intentQuery\(intent\) \|\| returnToQuery\(next\)\) \+ signupSourceQuery\('signup'\);/);
   const login = read('netlify/functions/send-magic-link.js');
   assert.match(login, /\+ signupSourceQuery\(source\);/);
 });

@@ -88,8 +88,16 @@
 
 ### 3.4 計測（GA4・PII なし）
 
-`ki_withdraw_open` / `ki_withdraw_back` / `ki_withdraw_confirm` / `ki_withdraw_result{result}` / `ki_portal_open` / `ki_subscription_state{state}`。
+`ki_withdraw_open` / `ki_withdraw_back` / `ki_withdraw_confirm` / `ki_withdraw_result{result}` / `ki_withdraw_reason{result}` / `ki_portal_open` / `ki_subscription_state{state}`。
 `ki_resume_click` / `ki_resume_result` は廃止。
+
+### 3.5 退会の理由（2026-12-23・KAO abc5c0f2）
+
+- 退会が確定したあとの完了画面（`/mypage?withdrawn=1`）にだけ「よろしければ理由を教えてください」と選択肢 5 つを出す。1 回押すと送って終わる。
+  押さなくても退会は済んでいる。確認画面では聞かない（退会の手数・即時退会・退会後の会員権利は変えない）。引き止め・値引きを出さない。
+- 送信: `stripe-subscription { action: "reason", reason }`。セッションの email で、マイページから退会した契約があることを確かめてから残す。Stripe・会員状態・Cookie には書かない。
+- 保存: Netlify Blobs `ki-withdrawal-reasons` に、選んだ項目・日付・加入からの日数の区分だけ。キーは 1 つの退会を 2 回数えないための一方向の値で、メールアドレス・契約 ID は残さない。
+- 集計と判定: `docs/measurements/WITHDRAWAL_REASON_2026_12.md`。
 
 ---
 
@@ -138,7 +146,8 @@
 
 | ファイル | 役割 |
 |---|---|
-| `netlify/functions/stripe-subscription.js` | `status` / `withdraw`（`resume` は廃止 → 400） |
+| `netlify/functions/stripe-subscription.js` | `status` / `withdraw` / `reason`（`resume` は廃止 → 400） |
+| `src/lib/billing/withdrawalReason.js` | 退会の理由の選択肢・記録・集計 |
 | `src/lib/billing/subscriptionState.js` | 表示用の要約・退会対象の決定・即時終了のパラメータ |
 | `src/lib/auth/revocation.js` | 退会記録 |
 | `src/lib/auth/entitlement.js` | `applyRevocation` / `checkedEntitlementFromAstro` |
@@ -158,7 +167,7 @@
 
 | 項目 | 方法 |
 |---|---|
-| 本番反映後の外形確認 | `.github/workflows/post-deploy-billing-smoke.yml`（main への push で自動。`resume` が 400 になることで新版の反映を判定） |
+| 本番反映後の外形確認 | `.github/workflows/post-deploy-billing-smoke.yml`（main への push で自動。未ログインの `reason` が 401 になることで新版の反映を判定） |
 | KI 管理のポータル構成 | 最初のポータル起動時に関数が作る（以後は再利用・自己修復） |
 | アカウント既定のポータル構成 | 解約（`subscription_cancel`）を無効にする。カード変更・請求履歴は変えない。✅ **2026-10-07 実施**（Stripe ダッシュボード → 設定 → Billing → カスタマーポータル → キャンセル を OFF・保存。再読み込みでプレビューから「サブスクをキャンセル」が消えたことを確認）。ノーコードのログインリンクは無効のまま |
 | 顧客向け Billing メール | 変更しない（現状維持） |

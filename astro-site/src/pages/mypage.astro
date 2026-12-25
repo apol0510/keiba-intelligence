@@ -12,6 +12,8 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MemberCard from '../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../lib/oneday/access.js';
 import KeibaOwnerCard from '../components/KeibaOwnerCard.astro';
 import { checkedEntitlementFromAstro } from '../lib/auth/entitlement.js';
 import { TIER, tierAtLeast } from '../lib/auth/tiers.js';
@@ -24,6 +26,7 @@ import { POINT_RULES } from '../lib/points/ledger.js';
 import { MONTHLY_LIST_PRICE_YEN } from '../lib/billing/plans.js';
 import { readContractFields } from '../lib/billing/contractFields.js';
 import { contractState, contractEndedNotice } from '../lib/billing/contractState.js';
+import { WITHDRAWAL_REASONS } from '../lib/billing/withdrawalReason.js';
 
 export const prerender = false;
 
@@ -300,9 +303,24 @@ const expiresLabel = ent.expiresAtMs
             </p>
           )}
 
+          {/* 退会の理由（docs/WITHDRAWAL_2026_10.md §3.5）。退会は済んでいる。引き止め・値引きは出さない */}
+          {justWithdrawn && (
+            <div class="mp-reason" id="mp-reason" role="group" aria-labelledby="mp-reason-title">
+              <p class="mp-reason-title" id="mp-reason-title">よろしければ理由を教えてください</p>
+              <div class="mp-reason-list">
+                {WITHDRAWAL_REASONS.map((r) => (
+                  <button class="mp-btn mp-btn-ghost" type="button" data-reason={r.id}>{r.label}</button>
+                ))}
+              </div>
+              <p class="mp-reason-msg" id="mp-reason-msg" role="status"></p>
+            </div>
+          )}
+
           <p class="mp-syncing" id="mp-syncing" hidden>
             お支払いを確認しています。数秒お待ちください…
           </p>
+
+          <MemberCard member={!memberRedirect(ent)} placement="mypage" />
 
           <!-- プラン -->
           <div class={`mp-status ${isPaid ? 'is-paid' : ''}`}>
@@ -852,6 +870,32 @@ const expiresLabel = ent.expiresAtMs
       wSubmit.textContent = '退会を確定する';
     });
 
+    /* 退会の理由（1 回押すだけ）。🔴 送れなくても退会は済んでいる */
+    const rBox = document.getElementById('mp-reason');
+    const rButtons = rBox ? [...rBox.querySelectorAll('button[data-reason]')] : [];
+    const rMsg = document.getElementById('mp-reason-msg');
+    rButtons.forEach((btn) => btn.addEventListener('click', async () => {
+      const reason = btn.dataset.reason;
+      rButtons.forEach((b) => { b.disabled = true; });
+      if (rMsg) rMsg.textContent = '';
+      try {
+        const res = await fetch('/.netlify/functions/stripe-subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ action: 'reason', reason }),
+        });
+        if (!res.ok) throw new Error('unavailable');
+        track('ki_withdraw_reason', { result: reason, method: reason });
+        rBox.querySelector('.mp-reason-list').hidden = true;
+        document.getElementById('mp-reason-title').hidden = true;
+        if (rMsg) rMsg.textContent = 'ありがとうございました。';
+      } catch {
+        rButtons.forEach((b) => { b.disabled = false; });
+        if (rMsg) rMsg.textContent = '送信できませんでした。もう一度押してください。';
+      }
+    }));
+
     /** お支払い管理ページ（Portal）を開く。お支払い節のボタンと「カードを更新する」で共用。 */
     const bindPortal = (btn, msg, source) => {
       if (!btn) return;
@@ -1340,6 +1384,12 @@ const expiresLabel = ent.expiresAtMs
     font-size: 0.88rem;
     line-height: 1.7;
   }
+  .mp-reason { margin: 0 0 16px; }
+  .mp-reason-title { margin: 0 0 10px; font-size: 0.88rem; font-weight: 700; }
+  .mp-reason-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mp-reason-list[hidden] { display: none; }
+  .mp-reason-msg { margin: 0; font-size: 0.88rem; }
+  .mp-reason-msg:empty { display: none; }
   .mp-billing-msg {
     margin: 12px 0 0;
     padding: 10px 12px;

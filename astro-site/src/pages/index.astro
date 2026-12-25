@@ -11,6 +11,7 @@
  *   - 価格をトップに書かない（金額の正本は Stripe。docs/RENEWAL_2026_08.md §6.1）。
  */
 
+import { AI_INDEX_PATH } from '../lib/seo/aiIndex.js';
 import { buildAboutJsonLd, renderJsonLd, SERVICE_TIERS } from '../lib/seo/serviceScope.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SeasonalRaceEntry from '../components/SeasonalRaceEntry.astro';
@@ -63,7 +64,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
 ---
 
 <BaseLayout
-  title="競馬AI予想【無料】中央競馬・南関競馬の全レース"
+  title="競馬AI予想【無料】中央競馬・南関東競馬の全レース"
   description="中央競馬（JRA全10場）と南関東4場の全レースをAIが予想。馬柱・過去走・AI短評・展開予想を登録なしで毎日無料公開。無料会員は印も、月額プレミアムはAI指数と馬単の買い目も見られます。"
 >
   <!-- 運営者・サイトの構造化データ（/about と同じ単一源・lib/seo/serviceScope.js） -->
@@ -91,6 +92,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
     <div class="container">
       <div class="hero-content">
         <h1 class="hero-title fade-in">
+          <span class="hero-title-lead">中央競馬・南関東競馬のAI予想</span>
           全レースの馬柱と短評を、<br>
           まず無料で。
         </h1>
@@ -269,7 +271,7 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
     <div class="container">
       <h2 class="section-title text-center">対応競馬場</h2>
       <p class="section-subtitle text-center">
-        南関東・中央競馬の両方に対応。全レースAI予想を提供
+        南関東・中央競馬の両方に対応。全レースを独自の<a href={AI_INDEX_PATH}>競馬AI指数</a>で評価した、AI予想を提供
       </p>
 
       <div class="grid grid-2" style="max-width: 900px; margin: 0 auto;">
@@ -446,6 +448,14 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+    }
+
+    /* 検索語の行（docs/measurements/SEARCH_HUBS_2026_12.md §7）。390px 幅で 1 行に収まる大きさ */
+    .hero-title-lead {
+      display: block;
+      font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+      font-weight: 700;
+      margin-bottom: var(--spacing-sm);
     }
 
     .hero-subtitle {

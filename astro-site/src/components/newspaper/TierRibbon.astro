@@ -8,7 +8,7 @@
  * 一目で分かるようにする。閉じている項目には次の一歩（登録 / プラン）を必ず添える。
  */
 
-import { loginHrefFor } from '../../lib/auth/returnTo.js';
+import { loginHrefFor, registerHrefFor } from '../../lib/auth/returnTo.js';
 
 interface Props {
   view: {
@@ -53,7 +53,7 @@ const items = paid
  *    帯で「何が開くか」を既に示しているので、登録ページではフォームから見せる（特典はスクロールで上に残る）。
  *    固定ヘッダーで隠れないよう global.scss の `scroll-padding-top` と組で使う。文言・特典・価格は不変。
  */
-const REGISTER_FORM_HREF = '/register#registerForm';
+const REGISTER_FORM_HREF = registerHrefFor(Astro.url.pathname, '#registerForm');
 
 const nextStep = !view?.showMarks
   ? { href: REGISTER_FORM_HREF, label: '無料会員に登録して印を見る', tone: 'free' }

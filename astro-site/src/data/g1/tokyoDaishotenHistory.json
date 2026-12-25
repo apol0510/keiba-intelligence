@@ -1,0 +1,72 @@
+{
+  "schema": "ki.g1.tokyoDaishotenHistory.v1",
+  "race": {
+    "name": "東京大賞典",
+    "venue": "大井",
+    "surface": "ダート",
+    "distance": 2000
+  },
+  "source": "JRA 公式の競走成績（src/data/horseHistories/jra・source=jra-official）",
+  "rows": [
+    {
+      "year": 2025,
+      "date": "2025-12-29",
+      "winner": "ディクテオン",
+      "second": "ミッキーファイト",
+      "winnerPopularity": null,
+      "jockey": null,
+      "time": null,
+      "trackCondition": "重",
+      "entryCount": 15,
+      "source": "jra-official"
+    },
+    {
+      "year": 2024,
+      "date": "2024-12-29",
+      "winner": "フォーエバーヤング",
+      "second": "ウィルソンテソーロ",
+      "winnerPopularity": null,
+      "jockey": null,
+      "time": null,
+      "trackCondition": "良",
+      "entryCount": 10,
+      "source": "jra-official"
+    },
+    {
+      "year": 2023,
+      "date": "2023-12-29",
+      "winner": "ウシュバテソーロ",
+      "second": "ウィルソンテソーロ",
+      "winnerPopularity": null,
+      "jockey": "川田 将雅",
+      "time": "2:07.3",
+      "trackCondition": "良",
+      "entryCount": 9,
+      "source": "jra-official"
+    },
+    {
+      "year": 2022,
+      "date": "2022-12-29",
+      "winner": "ウシュバテソーロ",
+      "second": "ノットゥルノ",
+      "winnerPopularity": null,
+      "jockey": "横山 和生",
+      "time": "2:05.0",
+      "trackCondition": "良",
+      "entryCount": 14,
+      "source": "jra-official"
+    },
+    {
+      "year": 2020,
+      "date": "2020-12-29",
+      "winner": "オメガパフューム",
+      "second": null,
+      "winnerPopularity": null,
+      "jockey": null,
+      "time": null,
+      "trackCondition": "良",
+      "entryCount": 16,
+      "source": "jra-official"
+    }
+  ]
+}

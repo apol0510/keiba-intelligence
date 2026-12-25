@@ -11,6 +11,14 @@ const crypto = require('crypto');
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
 
+/** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
+async function mirrorWrite(url, method, res) {
+  try {
+    const { mirrorFetchResponse } = await import('../../src/lib/ops/airtableMirror.js');
+    await mirrorFetchResponse(url, { method }, res);
+  } catch { /* 写せなくても本体は続ける */ }
+}
+
 // SendGrid APIでメール送信 (nankan-analytics方式: fetchを使用)
 async function sendEmail(to, subject, body) {
   const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
@@ -149,6 +157,7 @@ async function registerToAirtable(email) {
       },
       body: JSON.stringify(createPayload)
     });
+    await mirrorWrite(createUrl, 'POST', createResponse);
 
     if (!createResponse.ok) {
       const errorText = await createResponse.text();
@@ -209,6 +218,7 @@ async function saveAuthToken(email, token) {
       },
       body: JSON.stringify(createPayload)
     });
+    await mirrorWrite(createUrl, 'POST', response);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -227,7 +237,7 @@ async function saveAuthToken(email, token) {
 }
 
 // マジックリンク生成とメール送信
-async function sendMagicLink(email, intent) {
+async function sendMagicLink(email, intent, next) {
   // 🔴 ログイン用 token は暗号論的乱数で作る（registry 7a7522ac。従来は Math.random で推測可能だった）。
   //    形式は send-magic-link と同じ UUID v4（verify-magic-link がそのまま受け付ける形式）。
   const token = crypto.randomUUID();
@@ -247,7 +257,9 @@ async function sendMagicLink(email, intent) {
   //    アクセス解析に残る（docs/measurements/FUNNEL_2026_10.md §1）。ログインと同じ組み立てにそろえる。
   // 🔴 登録からの確認であることを GA4 で区別するため固定の `&src=signup` を付ける（PII なし・signupGuidance.js）
   const { signupSourceQuery } = await import('../../src/lib/auth/signupGuidance.js');
-  const magicLink = buildMagicLinkUrl(token, process.env) + intentQuery(intent) + signupSourceQuery('signup');
+  // 🔴 登録前に見ていたページへ戻す（許可リストの相対パスだけ・購入意図が優先。send-magic-link と同じ）
+  const { returnToQuery } = await import('../../src/lib/auth/returnTo.js');
+  const magicLink = buildMagicLinkUrl(token, process.env) + (intentQuery(intent) || returnToQuery(next)) + signupSourceQuery('signup');
 
   /*
    * 🔴 購入導線から来た人に「無料会員登録ありがとうございます！」は出さない。
@@ -294,10 +306,9 @@ ${copy.showBenefits ? `    <hr style="border: none; border-top: 1px solid #e2e8f
 
     <h3 style="color: #1e40af; margin-top: 0; font-size: 18px;">無料会員の特典</h3>
     <ul style="padding-left: 20px; color: #334155; line-height: 1.8;">
-      <li style="margin-bottom: 8px;">✅ 全12レースの全頭予想が見られる</li>
-      <li style="margin-bottom: 8px;">✅ 本命・対抗・単穴・連下最上位の買い目表示</li>
-      <li style="margin-bottom: 8px;">✅ AI分析データが見られる</li>
-      <li style="margin-bottom: 8px;">✅ メールマガジン配信</li>
+      <li style="margin-bottom: 8px;">✅ 全レースの印（◎○▲△）</li>
+      <li style="margin-bottom: 8px;">✅ 全頭の馬柱・過去走・AI短評・展開予想</li>
+      <li style="margin-bottom: 8px;">✅ サイトを開くだけで貯まるKIリワード</li>
     </ul>
 
     <h3 style="color: #1e40af; font-size: 18px;">有料会員になると...</h3>
@@ -380,7 +391,8 @@ exports.handler = async (event) => {
 
   try {
     // `intent` は任意。購入導線から来たときだけ入る（通常の /register は送らない）
-    const { email, intent } = JSON.parse(event.body);
+    // `next` も任意。登録の確認後に戻るページ（許可リストのパスだけ・src/lib/auth/returnTo.js）
+    const { email, intent, next } = JSON.parse(event.body);
 
     // 🔴 形式検証（式インジェクション対策・registry 5a5dd591）。Airtable へ問い合わせる前に止める
     const { isValidEmail } = await import('../../src/lib/airtable/formula.js');
@@ -433,7 +445,7 @@ exports.handler = async (event) => {
     const isResend = !!(airtable && airtable.existed);
 
     // 2. マジックリンク送信
-    const token = await sendMagicLink(email, intent);
+    const token = await sendMagicLink(email, intent, next);
     console.log('✅ マジックリンク送信完了');
 
     // 3. AuthTokensテーブルにトークン保存

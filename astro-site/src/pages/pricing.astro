@@ -22,6 +22,8 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MemberCard from '../components/oneday/MemberCard.astro';
+import { memberRedirect } from '../lib/oneday/access.js';
 import SeasonalRaceEntry from '../components/SeasonalRaceEntry.astro';
 import { publicPlans, BANK_YEARLY_PRICE_YEN } from '../lib/billing/plans.js';
 import { checkedEntitlementFromAstro, viewFlags } from '../lib/auth/entitlement.js';
@@ -51,6 +53,12 @@ const TIER_MATRIX = [
   { label: '中央競馬（JRA）の馬単買い目', guest: false, free: false, paid: true },
 ];
 
+// Stripe Checkout から申し込まずに戻った人（cancel_url）に「お申し込みの続き」を出す。
+// 契約中の人と、購入できない状態（Price 未設定）には出さない（KAO d66ce8e3）
+const resumePlan = !view.showBetting && Astro.url.searchParams.get('checkout') === 'cancelled'
+  ? plans.find((p) => p.purchasable) || null
+  : null;
+
 const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 ---
 
@@ -59,6 +67,22 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   description="KEIBA Intelligence の料金プラン。馬柱・過去走・AI短評・展開予想は登録不要で無料公開。印は無料会員、馬単買い目は月額プランで提供します。"
 >
   <div class="container pricing">
+    <MemberCard member={!memberRedirect(view)} placement="pricing" />
+    {resumePlan && (
+      <section class="pr-resume" aria-labelledby="pr-resume-title" data-checkout-return>
+        <h2 class="pr-resume-title" id="pr-resume-title">お申し込みの続き</h2>
+        <p class="pr-resume-lead">プレミアムで、今日からご覧いただけます。</p>
+        <ul class="pr-plan-features pr-resume-features">
+          <li><b>南関東4場と中央競馬（JRA）、全レースの馬単買い目</b></li>
+          <li>AI指数の数値</li>
+          <li>AI結論（推奨理由の解説）</li>
+        </ul>
+        <button class="pr-btn pr-btn-action pr-resume-cta" type="button" data-checkout-resume={resumePlan.id}>お支払いへ進む</button>
+        <p class="pr-resume-msg" id="pr-resume-msg" role="status" hidden></p>
+        <p class="pr-resume-bank"><a href="/apply">銀行振込の年払いで申し込む</a></p>
+      </section>
+    )}
+
     <!-- ヒーロー -->
     <header class="pr-hero">
       <h1>まず無料で、中身を確かめてください</h1>
@@ -316,9 +340,16 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     }
   }
 
+  /** Stripe Checkout へ移動したか（ブラウザの「戻る」で復元されたときに使う）。 */
+  let leftForCheckout = false;
+
   async function startCheckout(planId, button, resumed = false) {
-    trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, { plan: planId, resumed: resumed ? 'yes' : 'no' });
-    const msg = document.getElementById('pr-plan-msg');
+    // 「お申し込みの続き」の箱から押したときは placement で分け、案内も箱の中に出す
+    const fromReturn = button.hasAttribute('data-checkout-resume');
+    trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, {
+      plan: planId, resumed: resumed ? 'yes' : 'no', ...(fromReturn ? { placement: 'checkout_return' } : {}),
+    });
+    const msg = document.getElementById(fromReturn ? 'pr-resume-msg' : 'pr-plan-msg');
     const original = button.textContent;
     button.disabled = true;
     button.textContent = '手続きへ移動中…';
@@ -358,6 +389,7 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
       }
       if (res.ok && data.url) {
         trackFunnel(FUNNEL_EVENTS.CHECKOUT_REDIRECT, { plan: planId });
+        leftForCheckout = true;
         window.location.href = data.url;
         return;
       }
@@ -499,6 +531,12 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     observer.observe(target);
   }
 
+  // ブラウザの「戻る」で決済画面から戻ると、ページが移動直前の状態（「手続きへ移動中…」で押せない）のまま復元される。
+  // 読み込み直して、もう一度申し込める「お申し込みの続き」を出す
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && leftForCheckout) window.location.replace('/pricing?checkout=cancelled');
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     if (document.querySelector('[data-price-for]')) loadPrices();
 
@@ -508,6 +546,13 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     // Stripe Checkout からキャンセルで戻ってきた（cancel_url）
     if (new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
       trackFunnel(FUNNEL_EVENTS.CHECKOUT_CANCELLED);
+    }
+
+    // 決済画面から戻った人への「お申し込みの続き」
+    const resumeBtn = document.querySelector('[data-checkout-resume]');
+    if (resumeBtn) {
+      trackFunnel(FUNNEL_EVENTS.CHECKOUT_RETURN_BOX_VIEW, { plan: resumeBtn.getAttribute('data-checkout-resume') });
+      resumeBtn.addEventListener('click', () => startCheckout(resumeBtn.getAttribute('data-checkout-resume'), resumeBtn));
     }
 
     watchPlansView();
@@ -980,6 +1025,65 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     width: 100%;
     font-size: 1.05rem;
     padding: 15px 26px;
+  }
+
+  /* 決済画面から戻った人への「お申し込みの続き」 */
+  .pr-resume {
+    max-width: 560px;
+    margin: 0 auto 28px;
+    padding: 24px 22px 18px;
+    background: var(--bg-secondary);
+    border: 2px solid #c084fc;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+
+  .pr-resume-title {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+  }
+
+  .pr-resume-lead {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .pr-resume-features {
+    max-width: 420px;
+    margin: 0 auto 16px;
+  }
+
+  .pr-resume-cta {
+    width: 100%;
+    max-width: 420px;
+    padding: 15px 26px;
+    font-size: 1.05rem;
+  }
+
+  .pr-resume-msg {
+    max-width: 420px;
+    margin: 12px auto 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(220, 38, 38, 0.08);
+    color: #991b1b;
+    font-size: 0.86rem;
+  }
+
+  .pr-resume-bank {
+    margin: 14px 0 0;
+    font-size: 0.86rem;
+  }
+
+  .pr-resume-bank a {
+    display: inline-block;
+    padding: 6px 4px;
+    color: var(--primary-start);
+    font-weight: 700;
+    text-decoration: underline;
   }
 
   /* 押したあと、どこへ進むのかを CTA 自身に出す */

@@ -160,3 +160,41 @@ sitemap を prerender にすると同梱されなくなった。`astro.config.mj
 - 修正: gtag の入口（`pageLocation.js` の `renameReservedParams`）で、イベントの `source` / `medium` / `campaign` / `campaign_id` / `term` / `content` を `ki_…` に改名する。全ページの全イベントに効く。`source` の値は `group_id`（Data API の `groupId`）でも読める。
 - 修正前の期間の経路別の登録・購入は **`firstUserDefaultChannelGroup`（最初の流入）で読む**。購入は評価期間 Organic 1、再評価期間 Organic 2・Email 1。登録完了は Organic 2 → 10・Direct 2 → 11・AI 2 → 3・Referral 2 → 1。
 - 確認: 反映後の新しいログインで `login` / `signup` / `billing` の流入元が増えないこと。すでに付いた会員の直接の再訪には、しばらく残る。
+
+## 6. 他サイトからの送客リンクの寄与（2026-12-24 実測・§2.3 の評価）
+
+読み方: GA4（529387840）は service account の Data API、送り元の検索流入は Search Console の API（どちらも read-only・集計値だけ）。
+送客リンクは UTM で `sessionSource`（utm_source）・`sessionCampaignName`（utm_campaign）・`sessionManualAdContent`（utm_content）に入る。
+登録は `ki_signup_result`（フォームの結果・`sent` 以外も含む）と `sign_up`（登録完了・11-14 から計測）。
+
+### 6.1 結果
+
+| 送り元（utm_source / campaign / content → 着地） | 10-22〜11-19 セッション / ユーザー（新規） | 11-20〜12-23 セッション / ユーザー（新規） | 登録（`ki_signup_result` / `sign_up` ユーザー） | 購入 |
+|---|---:|---:|---|---:|
+| `nankan-keiba-review` / venue / footer_cta → `/free-prediction/nankan` | **0** | **0** | 0 / 0 | 0 |
+| `keiba-nyumon` / guide / course_final → `/free-prediction/jra` | 1 / 1（1） | 0 | 0 / 0 | 0 |
+| `keiba-nyumon` / tool / tool_kaime → `/free-prediction/jra` | 1 / 1（1） | 0 | 0 / 0 | 0 |
+| `keiba-nyumon` / guide / next_step → `/free-prediction/jra` | 0 | 3 / 3（3） | 0 / 0 | 0 |
+| `keiba-nyumon` / category・home | 0 | 0 | 0 / 0 | 0 |
+| 参考: `keiba-review`（keiba-review.jp）計 | 14 / 8（8） | 56 / 7（6） | 4 / 1（10-22〜11-19）・2 / 1（11-20〜12-23） | 0 |
+| └ review_detail / official_site → `/free-prediction/jra` | 8 / 4（3） | 50 / 2（1） | 2 / 1・1 / 0 | 0 |
+| └ review_detail / detail_after_rating → `/free-prediction/jra` | 3 / 2（2） | 2 / 2（2） | 2 / 0・1 / 1 | 0 |
+
+- 最初の流入（`firstUserSource`）で読んでも同じ。`nankan-keiba-review` は 0、`keiba-nyumon` は 2 → 3 ユーザーで、どちらも登録・購入 0。
+- KI の referral 全体（10-22〜11-19）は 116 セッション。上位は keiba-data.jp 32・checkout.stripe.com 27（決済からの戻り）・mail.google.com 26・keiba-review 14。
+
+### 6.2 原因: リンクではなく、送り元ページに人が来ていない
+
+- 本番の送客リンクは正しく出ている（2026-12-24 に GET）。nankan.keiba-review.jp の 4 場ページ（大井・川崎・船橋・浦和）すべてに
+  `/free-prediction/nankan?utm_source=nankan-keiba-review&utm_medium=referral&utm_campaign=venue&utm_content=footer_cta`、
+  keiba-nyumon.jp のトップ（home / home_block）とカテゴリ（category / category_block）にも KI の `/free-prediction/jra` がある。
+- 送り元の検索流入（Search Console・10-22〜11-19）: nankan.keiba-review.jp の 4 場ページは**表示 88 回・クリック 0**（大井 74・川崎 14・船橋 / 浦和は表示なし）。
+  サイト全体でもクリック 105。keiba-nyumon.jp はサイト全体でクリック 23（`/` は表示 18・クリック 0）。リンクを押す母数がほぼ無い。
+- 実際に KI へ人を送っているのは keiba-review.jp の口コミ詳細ページ（review_detail）で、「公式サイト」（official_site）が 2 期間で 58 セッション・登録完了 1 人、評価の直後のリンク（detail_after_rating）が 5 セッション・登録完了 1 人。
+
+### 6.3 判断
+
+- 送客リンクは維持する（費用なし・正しく計測できている）。リンクの文言・位置を変えても母数 0 では効果が出ないため、KI 側では何も変えない。
+- 送客を増やす手段は送り元の集客で、各 repo の未達で扱う: nankan.keiba-review.jp の検索クリック（KAO 24660770）、
+  keiba-nyumon の送客・ツールの利用数の取り直し（2026-12-20〜2027-01-16・KAO eb37e5b8。keiba-nyumon #29 より前は独自イベントが届いていない）。
+- KI へ実際に送っている keiba-review.jp の口コミ詳細（公式サイト・評価の直後のリンク）は、登録までつながっている経路として残す。

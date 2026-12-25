@@ -142,7 +142,7 @@ describe('register-free.js（無料登録の確認 URL）も同じポリシー',
   test('🔴 本番 URL をハードコードしていない', () => {
     assert.doesNotMatch(src(), /const magicLink = `https:\/\/keiba-intelligence\.jp\/auth\/verify/,
       '確認 URL が本番へハードコードされている');
-    assert.match(src(), /buildMagicLinkUrl\(token, process\.env\) \+ intentQuery\(intent\)/,
+    assert.match(src(), /buildMagicLinkUrl\(token, process\.env\) \+ \(intentQuery\(intent\) \|\| returnToQuery\(next\)\)/,
       '共有ポリシー（buildMagicLinkUrl）を使っていない');
   });
 

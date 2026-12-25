@@ -1,0 +1,141 @@
+---
+/**
+ * /free-prediction/nankan/new-year — 正月の南関競馬 AI予想（無料）
+ *
+ * 日程は newYearNankan.js、各開催日のレースは通常の予想 JSON から読み込む。
+ * 前日夜の予想データ取込後に再ビルドされると、その日だけ自動で全レースのリンクが出る。
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import courseData from '../../../data/course/nankanCourseStats.json';
+import { formatRaceDate } from '../../../lib/prediction/raceDayDate.js';
+import { NANKAN_NEW_YEAR_PATH, NANKAN_NEW_YEAR_SCHEDULE, newYearDateLabel, newYearDaySlug } from '../../../lib/seo/newYearNankan.js';
+import { venueRaceSummaries, nankanDay, listNankanPredictionFiles, venueIndexOf } from '../../../lib/seo/hubData.js';
+import { applyHubCacheHeaders } from '../../../lib/seo/venueHubs.js';
+
+export const prerender = false;
+applyHubCacheHeaders(Astro.response.headers);
+
+const predictionFiles = new Set(listNankanPredictionFiles());
+const days = NANKAN_NEW_YEAR_SCHEDULE.map((entry) => {
+  const slug = newYearDaySlug(entry);
+  const published = predictionFiles.has(`${slug}.json`);
+  if (!published) return { ...entry, slug, published, races: [] };
+  const day = nankanDay(slug);
+  const venueIndex = venueIndexOf(day, entry.venue);
+  return {
+    ...entry,
+    slug,
+    published,
+    races: venueRaceSummaries(day, venueIndex, { category: 'nankan', venueSlug: entry.venueSlug }),
+  };
+});
+const courses = courseData.courses.filter((course) => ['kawasaki', 'urawa', 'ooi'].includes(course.venueSlug));
+const title = '正月の南関競馬 AI予想【無料】川崎・浦和・大井';
+const description = '正月の川崎・浦和・大井競馬を日程別に案内。公開済みの日は全レースのAI予想へリンクし、コース別データも登録なしで見られます。';
+const registerHref = `/register?next=${encodeURIComponent(NANKAN_NEW_YEAR_PATH)}`;
+---
+
+<BaseLayout title={title} description={description} canonicalPath={NANKAN_NEW_YEAR_PATH}>
+  <main class="new-year">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <a href="/">ホーム</a><span>›</span>
+      <a href="/free-prediction">無料AI予想</a><span>›</span>
+      <a href="/free-prediction/nankan">南関競馬</a><span>›</span>
+      <span>正月の南関競馬</span>
+    </nav>
+
+    <header class="head">
+      <p class="kicker">南関競馬・季節の入口</p>
+      <h1>正月の南関競馬 AI予想（無料）</h1>
+      <p>川崎・浦和・大井の正月開催を、日程と競馬場ごとにまとめています。公開済みの日は全レースの馬柱・過去走・AI短評・展開予想を登録なしで見られます。</p>
+    </header>
+
+    <section aria-labelledby="calendar-h">
+      <h2 id="calendar-h">正月の南関開催カレンダー</h2>
+      <div class="calendar">
+        {days.map((day) => (
+          <article class:list={['day', day.published && 'published']}>
+            <div class="day-head">
+              <h3>{newYearDateLabel(day.date)} <span>{day.venue}競馬</span></h3>
+              {day.published ? <strong>AI予想公開中</strong> : <span class="pending">開催前日の夜に公開</span>}
+            </div>
+            {day.published ? (
+              <>
+                <p class="day-link"><a href={`/free-prediction/nankan/${day.slug}`}>この日の全レースページを見る →</a></p>
+                <ol class="races">
+                  {day.races.map((race) => (
+                    <li><a href={race.href}>{race.raceNumber}R {race.raceName}</a></li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <p class="pending-copy">AI予想は開催前日の夜に公開します。公開後、この欄に全レースへのリンクが表示されます。</p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="course-h">
+      <h2 id="course-h">川崎・浦和・大井のコース別データ</h2>
+      <p>各競馬場の距離別データを、コースページで確認できます。</p>
+      <ul class="course-links">
+        {courses.map((course) => <li><a href={`/course/${course.slug}`}>{course.venue} {course.surface}{course.distance}m のコース傾向 →</a></li>)}
+      </ul>
+      <p><a href="/course">南関4場のコース別データ一覧 →</a></p>
+    </section>
+
+    <section class="join" aria-labelledby="join-h">
+      <h2 id="join-h">無料で見る</h2>
+      <p>全頭の馬柱・過去走・AI短評・展開予想は登録なしで見られます。無料会員に登録すると印（◎○▲△）も見られます。</p>
+      <a class="btn primary" href={registerHref} data-cta="nankan_new_year_register">正月の南関競馬の印を無料で見る</a>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">よくある質問</h2>
+      <details open><summary>正月の南関競馬 AI予想は無料で見られますか？</summary><p>はい。公開済みの日は、全レースの馬柱・過去走・AI短評・展開予想を登録なしで見られます。</p></details>
+      <details><summary>予想はいつ公開されますか？</summary><p>開催前日の夜に、その日の全レースのAI予想を公開します。公開済みの日はこのページから各レースへ進めます。</p></details>
+      <details><summary>正月はどの競馬場で開催されますか？</summary><p>川崎は1月1日から4日、浦和は1月6日から9日、大井は1月11日から15日に開催されます。</p></details>
+    </section>
+
+    <nav class="venue-links" aria-label="南関競馬場別入口">
+      <a href="/free-prediction/kawasaki">川崎競馬 AI予想（無料）</a>
+      <a href="/free-prediction/urawa">浦和競馬 AI予想（無料）</a>
+      <a href="/free-prediction/ooi">大井競馬 AI予想（無料）</a>
+    </nav>
+  </main>
+</BaseLayout>
+
+<style>
+  .new-year { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--text-primary); }
+  .breadcrumb { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; font-size: .85rem; color: var(--text-tertiary); }
+  .breadcrumb a, a { color: var(--primary-start); }
+  .head { margin-bottom: 2rem; }
+  .kicker { margin: 0 0 .25rem; font-size: .85rem; font-weight: 800; color: var(--text-tertiary); }
+  h1 { margin: 0 0 .65rem; color: var(--primary-start); font-size: 2rem; line-height: 1.3; }
+  h2 { margin: 0 0 .9rem; font-size: 1.3rem; }
+  .head p:last-child, section > p { line-height: 1.8; color: var(--text-secondary); }
+  section { margin-bottom: 2.25rem; }
+  .calendar { display: grid; gap: .7rem; }
+  .day { padding: .9rem 1rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); }
+  .day.published { border-color: rgba(16, 185, 129, .45); }
+  .day-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  h3 { margin: 0; font-size: 1rem; }
+  h3 span { margin-left: .35rem; color: var(--text-secondary); font-weight: 400; }
+  .day-head strong { color: #059669; font-size: .85rem; }
+  .pending { color: var(--text-tertiary); font-size: .85rem; }
+  .day-link { margin: .65rem 0 .4rem; font-weight: 700; }
+  .pending-copy { margin: .65rem 0 0; color: var(--text-secondary); font-size: .9rem; line-height: 1.7; }
+  .races { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; padding: 0; margin: 0; }
+  .races a, .venue-links a { display: inline-block; padding: .4rem .65rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none; font-weight: 700; }
+  .course-links { line-height: 2; }
+  .join { padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); text-align: center; }
+  .join p { margin: 0 0 .8rem; line-height: 1.8; }
+  .btn { display: inline-block; padding: .75rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 700; }
+  .btn.primary { background: var(--primary-start); color: #fff; }
+  details { padding: .85rem 0; border-bottom: 1px solid var(--border-color); }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { margin: .5rem 0 0; line-height: 1.8; color: var(--text-secondary); }
+  .venue-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+  @media (max-width: 640px) { h1 { font-size: 1.55rem; } .day-head { align-items: flex-start; flex-direction: column; } .races { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .races a { display: block; } }
+</style>
