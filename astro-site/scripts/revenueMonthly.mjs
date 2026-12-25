@@ -13,6 +13,7 @@
  *   gross   = 対象月（JST）に成功した charge の `amount_captured`（JPY は 0 桁通貨）
  *   refunds = 対象月（JST）に作られた refund の `amount`（status succeeded / pending）
  *   net     = gross − refunds
+ *   subscriptions = 継続課金の MRR・新規・解約・有効数（subscriptionMetrics.mjs・ASE の経営の画面が読む）
  * ⚠️ 年払いの銀行振込は入金日時の記録が無く、月に割り当てられない → **未計上**として data_quality に明記する。
  *
  * 使い方:
@@ -21,6 +22,7 @@
  */
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fetchStripeSubscriptionMetrics } from './subscriptionMetrics.mjs';
 
 export const SCHEMA = 'kao.revenue-month/v1';
 export const TARGET_JPY = 1_000_000;
@@ -129,6 +131,17 @@ export async function buildRevenueMonth({ month, key, fetchImpl, previous = new 
   const charges = await listAll('charges', params, { key, fetchImpl });
   const refunds = await listAll('refunds', params, { key, fetchImpl });
   const s = summarize(charges, refunds);
+  // 継続課金（MRR・新規・解約・有効数）。読めないときは 0 として書かず、subscriptions を出さずに理由を残す
+  let subscriptions;
+  let subscriptionsNote;
+  try {
+    subscriptions = await fetchStripeSubscriptionMetrics({
+      listAll, key, fetchImpl, nowMs,
+      period: { startMs: range.gte * 1000, untilMs: (partial ? nowSec : range.lt) * 1000, partial },
+    });
+  } catch (e) {
+    subscriptionsNote = `継続課金（Stripe の購読）は未計上（${e instanceof RevenueError ? e.message : '集計に失敗'}）`;
+  }
   return {
     schema: SCHEMA,
     repo: REPO,
@@ -140,11 +153,13 @@ export async function buildRevenueMonth({ month, key, fetchImpl, previous = new 
     refunds_jpy: s.refunded,
     net_jpy: s.net,
     by_channel: { stripe: { net_jpy: s.net, payments: s.payments } },
+    ...(subscriptions ? { subscriptions } : {}),
     achieved: !partial && s.net >= TARGET_JPY,
     sustained_months: partial ? 0 : sustainedMonths(month, s.net, previous),
     data_quality: [
       ...(partial ? [`月途中の速報値（${periodEndJst(nowMs)} まで）— 月末の確定値ではない`] : []),
       '年払いの銀行振込は入金日時の記録が無いため未計上（Stripe のみ）',
+      ...(subscriptionsNote ? [subscriptionsNote] : []),
     ],
     next_tasks: [],
     ...(partial ? { partial: true, period_end: periodEndJst(nowMs) } : {}),
