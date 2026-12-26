@@ -184,6 +184,28 @@ test('13. 200 → true（存在あり）', async () => {
   assert.equal(result, true);
 });
 
+test('13a. 東京は paper 正準 TKY を先に確認する', async () => {
+  const fetchImpl = mkFetch((url) => {
+    assert.match(decodeURIComponent(url), new RegExp(`jra/racebook/${YEAR}/${MONTH}/${DATE}-TKY\\.json`));
+    return mkRes(200, { predictions: [] });
+  });
+  const client = createSharedClient({ fetchImpl, env: ENV_OK, sleepImpl: noSleep });
+  assert.equal(await checkSharedPredictionExists(DATE, '東京', { client }), true);
+  assert.equal(fetchImpl.calls.length, 1);
+});
+
+test('13b. 福島は paper 正準 FKU が無ければ alias FKS を確認する', async () => {
+  const fetchImpl = mkFetch((url) => {
+    const path = decodeURIComponent(url);
+    if (path.includes(`${DATE}-FKU.json`)) return mkRes(404, 'Not Found');
+    assert.match(path, new RegExp(`jra/racebook/${YEAR}/${MONTH}/${DATE}-FKS\\.json`));
+    return mkRes(200, { predictions: [] });
+  });
+  const client = createSharedClient({ fetchImpl, env: ENV_OK, sleepImpl: noSleep });
+  assert.equal(await checkSharedPredictionExists(DATE, '福島', { client }), true);
+  assert.equal(fetchImpl.calls.length, 2);
+});
+
 test('14. 404 → false（存在なし = 正常）', async () => {
   const client = mkClient(() => mkRes(404, 'Not Found'));
   const result = await checkSharedPredictionExists(DATE, 'KYO', { client });
