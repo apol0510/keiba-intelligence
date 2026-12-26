@@ -295,6 +295,43 @@ for (const [label, behaviorOrFields] of [
   });
 }
 
+/* ---------- Checkout: 最初の流入元 ki_source（CHECKOUT_ATTRIBUTION_2026_10.md §6） ---------- */
+
+for (const v of ['search', 'youtube', 'ai', 'referral', 'email', 'direct']) {
+  test(`ki_source: Cookie ki_fsrc=${v} → session / subscription の両方に ${v}（ki_entry と並ぶ）`, async () => {
+    const { res, p } = await checkoutWithCustomer(
+      { PlanType: 'free-registered', Status: 'active', CreatedAt: '2026-01-01T00:00:00.000Z' },
+      { cookie: `${cookieFor(ALICE)}; ki_fsrc=${v}` },
+    );
+    assert.equal(res.statusCode, 200);
+    assert.equal(p.metadata.ki_source, v);
+    assert.equal(p.subscription_data.metadata.ki_source, v);
+    assert.equal(p.metadata.ki_entry, 'free');
+    assert.equal(p.metadata.ki_plan, 'premium');
+    assert.equal(p.metadata.ki_price_id, PRICE_ID);
+  });
+}
+
+for (const [label, extraCookie] of [
+  ['Cookie なし', ''],
+  ['列挙値でない', '; ki_fsrc=https%3A%2F%2Fexample.com'],
+  ['メールアドレスらしい値', `; ki_fsrc=${encodeURIComponent(ALICE)}`],
+  ['空', '; ki_fsrc='],
+]) {
+  test(`ki_source: ${label} → 付けない・Checkout は止めない`, async () => {
+    const { res, p } = await checkoutWithCustomer(null, { cookie: `${cookieFor(ALICE)}${extraCookie}` });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(p.metadata, { ki_plan: 'premium', ki_email: ALICE, ki_price_id: PRICE_ID });
+    assert.deepEqual(p.subscription_data.metadata, { ki_plan: 'premium', ki_email: ALICE, ki_price_id: PRICE_ID });
+  });
+}
+
+test('🔴 本文で ki_source を申告しても使わない（Cookie の列挙値だけ）', async () => {
+  const { p } = await checkoutWithCustomer(null, { body: { plan: 'premium', ki_source: 'youtube', source: 'ai', metadata: { ki_source: 'x' } } });
+  assert.equal('ki_source' in p.metadata, false);
+  assert.equal('ki_source' in p.subscription_data.metadata, false);
+});
+
 test('🔴 ki_price_id はサーバー側で確定した priceId（クライアント申告を使わない）', async () => {
   const res = await checkout({
     cookie: cookieFor(ALICE),

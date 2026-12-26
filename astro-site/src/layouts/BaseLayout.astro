@@ -2,6 +2,7 @@
 import AIChat from '../components/AIChat.astro';
 import { checkedEntitlementFromAstro } from '../lib/auth/entitlement.js';
 import { ga4BootstrapScript } from '../lib/analytics/pageLocation.js';
+import { firstSourceBootstrapScript } from '../lib/analytics/firstSource.js';
 
 interface Props {
   title: string;
@@ -93,6 +94,11 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
        （マジックリンクの email・token を GA4 へ送らない。docs/measurements/FUNNEL_2026_10.md §2）。
   */}
   <script is:inline set:html={ga4BootstrapScript('G-LRX40ZYJB6')}></script>
+  {/*
+    最初の流入元を固定の列挙値で Cookie `ki_fsrc` に持つ（Checkout の metadata `ki_source`・計測専用）。
+    URL・参照元のホスト名・メールアドレスは保存しない（docs/measurements/CHECKOUT_ATTRIBUTION_2026_10.md §6）。
+  */}
+  <script is:inline set:html={firstSourceBootstrapScript()}></script>
 </head>
 <body>
   <!-- ナビゲーション -->
