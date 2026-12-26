@@ -60,8 +60,8 @@ for (const [label, href, ref] of [
 }
 
 test('🔴 classifyFirstSource の結果は常に列挙値か空文字（URL・ホスト名・メールを返さない）', () => {
-  const hrefs = [`${SITE}/`, `${SITE}/?utm_source=a%40b.jp`, `${SITE}/?utm_medium=${encodeURIComponent('x@y.z')}`, `${SITE}/?fs=a@b.jp`];
-  const refs = ['', 'https://evil.example/?email=a@b.jp', 'https://a@b.jp/', 'javascript:alert(1)'];
+  const hrefs = [`${SITE}/`, `${SITE}/?utm_source=a%40example.com`, `${SITE}/?utm_medium=${encodeURIComponent('x@example.com')}`, `${SITE}/?fs=a@example.com`];
+  const refs = ['', 'https://evil.example/?email=a@example.com', 'https://a@example.com/', 'javascript:alert(1)'];
   for (const h of hrefs) for (const r of refs) {
     const v = classifyFirstSource(h, r);
     assert.ok(v === '' || FIRST_SOURCE_VALUES.includes(v), `${h} ${r} → ${v}`);
@@ -71,7 +71,7 @@ test('🔴 classifyFirstSource の結果は常に列挙値か空文字（URL・�
 test('readFirstSourceCookie: 列挙値だけ読む', () => {
   assert.equal(readFirstSourceCookie(`a=1; ${FIRST_SOURCE_COOKIE}=youtube; b=2`), 'youtube');
   assert.equal(readFirstSourceCookie(`${FIRST_SOURCE_COOKIE}=AI`), 'ai');
-  for (const bad of [null, undefined, '', 'a=1', `${FIRST_SOURCE_COOKIE}=evil`, `${FIRST_SOURCE_COOKIE}=a%40b.jp`, `x${FIRST_SOURCE_COOKIE}=search`]) {
+  for (const bad of [null, undefined, '', 'a=1', `${FIRST_SOURCE_COOKIE}=evil`, `${FIRST_SOURCE_COOKIE}=a%40example.com`, `x${FIRST_SOURCE_COOKIE}=search`]) {
     assert.equal(readFirstSourceCookie(bad), null, String(bad));
   }
 });
@@ -81,7 +81,7 @@ test('firstSourceMetadata / firstSourceQuery: 列挙値以外は何も足さな�
     assert.deepEqual(firstSourceMetadata(v), { ki_source: v });
     assert.equal(firstSourceQuery(v), `&fs=${v}`);
   }
-  for (const bad of [null, undefined, '', 'evil', 'a@b.jp', 1, {}]) {
+  for (const bad of [null, undefined, '', 'evil', 'a@example.com', 1, {}]) {
     assert.deepEqual(firstSourceMetadata(bad), {});
     assert.equal(firstSourceQuery(bad), '');
   }
