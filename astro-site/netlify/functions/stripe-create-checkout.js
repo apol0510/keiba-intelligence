@@ -10,6 +10,7 @@
  *   - 秘密鍵 / Price ID が未設定なら **503**（推測で課金しない）
  *   - metadata に `ki_plan` と `ki_email` を入れ、webhook 側で tier を復元する
  *   - `ki_entry`（new|free|pending|lapsed|withdrawn の固定値・計測専用）は分類できたときだけ足す
+ *   - `ki_source`（search|youtube|ai|referral|email|direct の固定値・最初の流入元・計測専用）は Cookie `ki_fsrc` が列挙値のときだけ足す
  *   - Stripe のエラー内容を呼び出し元へ返さない
  *   - 🔴 同じ email に有効な Stripe 契約（active / trialing / past_due）があれば **409**（二重契約・二重課金の防止）。
  *     確認できないときは作らない（502・fail-closed）。支払いの確認・カード変更はお支払い管理（stripe-portal）へ
@@ -20,6 +21,7 @@ import { planById, priceIdFor, hasStripeSecret, STRIPE_ENV } from '../../src/lib
 import { resolveSiteOrigin, normalizeSiteOrigin } from '../../src/lib/http/siteOrigin.js';
 import { resolveEntitlement } from '../../src/lib/auth/entitlement.js';
 import { checkoutEntryOf, entryMetadata, readEntryFields } from '../../src/lib/billing/checkoutEntry.js';
+import { readFirstSourceCookie, firstSourceMetadata } from '../../src/lib/analytics/firstSource.js';
 
 const ALLOWED_ORIGINS = [
   'https://keiba-intelligence.jp',
@@ -143,6 +145,13 @@ export async function handler(event) {
   } catch {
     entry = {};
   }
+  // 最初の流入元（docs/measurements/CHECKOUT_ATTRIBUTION_2026_10.md §6）。Cookie の列挙値だけ・本文の申告は使わない
+  let source = {};
+  try {
+    source = firstSourceMetadata(readFirstSourceCookie(event.headers.cookie || null));
+  } catch {
+    source = {};
+  }
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -160,9 +169,9 @@ export async function handler(event) {
       //    Stripe の webhook ペイロードは `line_items` を既定で展開しないため、
       //    metadata に入れておかないと **Price ID が取れず契約価格が保存されない**
       //    （2026-09-02 の Test Mode E2E で実際に空のまま通過した）。
-      metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId, ...entry },
+      metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId, ...entry, ...source },
       subscription_data: {
-        metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId, ...entry },
+        metadata: { ki_plan: plan.id, ki_email: ent.email, ki_price_id: priceId, ...entry, ...source },
       },
     });
 

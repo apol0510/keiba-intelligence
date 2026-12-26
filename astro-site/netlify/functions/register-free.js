@@ -237,7 +237,7 @@ async function saveAuthToken(email, token) {
 }
 
 // マジックリンク生成とメール送信
-async function sendMagicLink(email, intent, next) {
+async function sendMagicLink(email, intent, next, firstSource) {
   // 🔴 ログイン用 token は暗号論的乱数で作る（registry 7a7522ac。従来は Math.random で推測可能だった）。
   //    形式は send-magic-link と同じ UUID v4（verify-magic-link がそのまま受け付ける形式）。
   const token = crypto.randomUUID();
@@ -259,7 +259,9 @@ async function sendMagicLink(email, intent, next) {
   const { signupSourceQuery } = await import('../../src/lib/auth/signupGuidance.js');
   // 🔴 登録前に見ていたページへ戻す（許可リストの相対パスだけ・購入意図が優先。send-magic-link と同じ）
   const { returnToQuery } = await import('../../src/lib/auth/returnTo.js');
-  const magicLink = buildMagicLinkUrl(token, process.env) + (intentQuery(intent) || returnToQuery(next)) + signupSourceQuery('signup');
+  // 最初の流入元（固定の列挙値だけ）を持ち越す。メールを別のブラウザで開いても Checkout まで残す（firstSource.js）
+  const { firstSourceQuery } = await import('../../src/lib/analytics/firstSource.js');
+  const magicLink = buildMagicLinkUrl(token, process.env) + (intentQuery(intent) || returnToQuery(next)) + signupSourceQuery('signup') + firstSourceQuery(firstSource);
 
   /*
    * 🔴 購入導線から来た人に「無料会員登録ありがとうございます！」は出さない。
@@ -445,7 +447,9 @@ exports.handler = async (event) => {
     const isResend = !!(airtable && airtable.existed);
 
     // 2. マジックリンク送信
-    const token = await sendMagicLink(email, intent, next);
+    // 最初の流入元（Cookie `ki_fsrc` の列挙値だけ・計測専用）。読めなくても登録は止めない
+    const { readFirstSourceCookie } = await import('../../src/lib/analytics/firstSource.js');
+    const token = await sendMagicLink(email, intent, next, readFirstSourceCookie(event.headers?.cookie || event.headers?.Cookie || null));
     console.log('✅ マジックリンク送信完了');
 
     // 3. AuthTokensテーブルにトークン保存

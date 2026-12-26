@@ -44,3 +44,45 @@ Stripe ダッシュボード（Checkout Sessions / Subscriptions の metadata）
 ## 5. rollback
 
 本 PR の revert（データ・設定の変更なし。既存の metadata キーは不変）。
+
+---
+
+## 6. 最初の流入元 `ki_source`（2026-12-27・AI SALES ENGINE ase-20261216-359db675）
+
+### 6.1 問題
+
+- 28 日の購入 3 件のうち 2 件、決済画面 6 件のうち 3 件の流入元が分からなかった（12-16 時点）。
+- GA4 側の主因（ログイン後のイベント引数 `source` を GA4 が流入元として読み「Unassigned」になっていた）は
+  `TRAFFIC_GROWTH_2026_10.md` §5.3 で 12-17 に修正済み。ただし Stripe には流入元が無く、
+  登録 → メール（別ブラウザ・メールアプリ内で開くことが多い）→ 購入で GA4 の最初の流入も途切れるため、
+  検索・YouTube・AI 検索・メールのどれが契約を生んだかを Stripe の売上で数えられなかった。
+
+### 6.2 変更
+
+- `src/lib/analytics/firstSource.js`: 最初の訪問の URL（utm_* / 広告クリック ID）と参照元から、固定の列挙値を決める。
+  | 値 | 主な条件 |
+  |---|---|
+  | `search` | Google・Yahoo!・Bing などの検索、広告クリック ID |
+  | `youtube` | youtube.com / youtu.be、`utm_source=youtube` |
+  | `ai` | ChatGPT・Perplexity・Gemini・Copilot・Claude など、`utm_source=chatgpt.com` |
+  | `email` | `utm_medium=email`・`utm_source=newsletter` / `ase*`・Web メール |
+  | `referral` | 上記以外の他サイト・SNS（X は `referral`） |
+  | `direct` | 参照元も utm も無い |
+  自サイト内の遷移・`/auth/` への `fs` なしの着地・解釈できない値では決めない。
+- `BaseLayout.astro`: Cookie `ki_fsrc`（列挙値だけ・180 日・SameSite=Lax・Secure）が無いときだけ保存する。最初の値を上書きしない。
+- `register-free` / `send-magic-link`: Cookie の列挙値をマジックリンクに `&fs=<値>` で付け、別のブラウザで開いても `/auth/verify` で同じ値を保存する
+  （`fs` は GA4 の page_location の許可リストに無いので送られない）。
+- `stripe-create-checkout`: Cookie の列挙値を `ki_entry` と並べて `ki_source` として session / subscription の metadata に足す。
+  列挙値でなければ付けない。本文の申告は使わない。失敗しても Checkout は止めない。決済・権限・価格の判定には使わない。
+- YouTube（MKD-0070）の登録・契約もこの分類（`youtube`）で数える。
+
+### 6.3 集計
+
+Stripe の Checkout Sessions / Subscriptions の metadata `ki_source` ごとの件数・金額を数える。値は列挙値だけで個人情報を含まない。
+指標: 流入元が分かる購入の割合（baseline 3 件中 1 件・判定 2027-01-27）と、`ki_source` 別の新規有料契約数。
+
+### 6.4 検証・rollback
+
+- `src/lib/analytics/firstSource.test.mjs`（`test:billing`）: 分類・決めない条件・列挙値以外を返さない・Cookie の読み取り・inline スクリプトの実行（上書きしない）。
+- `stripeCheckout.test.mjs`（`test:stripe`）: 6 値が session / subscription の両方に入る・不正値 / 無し / 本文の申告では付かず 200。
+- rollback: PR の revert（データ・設定の変更なし。既存の metadata キーは不変。残った Cookie は読まれなくなるだけ）。

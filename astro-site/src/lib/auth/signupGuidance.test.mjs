@@ -136,7 +136,7 @@ test('verify.astro: ki_login_verify_result に source を固定値で付ける',
 
 test('register-free / send-magic-link: src=signup は固定値だけをリンクへ足す', () => {
   const reg = read('netlify/functions/register-free.js');
-  assert.match(reg, /\+ \(intentQuery\(intent\) \|\| returnToQuery\(next\)\) \+ signupSourceQuery\('signup'\);/);
+  assert.match(reg, /\+ \(intentQuery\(intent\) \|\| returnToQuery\(next\)\) \+ signupSourceQuery\('signup'\) \+ firstSourceQuery\(firstSource\);/);
   const login = read('netlify/functions/send-magic-link.js');
-  assert.match(login, /\+ signupSourceQuery\(source\);/);
+  assert.match(login, /\+ signupSourceQuery\(source\) \+\n\s*firstSourceQuery\(readFirstSourceCookie\(/);
 });

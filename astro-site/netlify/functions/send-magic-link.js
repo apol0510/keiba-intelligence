@@ -173,7 +173,10 @@ exports.handler = async (event) => {
     const { returnToQuery } = await import('../../src/lib/auth/returnTo.js');
     // 🔴 登録画面からの再送だけ `&src=signup` を付ける（固定値。それ以外の source は無視）。認証の意味は変わらない
     const { signupSourceQuery } = await import('../../src/lib/auth/signupGuidance.js');
-    const magicLink = buildMagicLinkUrl(token, process.env) + (intentQuery(intent) || returnToQuery(next)) + signupSourceQuery(source);
+    // 最初の流入元（Cookie `ki_fsrc` の列挙値だけ）を持ち越す。メールを別のブラウザで開いても Checkout まで残す（firstSource.js）
+    const { readFirstSourceCookie, firstSourceQuery } = await import('../../src/lib/analytics/firstSource.js');
+    const magicLink = buildMagicLinkUrl(token, process.env) + (intentQuery(intent) || returnToQuery(next)) + signupSourceQuery(source) +
+      firstSourceQuery(readFirstSourceCookie(event.headers?.cookie || event.headers?.Cookie || null));
 
     // 🔴 購入導線から来た場合は「ログインリンク」ではなく、お支払いへの案内にする
     const { emailCopyFor } = await import('../../src/lib/billing/purchaseEmailCopy.js');
