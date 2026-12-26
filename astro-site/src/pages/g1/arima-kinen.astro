@@ -11,6 +11,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import history from '../../data/g1/arimaKinenHistory.json';
+import archiveResults from '../../data/archiveResultsJra.json';
 import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
 import { ARIMA_KINEN, findArimaRace, summarizeArimaHistory } from '../../lib/seo/arimaKinen.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
@@ -41,6 +42,19 @@ if (listJraPredictionDates().includes(A.date)) {
 }
 
 const popText = sum.popularity.map((p) => `${p.popularity}番人気${p.count}回`).join('・');
+const featuredHitSources = [
+  { label: '阪神JF', raceName: '阪神ジュベナイルフィリーズ' },
+  { label: 'チャンピオンズC', raceName: 'チャンピオンズカップ' },
+];
+const featuredHits = featuredHitSources
+  .map(({ label, raceName }) => {
+    const hit = archiveResults
+      .filter((day) => day.date.startsWith('2026-12'))
+      .flatMap((day) => day.races || [])
+      .find((candidate) => candidate.raceName === raceName && candidate.isHit);
+    return hit?.umatan?.payout ? { label, payout: hit.umatan.payout } : null;
+  })
+  .filter(Boolean);
 const trend = [];
 if (sum.years > 0) {
   trend.push(`過去${sum.years}年（${sum.from}〜${sum.to}年）の勝ち馬の人気は、${popText}。`);
@@ -98,6 +112,19 @@ const jsonLd = {
         <div><dt>コース</dt><dd>{A.surface}{A.distance}m</dd></div>
       </dl>
     </header>
+
+    <section class="featured-hits" aria-labelledby="featured-hits-h">
+      <p class="featured-kicker">12月の公開実績</p>
+      <h2 id="featured-hits-h">重賞の的中を先に見る</h2>
+      <div class="featured-hit-grid">
+        {featuredHits.map((hit) => (
+          <div class="featured-hit">
+            <span>{hit.label}</span><strong>{hit.payout.toLocaleString('ja-JP')}円</strong>
+          </div>
+        ))}
+      </div>
+      <a class="btn primary" href="/pricing#pr-plans" data-cta="arima_featured_hits_pricing">買い目を見る</a>
+    </section>
 
     {ai ? (
       <section class="ai" aria-labelledby="ai-h">
@@ -208,6 +235,13 @@ const jsonLd = {
   .btn.primary { background: var(--primary-start); border-color: var(--primary-start); color: #fff; }
   .top-register { display: grid; justify-items: center; gap: 0.45rem; margin-top: 1rem; }
   .top-register p { margin: 0; font-size: 0.85rem; color: var(--text-tertiary); }
+  .featured-hits { padding: 1.25rem; border-radius: 14px; border: 1px solid rgba(79, 70, 229, 0.28); background: linear-gradient(135deg, rgba(238, 242, 255, 0.9), var(--bg-card)); text-align: center; }
+  .featured-kicker { margin: 0 0 0.25rem; font-size: 0.8rem; font-weight: 800; color: var(--primary-start); letter-spacing: 0.06em; }
+  .featured-hits h2 { margin-bottom: 0.8rem; }
+  .featured-hit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.9rem; }
+  .featured-hit { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.85rem; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-color); }
+  .featured-hit span { font-weight: 700; }
+  .featured-hit strong { color: var(--primary-start); white-space: nowrap; }
   .race-card { padding: 1.1rem; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.45); background: var(--bg-card); }
   .race-card p { margin: 0 0 0.9rem; line-height: 1.8; }
   .race-title { font-weight: 800; }
@@ -232,6 +266,7 @@ const jsonLd = {
   @media (max-width: 640px) {
     .g1-head h1 { font-size: 1.55rem; }
     .facts { grid-template-columns: 1fr 1fr; }
+    .featured-hit-grid { grid-template-columns: 1fr; }
     .join-btns .btn, .race-card .btn { width: 100%; }
   }
 </style>
