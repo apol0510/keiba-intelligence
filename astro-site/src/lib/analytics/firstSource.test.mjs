@@ -11,6 +11,7 @@ import {
   classifyFirstSource,
   readFirstSourceCookie,
   firstSourceMetadata,
+  firstSourceCookie,
   firstSourceQuery,
   firstSourceBootstrapScript,
 } from './firstSource.js';
@@ -85,6 +86,12 @@ test('firstSourceMetadata / firstSourceQuery: 列挙値以外は何も足さな�
     assert.deepEqual(firstSourceMetadata(bad), {});
     assert.equal(firstSourceQuery(bad), '');
   }
+});
+
+test('firstSourceCookie: 検証済みの列挙値だけを Cookie にする', () => {
+  assert.match(firstSourceCookie('youtube'), /^ki_fsrc=youtube; Max-Age=\d+; Path=\/; SameSite=Lax; Secure$/);
+  assert.match(firstSourceCookie('youtube', false), /^ki_fsrc=youtube; Max-Age=\d+; Path=\/; SameSite=Lax$/);
+  for (const bad of [null, undefined, '', 'evil', 'a@example.com']) assert.equal(firstSourceCookie(bad), '');
 });
 
 /** inline スクリプトを最小の window で実行し、書いた Cookie を返す。 */

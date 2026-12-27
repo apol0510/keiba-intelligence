@@ -23,6 +23,7 @@ import { readRevocation, tierForNewSession } from '../../src/lib/auth/revocation
 import { escapeFormulaString } from '../../src/lib/airtable/formula.js';
 import { mirrorSdkBase } from '../../src/lib/ops/airtableMirror.js';
 import { isValidMagicLinkToken } from '../../src/lib/auth/magicLinkToken.js';
+import { firstSourceCookie } from '../../src/lib/analytics/firstSource.js';
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 import { redactEmails } from '../../src/lib/log/maskEmail.cjs';
 
@@ -150,16 +151,26 @@ export async function handler(event) {
     });
 
     const responseHeaders = { ...headers };
+    const setCookies = [];
     if (signed.ok) {
-      responseHeaders['Set-Cookie'] = serializeSessionCookie(signed.token, {
+      setCookies.push(serializeSessionCookie(signed.token, {
         maxAgeSeconds: SESSION_TTL_SECONDS,
         secure: !isLocalHost(event),
-      });
+      }));
       console.log('✅ Signed session cookie issued. tier:', tier);
     } else {
       // 🔴 secret 未設定等。Cookie を出さない＝閲覧者は guest のまま（fail-closed）。
       console.error('⚠️ Session cookie NOT issued:', signed.reason);
     }
+
+    // 🔴 登録・ログインメールに持ち越した最初の流入元を、別ブラウザでも Checkout まで残す。
+    //    値は固定の列挙値だけ。認証・権限・価格の判定には使わない。
+    const sourceCookie = firstSourceCookie(
+      event.queryStringParameters?.fs,
+      !isLocalHost(event),
+    );
+    if (sourceCookie) setCookies.push(sourceCookie);
+    if (setCookies.length === 1) responseHeaders['Set-Cookie'] = setCookies[0];
 
     // 5. リダイレクト先
     // 🔴 会場では分けない（2026-08-30 に「ライト＝南関」を廃止）
@@ -190,7 +201,7 @@ export async function handler(event) {
       '| intent valid:', normalizeIntent(rawIntent) ? 'yes' : 'no',
       '| return_to:', returnToKind(rawNext));
 
-    return {
+    const response = {
       statusCode: 200,
       headers: responseHeaders,
       body: JSON.stringify({
@@ -206,6 +217,11 @@ export async function handler(event) {
         },
       }),
     };
+    if (setCookies.length > 1) {
+      delete response.headers['Set-Cookie'];
+      response.multiValueHeaders = { 'Set-Cookie': setCookies };
+    }
+    return response;
   } catch (error) {
     console.error('❌ Verify magic link error:', redactEmails(error));
     return {
