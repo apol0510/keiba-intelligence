@@ -16,6 +16,7 @@
 import { HUB_SLUGS, hubPath } from './venueHubs.js';
 import { ARIMA_KINEN } from './arimaKinen.js';
 import { TOKYO_DAISHOTEN } from './tokyoDaishoten.js';
+import { JRA_GRADED_PATHS } from './jraGradedRaces.js';
 import { AI_INDEX_PATH } from './aiIndex.js';
 import { NANKAN_NEW_YEAR_PATH } from './newYearNankan.js';
 
@@ -45,10 +46,10 @@ export const STATIC_PATHS = Object.freeze([
 ]);
 
 /**
- * 恒久の入口（SSR ＋ CDN キャッシュ）。競馬場別の AI 予想（free-prediction/[venue].astro）と G1 特集。
+ * 恒久の入口（SSR ＋ CDN キャッシュ）。競馬場別の AI 予想（free-prediction/[venue].astro）・G1 特集・中央重賞（free-prediction/jusho/[slug].astro）。
  * 正本: docs/measurements/SEARCH_HUBS_2026_12.md。
  */
-export const HUB_PATHS = Object.freeze([...HUB_SLUGS.map(hubPath), ARIMA_KINEN.path, TOKYO_DAISHOTEN.path]);
+export const HUB_PATHS = Object.freeze([...HUB_SLUGS.map(hubPath), ARIMA_KINEN.path, TOKYO_DAISHOTEN.path, ...JRA_GRADED_PATHS]);
 
 /** stats/[venue].astro の getStaticPaths と同じ 14 場。 */
 export const STATS_VENUE_SLUGS = Object.freeze([

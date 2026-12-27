@@ -12,6 +12,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import history from '../../data/g1/arimaKinenHistory.json';
 import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
+import GradedRaceEntry from '../../components/GradedRaceEntry.astro';
 import { ARIMA_KINEN, findArimaRace, summarizeArimaHistory } from '../../lib/seo/arimaKinen.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 import { NANKAN_NEW_YEAR_PATH } from '../../lib/seo/newYearNankan.js';
@@ -98,6 +99,8 @@ const jsonLd = {
         <div><dt>コース</dt><dd>{A.surface}{A.distance}m</dd></div>
       </dl>
     </header>
+
+    <GradedRaceEntry cta="arima_graded" />
 
     {ai ? (
       <section class="ai" aria-labelledby="ai-h">

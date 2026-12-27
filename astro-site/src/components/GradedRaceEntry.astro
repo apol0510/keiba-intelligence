@@ -1,0 +1,48 @@
+---
+/**
+ * GradedRaceEntry.astro — 次の中央重賞の特設ページへの入口（同じ日に 2 レースあれば両方）
+ *
+ * 正本: docs/measurements/SEARCH_HUBS_2026_12.md §10。レースと表示の期限は src/lib/seo/jraGradedRaces.js。
+ * 🔴 リンクを出すだけ。予想・実績の表示には触れない。
+ */
+import { formatRaceDate } from '../lib/prediction/raceDayDate.js';
+import { nextGradedRaces } from '../lib/seo/jraGradedRaces.js';
+
+interface Props {
+  /** GA4 の CTA 名（置き場所） */
+  cta: string;
+}
+
+const { cta } = Astro.props;
+const races = nextGradedRaces(new Date());
+---
+
+{races.length > 0 && (
+  <nav class="graded-entry" aria-label="次の中央重賞" data-graded-entry data-entry-expires-at={races[0].entryExpiresAt}>
+    {races.map((r) => (
+      <a href={r.path} data-cta={cta}>{`${r.name} ${formatRaceDate(r.date)} ${r.venue}${r.surface}${r.distance}m 無料AI予想 →`}</a>
+    ))}
+  </nav>
+)}
+
+<script>
+  for (const entry of document.querySelectorAll<HTMLElement>('[data-graded-entry]')) {
+    const expires = Date.parse(entry.dataset.entryExpiresAt || '');
+    if (!Number.isFinite(expires) || Date.now() >= expires) entry.remove();
+  }
+</script>
+
+<style>
+  .graded-entry { display: grid; gap: 0.5rem; margin: 0.75rem 0; }
+  .graded-entry a {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    border-radius: 10px;
+    background: rgba(254, 243, 199, 0.72);
+    color: var(--text-primary);
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .graded-entry a:hover { text-decoration: underline; }
+</style>

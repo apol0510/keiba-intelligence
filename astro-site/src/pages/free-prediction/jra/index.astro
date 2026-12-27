@@ -19,6 +19,7 @@ import TierRibbon from '../../../components/newspaper/TierRibbon.astro';
 import { loadJraRaceDay } from '../../../lib/prediction/loadRaceDay.js';
 import { checkedEntitlementFromAstro, freePageViewFlags } from '../../../lib/auth/entitlement.js';
 import VenueHubLinks from '../../../components/VenueHubLinks.astro';
+import GradedRaceEntry from '../../../components/GradedRaceEntry.astro';
 import YouTubeLatest from '../../../components/YouTubeLatest.astro';
 import { formatRaceDate } from '../../../lib/prediction/raceDayDate.js';
 
@@ -41,6 +42,7 @@ const description = `中央競馬（JRA）の今日の全レースをAIが予想
   <div class="container prediction-page">
     <TierRibbon view={view} />
     <MemberCard member={!memberRedirect(view)} placement="free_jra" market="jra" />
+    <GradedRaceEntry cta="free_jra_graded" />
     <YouTubeLatest placement="free-jra" />
     <RaceDayBoard day={day} view={view} category="jra" />
     <VenueHubLinks category="jra" venueNames={day.venues.map((v) => v.venueName)} />

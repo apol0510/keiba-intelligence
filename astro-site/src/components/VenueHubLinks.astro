@@ -6,6 +6,7 @@
  * 🔴 リンクを出すだけ。予想・実績の表示には触れない。
  */
 import { VENUE_HUBS, hubPath, hubsForVenueNames } from '../lib/seo/venueHubs.js';
+import { upcomingGradedRaces } from '../lib/seo/jraGradedRaces.js';
 import { ARIMA_KINEN } from '../lib/seo/arimaKinen.js';
 import { TOKYO_DAISHOTEN } from '../lib/seo/tokyoDaishoten.js';
 import { AI_INDEX_PATH } from '../lib/seo/aiIndex.js';
@@ -21,6 +22,7 @@ const { category, venueNames = [] } = Astro.props;
 const current = hubsForVenueNames(venueNames).filter((h) => h.category === category);
 const rest = VENUE_HUBS.filter((h) => h.category === category && !current.includes(h));
 const archive = archiveFor(category);
+const graded = category === 'jra' ? upcomingGradedRaces(new Date()) : [];
 ---
 
 <nav class="vhl" aria-label="競馬場別のAI予想">
@@ -34,6 +36,7 @@ const archive = archiveFor(category);
   <p class="vhl-label">競馬場別の AI 予想</p>
   <ul>
     {rest.map((h) => <li><a href={hubPath(h.slug)}>{h.name}競馬 AI予想</a></li>)}
+    {graded.map((r) => <li><a href={r.path}>{r.name} AI予想</a></li>)}
     {category === 'jra' && <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想</a></li>}
     {category === 'nankan' && <li><a href={TOKYO_DAISHOTEN.path}>{TOKYO_DAISHOTEN.name} AI予想</a></li>}
   </ul>
