@@ -12,7 +12,7 @@ const entry = nearestVisibleSeasonalRace(new Date());
     data-seasonal-race-entry
     data-entry-expires-at={entry.entryExpiresAt}
   >
-    {entry.name} {formatRaceDate(entry.date)} {entry.venue} 無料AI予想 →
+    {`${entry.name} ${formatRaceDate(entry.date)} ${entry.venue} 無料AI予想 →`}
   </a>
 )}
 

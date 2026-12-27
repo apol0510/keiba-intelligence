@@ -100,3 +100,18 @@ MK 2026-12-05「訪問者を増やして。検索からの訪問は KI が週 11
   上部の競馬場名を競馬場別ページへのリンクにし（`data-cta="free_hub_venue_tag"`）、リンクの文字を「川崎競馬 AI予想（無料）」にそろえた。開催日ページの競馬場リンクも「川崎競馬 AI予想」にした。
   配信は静的のままで Functions の回数は増えない。実績表示・価格・会員権利は変えない。
 - 評価: 反映 +28 日（2027-01-20 目安）に、上の 4 語のクリックと、川崎の語の掲載ページが `/free-prediction/kawasaki` に替わったか、`/free-prediction` の「中央競馬ai予想 無料」のクリック（144・26）が減っていないかを見る。
+
+## 10. 中央重賞（/free-prediction/jusho/<レース>・2026-12-28・KAO f376767a）
+
+- 事実（GA4・日本・12-20〜27）: `/g1/arima-kinen` に着地した人は 227 人（google 145・yahoo 70）。KI の利用者は 12-23 の 39 人から 12-27 の 195 人へ増え、増えた分の中心がこのページ。次に検索を受ける中央の重賞ページが無かった。
+- 実装: `src/pages/free-prediction/jusho/[slug].astro`（有馬記念と同じ SSR ＋ CDN キャッシュ・BreadcrumbList と FAQPage）。レースの一覧と検出は `src/lib/seo/jraGradedRaces.js`。
+  - 対象: 2027 年 1 月の平地重賞 11 レース（1/4 中山金杯・京都金杯、1/10 フェアリーS、1/11 シンザン記念、1/17 京成杯・日経新春杯、1/23 小倉牝馬S、1/24 AJCC・プロキオンS、1/31 根岸S・シルクロードS）。
+    開催日・場・コース・格は JRA 公式「2027 年 重賞レース一覧」（`/datafile/seiseki/replay/2027/jyusyo.html`・2026-12-28 確認）。
+  - 過去の結果: `scripts/buildJraGradedHistory.mjs` が JRA 公式のレース成績データから `src/data/graded/jraGradedHistory.json` を作る（2017〜2026 年・小倉牝馬S は 2025 年から）。
+    手元の horseHistories（別に取り込んだ JRA 公式の競走成績）1,663 件と照合し、勝ち馬・人気・騎手・タイム・2〜3 着・馬場・頭数の食い違いは 0 件。
+    コースが年で違うレースはコースの列を出し、タイムの比較は今年と同じコースの年だけで行う。
+  - 当日: JRA の予想 JSON にそのレースが入った deploy から、AI展望・出走馬・発走時刻と、日付ページの該当レースへのリンクを自動で出す。印・AI指数・買い目は出さない。
+  - 入口: `GradedRaceEntry.astro` が次の開催日の重賞だけを出し、発走後は次の重賞へ替わる（トップ・`/free-prediction`・`/free-prediction/jra`・`/g1/arima-kinen`）。
+    競馬場別の入口・中央の開催日ページ（`VenueHubLinks`）・ほかの重賞のページからもリンクする。sitemap に 11 URL。
+- 増やし方: `JRA_GRADED_RACES` に 1 行足し、`node scripts/buildJraGradedHistory.mjs`（約 15 秒）を実行して JSON を commit する。翌年は date を差し替えて再実行する（URL は同じ）。
+- 評価: 2027-01-05 に金杯 2 ページの検索からの着地（目標 50 人）と、このページからの無料登録（目標 3 件・`data-cta="graded_*"`）を見る。1/12・1/19 に続くレースを同じ指標で見る。

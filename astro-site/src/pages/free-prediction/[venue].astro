@@ -23,6 +23,7 @@ import { renderJsonLd } from '../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../lib/seo/sitemap.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
 import { TOKYO_DAISHOTEN, isSeasonalRaceVisible } from '../../lib/seo/seasonalRaces.js';
+import { JRA_GRADED_RACES } from '../../lib/seo/jraGradedRaces.js';
 import { NANKAN_NEW_YEAR_PATH, NANKAN_NEW_YEAR } from '../../lib/seo/newYearNankan.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
 import {
@@ -103,6 +104,7 @@ const jsonLd = hubJsonLd(hub, faq, SITE_ORIGIN);
 
 const sameCategory = VENUE_HUBS.filter((h) => h.category === hub.category && h.slug !== hub.slug);
 const otherCategory = VENUE_HUBS.filter((h) => h.category !== hub.category);
+const gradedHere = JRA_GRADED_RACES.filter((r) => r.venueSlug === hub.slug);
 const isOoi = hub.slug === TOKYO_DAISHOTEN.venueSlug;
 const showTokyoDaishoten = isOoi && isSeasonalRaceVisible(new Date(), TOKYO_DAISHOTEN);
 const showNewYear = !isJra && ['ooi', 'kawasaki', 'urawa'].includes(hub.slug) && isSeasonalRaceVisible(new Date(), NANKAN_NEW_YEAR);
@@ -223,6 +225,9 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
       <ul class="data-links">
         {courses.map((c) => (
           <li><a href={`/course/${c.slug}`}>{hub.name} {c.surface}{c.distance}m のコース傾向</a></li>
+        ))}
+        {gradedHere.map((r) => (
+          <li><a href={r.path} data-cta="venue_hub_graded">{r.name} AI予想（{formatRaceDate(r.date)} {r.venue}{r.surface}{r.distance}m）</a></li>
         ))}
         {hub.slug === ARIMA_KINEN.venueSlug && (
           <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想（{formatRaceDate(ARIMA_KINEN.date)} 中山芝2500m）</a></li>
