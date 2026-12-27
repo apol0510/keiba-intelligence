@@ -118,6 +118,18 @@ export function firstSourceMetadata(v) {
 }
 
 /**
+ * 検証済みの流入元を Cookie に保存する Set-Cookie 値。列挙値以外は空文字。
+ * @param {unknown} v
+ * @param {boolean} secure
+ * @returns {string}
+ */
+export function firstSourceCookie(v, secure = true) {
+  const metadata = firstSourceMetadata(v);
+  if (!metadata.ki_source) return '';
+  return `${FIRST_SOURCE_COOKIE}=${metadata.ki_source}; Max-Age=${FIRST_SOURCE_MAX_AGE_SEC}; Path=/; SameSite=Lax${secure ? '; Secure' : ''}`;
+}
+
+/**
  * マジックリンクの末尾に付けるクエリ（`&fs=<列挙値>`）。列挙値でなければ空文字。
  * @param {unknown} v
  * @returns {string}
