@@ -1,82 +1,84 @@
 {
  "schema": "ki.nankan-course-stats/v1",
- "generatedAt": "2026-11-27T19:24:45.439Z",
+ "generatedAt": "2026-12-27T09:06:18.253Z",
  "source": "keiba-data-shared nankan/results",
  "minRaces": 40,
+ "recentDays": 91,
+ "recentFrom": "2026-09-26",
  "baseline": {
-  "races": 2779,
+  "races": 3041,
   "from": "2026-01-23",
-  "to": "2026-11-27",
+  "to": "2026-12-25",
   "popularity": [
    {
     "label": "1番人気",
-    "starters": 2763,
-    "win": 1206,
-    "top3": 2023,
-    "winRate": 43.6,
-    "top3Rate": 73.2
+    "starters": 3027,
+    "win": 1337,
+    "top3": 2229,
+    "winRate": 44.2,
+    "top3Rate": 73.6
    },
    {
     "label": "2番人気",
-    "starters": 2758,
-    "win": 545,
-    "top3": 1559,
-    "winRate": 19.8,
+    "starters": 3020,
+    "win": 600,
+    "top3": 1707,
+    "winRate": 19.9,
     "top3Rate": 56.5
    },
    {
     "label": "3番人気",
-    "starters": 2751,
-    "win": 342,
-    "top3": 1240,
-    "winRate": 12.4,
-    "top3Rate": 45.1
+    "starters": 3013,
+    "win": 366,
+    "top3": 1356,
+    "winRate": 12.1,
+    "top3Rate": 45
    },
    {
     "label": "4〜6番人気",
-    "starters": 8207,
-    "win": 485,
-    "top3": 2303,
-    "winRate": 5.9,
-    "top3Rate": 28.1
+    "starters": 8996,
+    "win": 521,
+    "top3": 2501,
+    "winRate": 5.8,
+    "top3Rate": 27.8
    },
    {
     "label": "7番人気以下",
-    "starters": 14280,
-    "win": 201,
-    "top3": 1174,
+    "starters": 15682,
+    "win": 220,
+    "top3": 1300,
     "winRate": 1.4,
-    "top3Rate": 8.2
+    "top3Rate": 8.3
    }
   ],
   "inner": {
-   "starters": 12197,
-   "win": 1095,
-   "top3": 3287,
+   "starters": 13356,
+   "win": 1200,
+   "top3": 3607,
    "winRate": 9,
-   "top3Rate": 26.9
-  },
-  "outer": {
-   "starters": 18544,
-   "win": 1684,
-   "top3": 5007,
-   "winRate": 9.1,
    "top3Rate": 27
   },
+  "outer": {
+   "starters": 20364,
+   "win": 1844,
+   "top3": 5481,
+   "winRate": 9.1,
+   "top3Rate": 26.9
+  },
   "winnerCorner": {
-   "known": 2595,
-   "front": 1654,
-   "mid": 723,
-   "back": 218,
-   "frontRate": 63.7,
-   "midRate": 27.9,
-   "backRate": 8.4
+   "known": 2857,
+   "front": 1828,
+   "mid": 783,
+   "back": 246,
+   "frontRate": 64,
+   "midRate": 27.4,
+   "backRate": 8.6
   },
   "payouts": {
-   "tanshoMedian": 340,
-   "umatanMedian": 2080,
-   "sanrentanMedian": 12270,
-   "tanshoOver1000Rate": 17.7
+   "tanshoMedian": 330,
+   "umatanMedian": 2060,
+   "sanrentanMedian": 12060,
+   "tanshoOver1000Rate": 17.5
   }
  },
  "courses": [
@@ -86,153 +88,236 @@
    "venue": "大井",
    "surface": "ダート",
    "distance": 1200,
-   "races": 339,
+   "races": 372,
    "from": "2026-01-26",
-   "to": "2026-11-20",
+   "to": "2026-12-25",
    "avgField": 12.4,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 337,
-     "win": 164,
-     "top3": 254,
-     "winRate": 48.7,
-     "top3Rate": 75.4
+     "starters": 371,
+     "win": 177,
+     "top3": 281,
+     "winRate": 47.7,
+     "top3Rate": 75.7
     },
     {
      "label": "2番人気",
-     "starters": 336,
-     "win": 59,
-     "top3": 191,
-     "winRate": 17.6,
-     "top3Rate": 56.8
+     "starters": 371,
+     "win": 70,
+     "top3": 211,
+     "winRate": 18.9,
+     "top3Rate": 56.9
     },
     {
      "label": "3番人気",
-     "starters": 339,
-     "win": 44,
-     "top3": 153,
-     "winRate": 13,
-     "top3Rate": 45.1
+     "starters": 372,
+     "win": 48,
+     "top3": 166,
+     "winRate": 12.9,
+     "top3Rate": 44.6
     },
     {
      "label": "4〜6番人気",
-     "starters": 1011,
-     "win": 55,
-     "top3": 272,
-     "winRate": 5.4,
-     "top3Rate": 26.9
+     "starters": 1110,
+     "win": 58,
+     "top3": 298,
+     "winRate": 5.2,
+     "top3Rate": 26.8
     },
     {
      "label": "7番人気以下",
-     "starters": 2177,
-     "win": 17,
-     "top3": 147,
+     "starters": 2364,
+     "win": 20,
+     "top3": 162,
      "winRate": 0.8,
-     "top3Rate": 6.8
+     "top3Rate": 6.9
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 360,
-     "win": 22,
-     "top3": 85,
-     "winRate": 6.1,
-     "top3Rate": 23.6
+     "starters": 392,
+     "win": 23,
+     "top3": 89,
+     "winRate": 5.9,
+     "top3Rate": 22.7
     },
     {
      "bracket": 2,
-     "starters": 382,
-     "win": 30,
-     "top3": 88,
-     "winRate": 7.9,
-     "top3Rate": 23
+     "starters": 417,
+     "win": 35,
+     "top3": 100,
+     "winRate": 8.4,
+     "top3Rate": 24
     },
     {
      "bracket": 3,
-     "starters": 484,
-     "win": 46,
-     "top3": 126,
-     "winRate": 9.5,
-     "top3Rate": 26
+     "starters": 528,
+     "win": 49,
+     "top3": 138,
+     "winRate": 9.3,
+     "top3Rate": 26.1
     },
     {
      "bracket": 4,
-     "starters": 533,
-     "win": 36,
-     "top3": 113,
-     "winRate": 6.8,
+     "starters": 584,
+     "win": 38,
+     "top3": 124,
+     "winRate": 6.5,
      "top3Rate": 21.2
     },
     {
      "bracket": 5,
-     "starters": 574,
-     "win": 45,
-     "top3": 134,
-     "winRate": 7.8,
-     "top3Rate": 23.3
+     "starters": 630,
+     "win": 54,
+     "top3": 153,
+     "winRate": 8.6,
+     "top3Rate": 24.3
     },
     {
      "bracket": 6,
-     "starters": 605,
-     "win": 44,
-     "top3": 140,
-     "winRate": 7.3,
-     "top3Rate": 23.1
+     "starters": 659,
+     "win": 53,
+     "top3": 160,
+     "winRate": 8,
+     "top3Rate": 24.3
     },
     {
      "bracket": 7,
-     "starters": 627,
-     "win": 64,
-     "top3": 174,
-     "winRate": 10.2,
-     "top3Rate": 27.8
+     "starters": 684,
+     "win": 67,
+     "top3": 184,
+     "winRate": 9.8,
+     "top3Rate": 26.9
     },
     {
      "bracket": 8,
-     "starters": 630,
-     "win": 52,
-     "top3": 155,
-     "winRate": 8.3,
-     "top3Rate": 24.6
+     "starters": 689,
+     "win": 54,
+     "top3": 168,
+     "winRate": 7.8,
+     "top3Rate": 24.4
     }
    ],
    "inner": {
-    "starters": 1759,
-    "win": 134,
-    "top3": 412,
-    "winRate": 7.6,
-    "top3Rate": 23.4
+    "starters": 1921,
+    "win": 145,
+    "top3": 451,
+    "winRate": 7.5,
+    "top3Rate": 23.5
    },
    "outer": {
-    "starters": 2436,
-    "win": 205,
-    "top3": 603,
-    "winRate": 8.4,
-    "top3Rate": 24.8
+    "starters": 2662,
+    "win": 228,
+    "top3": 665,
+    "winRate": 8.6,
+    "top3Rate": 25
    },
    "winnerCorner": {
-    "known": 315,
-    "front": 176,
-    "mid": 96,
-    "back": 43,
-    "frontRate": 55.9,
-    "midRate": 30.5,
-    "backRate": 13.7
+    "known": 348,
+    "front": 195,
+    "mid": 104,
+    "back": 49,
+    "frontRate": 56,
+    "midRate": 29.9,
+    "backRate": 14.1
    },
    "payouts": {
     "tanshoMedian": 310,
-    "umatanMedian": 1920,
-    "sanrentanMedian": 11570,
-    "tanshoOver1000Rate": 13.9
+    "umatanMedian": 1905,
+    "sanrentanMedian": 11355,
+    "tanshoOver1000Rate": 14
    },
    "summary": [
-    "1番人気の勝率は48.7%で、南関4場の平均（43.6%）より高く、1番人気が信頼しやすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）23.4%・外枠（5〜8枠）24.8%で、枠の内外による差は小さめです。",
-    "勝ち馬の55.9%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
-    "単勝の配当は中央値310円、馬単は中央値1,920円です。"
-   ]
+    "1番人気の勝率は47.7%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）23.5%・外枠（5〜8枠）25%で、枠の内外による差は小さめです。",
+    "勝ち馬の56%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
+    "単勝の配当は中央値310円、馬単は中央値1,905円です。"
+   ],
+   "recent": {
+    "races": 98,
+    "from": "2026-10-04",
+    "to": "2026-12-25",
+    "avgField": 11.9,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 97,
+      "win": 47,
+      "top3": 78,
+      "winRate": 48.5,
+      "top3Rate": 80.4
+     },
+     {
+      "label": "2番人気",
+      "starters": 97,
+      "win": 23,
+      "top3": 54,
+      "winRate": 23.7,
+      "top3Rate": 55.7
+     },
+     {
+      "label": "3番人気",
+      "starters": 98,
+      "win": 9,
+      "top3": 42,
+      "winRate": 9.2,
+      "top3Rate": 42.9
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 293,
+      "win": 14,
+      "top3": 78,
+      "winRate": 4.8,
+      "top3Rate": 26.6
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 581,
+      "win": 5,
+      "top3": 42,
+      "winRate": 0.9,
+      "top3Rate": 7.2
+     }
+    ],
+    "inner": {
+     "starters": 479,
+     "win": 41,
+     "top3": 125,
+     "winRate": 8.6,
+     "top3Rate": 26.1
+    },
+    "outer": {
+     "starters": 687,
+     "win": 57,
+     "top3": 169,
+     "winRate": 8.3,
+     "top3Rate": 24.6
+    },
+    "winnerCorner": {
+     "known": 92,
+     "front": 53,
+     "mid": 28,
+     "back": 11,
+     "frontRate": 57.6,
+     "midRate": 30.4,
+     "backRate": 12
+    },
+    "payouts": {
+     "tanshoMedian": 325,
+     "umatanMedian": 1980,
+     "sanrentanMedian": 10130,
+     "tanshoOver1000Rate": 9.2
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は48.5%（期間全体47.7%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は57.6%が4コーナーを2番手以内で回っています（期間全体56%）。",
+     "直近3か月の3着以内率は内枠26.1%・外枠24.6%で、直近は枠の内外による差は小さめです。",
+     "直近3か月の配当は単勝の中央値325円、馬単の中央値1,980円です。"
+    ]
+   }
   },
   {
    "slug": "ooi-1400",
@@ -240,153 +325,236 @@
    "venue": "大井",
    "surface": "ダート",
    "distance": 1400,
-   "races": 225,
+   "races": 243,
    "from": "2026-01-26",
-   "to": "2026-11-20",
+   "to": "2026-12-25",
    "avgField": 11.5,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 224,
-     "win": 112,
-     "top3": 169,
-     "winRate": 50,
-     "top3Rate": 75.4
+     "starters": 243,
+     "win": 123,
+     "top3": 187,
+     "winRate": 50.6,
+     "top3Rate": 77
     },
     {
      "label": "2番人気",
-     "starters": 224,
-     "win": 42,
-     "top3": 124,
-     "winRate": 18.8,
-     "top3Rate": 55.4
+     "starters": 242,
+     "win": 45,
+     "top3": 136,
+     "winRate": 18.6,
+     "top3Rate": 56.2
     },
     {
      "label": "3番人気",
-     "starters": 223,
-     "win": 26,
-     "top3": 96,
-     "winRate": 11.7,
-     "top3Rate": 43
+     "starters": 241,
+     "win": 28,
+     "top3": 106,
+     "winRate": 11.6,
+     "top3Rate": 44
     },
     {
      "label": "4〜6番人気",
-     "starters": 664,
-     "win": 30,
-     "top3": 183,
-     "winRate": 4.5,
-     "top3Rate": 27.6
+     "starters": 720,
+     "win": 32,
+     "top3": 195,
+     "winRate": 4.4,
+     "top3Rate": 27.1
     },
     {
      "label": "7番人気以下",
-     "starters": 1240,
-     "win": 15,
-     "top3": 101,
+     "starters": 1332,
+     "win": 16,
+     "top3": 105,
      "winRate": 1.2,
-     "top3Rate": 8.1
+     "top3Rate": 7.9
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 231,
-     "win": 22,
-     "top3": 68,
-     "winRate": 9.5,
-     "top3Rate": 29.4
+     "starters": 248,
+     "win": 25,
+     "top3": 74,
+     "winRate": 10.1,
+     "top3Rate": 29.8
     },
     {
      "bracket": 2,
-     "starters": 232,
-     "win": 20,
-     "top3": 53,
-     "winRate": 8.6,
-     "top3Rate": 22.8
+     "starters": 252,
+     "win": 23,
+     "top3": 56,
+     "winRate": 9.1,
+     "top3Rate": 22.2
     },
     {
      "bracket": 3,
-     "starters": 283,
-     "win": 17,
-     "top3": 73,
-     "winRate": 6,
-     "top3Rate": 25.8
+     "starters": 305,
+     "win": 18,
+     "top3": 81,
+     "winRate": 5.9,
+     "top3Rate": 26.6
     },
     {
      "bracket": 4,
-     "starters": 307,
-     "win": 27,
-     "top3": 79,
-     "winRate": 8.8,
-     "top3Rate": 25.7
+     "starters": 333,
+     "win": 29,
+     "top3": 84,
+     "winRate": 8.7,
+     "top3Rate": 25.2
     },
     {
      "bracket": 5,
-     "starters": 350,
-     "win": 28,
-     "top3": 81,
-     "winRate": 8,
+     "starters": 376,
+     "win": 31,
+     "top3": 87,
+     "winRate": 8.2,
      "top3Rate": 23.1
     },
     {
      "bracket": 6,
-     "starters": 379,
-     "win": 41,
-     "top3": 113,
-     "winRate": 10.8,
-     "top3Rate": 29.8
+     "starters": 407,
+     "win": 42,
+     "top3": 118,
+     "winRate": 10.3,
+     "top3Rate": 29
     },
     {
      "bracket": 7,
-     "starters": 396,
-     "win": 40,
-     "top3": 104,
-     "winRate": 10.1,
-     "top3Rate": 26.3
+     "starters": 428,
+     "win": 43,
+     "top3": 116,
+     "winRate": 10,
+     "top3Rate": 27.1
     },
     {
      "bracket": 8,
-     "starters": 396,
-     "win": 30,
-     "top3": 102,
-     "winRate": 7.6,
-     "top3Rate": 25.8
+     "starters": 428,
+     "win": 33,
+     "top3": 113,
+     "winRate": 7.7,
+     "top3Rate": 26.4
     }
    ],
    "inner": {
-    "starters": 1053,
-    "win": 86,
-    "top3": 273,
-    "winRate": 8.2,
+    "starters": 1138,
+    "win": 95,
+    "top3": 295,
+    "winRate": 8.3,
     "top3Rate": 25.9
    },
    "outer": {
-    "starters": 1521,
-    "win": 139,
-    "top3": 400,
+    "starters": 1639,
+    "win": 149,
+    "top3": 434,
     "winRate": 9.1,
-    "top3Rate": 26.3
+    "top3Rate": 26.5
    },
    "winnerCorner": {
-    "known": 209,
-    "front": 100,
-    "mid": 86,
-    "back": 23,
-    "frontRate": 47.8,
-    "midRate": 41.1,
-    "backRate": 11
+    "known": 227,
+    "front": 107,
+    "mid": 92,
+    "back": 28,
+    "frontRate": 47.1,
+    "midRate": 40.5,
+    "backRate": 12.3
    },
    "payouts": {
     "tanshoMedian": 280,
-    "umatanMedian": 1930,
-    "sanrentanMedian": 10660,
+    "umatanMedian": 1820,
+    "sanrentanMedian": 10190,
     "tanshoOver1000Rate": 16
    },
    "summary": [
-    "1番人気の勝率は50%で、南関4場の平均（43.6%）より高く、1番人気が信頼しやすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）25.9%・外枠（5〜8枠）26.3%で、枠の内外による差は小さめです。",
-    "勝ち馬の47.8%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
-    "単勝の配当は中央値280円、馬単は中央値1,930円です。"
-   ]
+    "1番人気の勝率は50.6%で、南関4場の平均（44.2%）より高く、1番人気が信頼しやすいコースです。",
+    "3着以内に入る率は内枠（1〜4枠）25.9%・外枠（5〜8枠）26.5%で、枠の内外による差は小さめです。",
+    "勝ち馬の47.1%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
+    "単勝の配当は中央値280円、馬単は中央値1,820円です。"
+   ],
+   "recent": {
+    "races": 62,
+    "from": "2026-10-04",
+    "to": "2026-12-25",
+    "avgField": 11.2,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 62,
+      "win": 25,
+      "top3": 48,
+      "winRate": 40.3,
+      "top3Rate": 77.4
+     },
+     {
+      "label": "2番人気",
+      "starters": 62,
+      "win": 18,
+      "top3": 42,
+      "winRate": 29,
+      "top3Rate": 67.7
+     },
+     {
+      "label": "3番人気",
+      "starters": 62,
+      "win": 8,
+      "top3": 27,
+      "winRate": 12.9,
+      "top3Rate": 43.5
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 184,
+      "win": 8,
+      "top3": 47,
+      "winRate": 4.3,
+      "top3Rate": 25.5
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 323,
+      "win": 4,
+      "top3": 22,
+      "winRate": 1.2,
+      "top3Rate": 6.8
+     }
+    ],
+    "inner": {
+     "starters": 289,
+     "win": 25,
+     "top3": 76,
+     "winRate": 8.7,
+     "top3Rate": 26.3
+    },
+    "outer": {
+     "starters": 404,
+     "win": 38,
+     "top3": 110,
+     "winRate": 9.4,
+     "top3Rate": 27.2
+    },
+    "winnerCorner": {
+     "known": 60,
+     "front": 25,
+     "mid": 23,
+     "back": 12,
+     "frontRate": 41.7,
+     "midRate": 38.3,
+     "backRate": 20
+    },
+    "payouts": {
+     "tanshoMedian": 305,
+     "umatanMedian": 2050,
+     "sanrentanMedian": 9440,
+     "tanshoOver1000Rate": 17.7
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は40.3%（期間全体50.6%）で、直近は1番人気が崩れて、人気薄の馬が勝つ場面が増えています。",
+     "直近3か月の勝ち馬は41.7%が4コーナーを2番手以内で回っています（期間全体47.1%）。直近は差し・追い込みが届く場面が増えています。",
+     "直近3か月の3着以内率は内枠26.3%・外枠27.2%で、直近は枠の内外による差は小さめです。",
+     "直近3か月の配当は単勝の中央値305円、馬単の中央値2,050円です。"
+    ]
+   }
   },
   {
    "slug": "ooi-1600",
@@ -394,48 +562,48 @@
    "venue": "大井",
    "surface": "ダート",
    "distance": 1600,
-   "races": 269,
+   "races": 286,
    "from": "2026-01-26",
-   "to": "2026-11-20",
+   "to": "2026-12-25",
    "avgField": 11.4,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 266,
-     "win": 126,
-     "top3": 205,
-     "winRate": 47.4,
-     "top3Rate": 77.1
+     "starters": 284,
+     "win": 136,
+     "top3": 217,
+     "winRate": 47.9,
+     "top3Rate": 76.4
     },
     {
      "label": "2番人気",
-     "starters": 271,
-     "win": 52,
-     "top3": 152,
-     "winRate": 19.2,
-     "top3Rate": 56.1
+     "starters": 288,
+     "win": 56,
+     "top3": 161,
+     "winRate": 19.4,
+     "top3Rate": 55.9
     },
     {
      "label": "3番人気",
-     "starters": 270,
-     "win": 27,
-     "top3": 116,
-     "winRate": 10,
-     "top3Rate": 43
+     "starters": 287,
+     "win": 29,
+     "top3": 123,
+     "winRate": 10.1,
+     "top3Rate": 42.9
     },
     {
      "label": "4〜6番人気",
-     "starters": 802,
-     "win": 51,
-     "top3": 228,
-     "winRate": 6.4,
-     "top3Rate": 28.4
+     "starters": 853,
+     "win": 52,
+     "top3": 246,
+     "winRate": 6.1,
+     "top3Rate": 28.8
     },
     {
      "label": "7番人気以下",
-     "starters": 1452,
-     "win": 13,
-     "top3": 105,
+     "starters": 1551,
+     "win": 14,
+     "top3": 111,
      "winRate": 0.9,
      "top3Rate": 7.2
     }
@@ -443,104 +611,187 @@
    "brackets": [
     {
      "bracket": 1,
-     "starters": 267,
-     "win": 22,
-     "top3": 72,
-     "winRate": 8.2,
-     "top3Rate": 27
+     "starters": 285,
+     "win": 24,
+     "top3": 76,
+     "winRate": 8.4,
+     "top3Rate": 26.7
     },
     {
      "bracket": 2,
-     "starters": 271,
-     "win": 27,
-     "top3": 75,
-     "winRate": 10,
-     "top3Rate": 27.7
+     "starters": 287,
+     "win": 29,
+     "top3": 80,
+     "winRate": 10.1,
+     "top3Rate": 27.9
     },
     {
      "bracket": 3,
-     "starters": 321,
-     "win": 31,
-     "top3": 105,
-     "winRate": 9.7,
-     "top3Rate": 32.7
+     "starters": 344,
+     "win": 33,
+     "top3": 111,
+     "winRate": 9.6,
+     "top3Rate": 32.3
     },
     {
      "bracket": 4,
-     "starters": 364,
-     "win": 37,
-     "top3": 92,
-     "winRate": 10.2,
-     "top3Rate": 25.3
+     "starters": 389,
+     "win": 40,
+     "top3": 99,
+     "winRate": 10.3,
+     "top3Rate": 25.4
     },
     {
      "bracket": 5,
-     "starters": 405,
-     "win": 37,
-     "top3": 110,
-     "winRate": 9.1,
-     "top3Rate": 27.2
+     "starters": 432,
+     "win": 38,
+     "top3": 114,
+     "winRate": 8.8,
+     "top3Rate": 26.4
     },
     {
      "bracket": 6,
-     "starters": 445,
-     "win": 34,
-     "top3": 105,
-     "winRate": 7.6,
+     "starters": 474,
+     "win": 38,
+     "top3": 112,
+     "winRate": 8,
      "top3Rate": 23.6
     },
     {
      "bracket": 7,
-     "starters": 479,
-     "win": 40,
-     "top3": 109,
-     "winRate": 8.4,
-     "top3Rate": 22.8
+     "starters": 509,
+     "win": 42,
+     "top3": 121,
+     "winRate": 8.3,
+     "top3Rate": 23.8
     },
     {
      "bracket": 8,
-     "starters": 505,
-     "win": 41,
-     "top3": 137,
-     "winRate": 8.1,
-     "top3Rate": 27.1
+     "starters": 539,
+     "win": 43,
+     "top3": 144,
+     "winRate": 8,
+     "top3Rate": 26.7
     }
    ],
    "inner": {
-    "starters": 1223,
-    "win": 117,
-    "top3": 344,
-    "winRate": 9.6,
-    "top3Rate": 28.1
+    "starters": 1305,
+    "win": 126,
+    "top3": 366,
+    "winRate": 9.7,
+    "top3Rate": 28
    },
    "outer": {
-    "starters": 1834,
-    "win": 152,
-    "top3": 461,
-    "winRate": 8.3,
+    "starters": 1954,
+    "win": 161,
+    "top3": 491,
+    "winRate": 8.2,
     "top3Rate": 25.1
    },
    "winnerCorner": {
-    "known": 258,
-    "front": 150,
-    "mid": 86,
-    "back": 22,
-    "frontRate": 58.1,
-    "midRate": 33.3,
-    "backRate": 8.5
+    "known": 275,
+    "front": 157,
+    "mid": 93,
+    "back": 25,
+    "frontRate": 57.1,
+    "midRate": 33.8,
+    "backRate": 9.1
    },
    "payouts": {
-    "tanshoMedian": 330,
-    "umatanMedian": 1850,
-    "sanrentanMedian": 11330,
-    "tanshoOver1000Rate": 17.1
+    "tanshoMedian": 325,
+    "umatanMedian": 1910,
+    "sanrentanMedian": 11430,
+    "tanshoOver1000Rate": 16.8
    },
    "summary": [
-    "1番人気の勝率は47.4%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）28.1%・外枠（5〜8枠）25.1%で、内枠が有利です。",
-    "勝ち馬の58.1%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
-    "単勝の配当は中央値330円、馬単は中央値1,850円です。"
-   ]
+    "1番人気の勝率は47.9%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）28%・外枠（5〜8枠）25.1%で、枠の内外による差は小さめです。",
+    "勝ち馬の57.1%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
+    "単勝の配当は中央値325円、馬単は中央値1,910円です。"
+   ],
+   "recent": {
+    "races": 71,
+    "from": "2026-10-04",
+    "to": "2026-12-25",
+    "avgField": 11.6,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 71,
+      "win": 34,
+      "top3": 52,
+      "winRate": 47.9,
+      "top3Rate": 73.2
+     },
+     {
+      "label": "2番人気",
+      "starters": 71,
+      "win": 16,
+      "top3": 40,
+      "winRate": 22.5,
+      "top3Rate": 56.3
+     },
+     {
+      "label": "3番人気",
+      "starters": 71,
+      "win": 6,
+      "top3": 30,
+      "winRate": 8.5,
+      "top3Rate": 42.3
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 212,
+      "win": 11,
+      "top3": 66,
+      "winRate": 5.2,
+      "top3Rate": 31.1
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 396,
+      "win": 4,
+      "top3": 25,
+      "winRate": 1,
+      "top3Rate": 6.3
+     }
+    ],
+    "inner": {
+     "starters": 330,
+     "win": 34,
+     "top3": 94,
+     "winRate": 10.3,
+     "top3Rate": 28.5
+    },
+    "outer": {
+     "starters": 491,
+     "win": 37,
+     "top3": 119,
+     "winRate": 7.5,
+     "top3Rate": 24.2
+    },
+    "winnerCorner": {
+     "known": 67,
+     "front": 31,
+     "mid": 30,
+     "back": 6,
+     "frontRate": 46.3,
+     "midRate": 44.8,
+     "backRate": 9
+    },
+    "payouts": {
+     "tanshoMedian": 320,
+     "umatanMedian": 2000,
+     "sanrentanMedian": 9190,
+     "tanshoOver1000Rate": 18.3
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は47.9%（期間全体47.9%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は46.3%が4コーナーを2番手以内で回っています（期間全体57.1%）。直近は差し・追い込みが届く場面が増えています。",
+     "直近3か月の3着以内率は内枠28.5%・外枠24.2%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値320円、馬単の中央値2,000円です。"
+    ]
+   }
   },
   {
    "slug": "ooi-1800",
@@ -548,153 +799,236 @@
    "venue": "大井",
    "surface": "ダート",
    "distance": 1800,
-   "races": 50,
+   "races": 56,
    "from": "2026-01-26",
-   "to": "2026-11-17",
-   "avgField": 12.4,
+   "to": "2026-12-25",
+   "avgField": 12.2,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 47,
-     "win": 17,
-     "top3": 34,
-     "winRate": 36.2,
-     "top3Rate": 72.3
+     "starters": 53,
+     "win": 22,
+     "top3": 39,
+     "winRate": 41.5,
+     "top3Rate": 73.6
     },
     {
      "label": "2番人気",
-     "starters": 50,
+     "starters": 56,
      "win": 10,
-     "top3": 29,
-     "winRate": 20,
-     "top3Rate": 58
+     "top3": 33,
+     "winRate": 17.9,
+     "top3Rate": 58.9
     },
     {
      "label": "3番人気",
-     "starters": 50,
+     "starters": 56,
      "win": 8,
-     "top3": 26,
-     "winRate": 16,
-     "top3Rate": 52
+     "top3": 28,
+     "winRate": 14.3,
+     "top3Rate": 50
     },
     {
      "label": "4〜6番人気",
-     "starters": 150,
-     "win": 13,
-     "top3": 43,
-     "winRate": 8.7,
-     "top3Rate": 28.7
+     "starters": 167,
+     "win": 14,
+     "top3": 50,
+     "winRate": 8.4,
+     "top3Rate": 29.9
     },
     {
      "label": "7番人気以下",
-     "starters": 318,
+     "starters": 348,
      "win": 2,
      "top3": 18,
      "winRate": 0.6,
-     "top3Rate": 5.7
+     "top3Rate": 5.2
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 56,
-     "win": 3,
-     "top3": 8,
-     "winRate": 5.4,
-     "top3Rate": 14.3
+     "starters": 64,
+     "win": 5,
+     "top3": 12,
+     "winRate": 7.8,
+     "top3Rate": 18.8
     },
     {
      "bracket": 2,
-     "starters": 63,
-     "win": 3,
-     "top3": 14,
-     "winRate": 4.8,
-     "top3Rate": 22.2
+     "starters": 71,
+     "win": 4,
+     "top3": 18,
+     "winRate": 5.6,
+     "top3Rate": 25.4
     },
     {
      "bracket": 3,
-     "starters": 72,
+     "starters": 80,
      "win": 6,
-     "top3": 20,
-     "winRate": 8.3,
-     "top3Rate": 27.8
+     "top3": 23,
+     "winRate": 7.5,
+     "top3Rate": 28.8
     },
     {
      "bracket": 4,
-     "starters": 76,
-     "win": 5,
-     "top3": 15,
-     "winRate": 6.6,
-     "top3Rate": 19.7
+     "starters": 83,
+     "win": 6,
+     "top3": 16,
+     "winRate": 7.2,
+     "top3Rate": 19.3
     },
     {
      "bracket": 5,
-     "starters": 79,
-     "win": 5,
-     "top3": 21,
-     "winRate": 6.3,
-     "top3Rate": 26.6
+     "starters": 87,
+     "win": 7,
+     "top3": 24,
+     "winRate": 8,
+     "top3Rate": 27.6
     },
     {
      "bracket": 6,
-     "starters": 85,
+     "starters": 94,
      "win": 6,
-     "top3": 19,
-     "winRate": 7.1,
-     "top3Rate": 22.4
+     "top3": 21,
+     "winRate": 6.4,
+     "top3Rate": 22.3
     },
     {
      "bracket": 7,
-     "starters": 90,
+     "starters": 99,
      "win": 10,
-     "top3": 23,
-     "winRate": 11.1,
-     "top3Rate": 25.6
+     "top3": 24,
+     "winRate": 10.1,
+     "top3Rate": 24.2
     },
     {
      "bracket": 8,
-     "starters": 93,
+     "starters": 101,
      "win": 12,
      "top3": 30,
-     "winRate": 12.9,
-     "top3Rate": 32.3
+     "winRate": 11.9,
+     "top3Rate": 29.7
     }
    ],
    "inner": {
-    "starters": 267,
-    "win": 17,
-    "top3": 57,
-    "winRate": 6.4,
-    "top3Rate": 21.3
+    "starters": 298,
+    "win": 21,
+    "top3": 69,
+    "winRate": 7,
+    "top3Rate": 23.2
    },
    "outer": {
-    "starters": 347,
-    "win": 33,
-    "top3": 93,
-    "winRate": 9.5,
-    "top3Rate": 26.8
+    "starters": 381,
+    "win": 35,
+    "top3": 99,
+    "winRate": 9.2,
+    "top3Rate": 26
    },
    "winnerCorner": {
-    "known": 47,
-    "front": 27,
-    "mid": 12,
+    "known": 53,
+    "front": 31,
+    "mid": 14,
     "back": 8,
-    "frontRate": 57.4,
-    "midRate": 25.5,
-    "backRate": 17
+    "frontRate": 58.5,
+    "midRate": 26.4,
+    "backRate": 15.1
    },
    "payouts": {
-    "tanshoMedian": 390,
-    "umatanMedian": 2730,
-    "sanrentanMedian": 14310,
-    "tanshoOver1000Rate": 20
+    "tanshoMedian": 335,
+    "umatanMedian": 2370,
+    "sanrentanMedian": 12130,
+    "tanshoOver1000Rate": 19.6
    },
    "summary": [
-    "1番人気の勝率は36.2%で、南関4場の平均（43.6%）より低く、人気馬が崩れて高配当が出やすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）21.3%・外枠（5〜8枠）26.8%で、外枠が有利です。",
-    "勝ち馬の57.4%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
-    "単勝の配当は中央値390円、馬単は中央値2,730円です。"
-   ]
+    "1番人気の勝率は41.5%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）23.2%・外枠（5〜8枠）26%で、枠の内外による差は小さめです。",
+    "勝ち馬の58.5%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
+    "単勝の配当は中央値335円、馬単は中央値2,370円です。"
+   ],
+   "recent": {
+    "races": 15,
+    "from": "2026-10-04",
+    "to": "2026-12-25",
+    "avgField": 11.3,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 15,
+      "win": 10,
+      "top3": 12,
+      "winRate": 66.7,
+      "top3Rate": 80
+     },
+     {
+      "label": "2番人気",
+      "starters": 15,
+      "win": 1,
+      "top3": 11,
+      "winRate": 6.7,
+      "top3Rate": 73.3
+     },
+     {
+      "label": "3番人気",
+      "starters": 15,
+      "win": 2,
+      "top3": 8,
+      "winRate": 13.3,
+      "top3Rate": 53.3
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 44,
+      "win": 2,
+      "top3": 12,
+      "winRate": 4.5,
+      "top3Rate": 27.3
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 81,
+      "win": 0,
+      "top3": 2,
+      "winRate": 0,
+      "top3Rate": 2.5
+     }
+    ],
+    "inner": {
+     "starters": 75,
+     "win": 7,
+     "top3": 24,
+     "winRate": 9.3,
+     "top3Rate": 32
+    },
+    "outer": {
+     "starters": 95,
+     "win": 8,
+     "top3": 21,
+     "winRate": 8.4,
+     "top3Rate": 22.1
+    },
+    "winnerCorner": {
+     "known": 14,
+     "front": 8,
+     "mid": 5,
+     "back": 1,
+     "frontRate": 57.1,
+     "midRate": 35.7,
+     "backRate": 7.1
+    },
+    "payouts": {
+     "tanshoMedian": 220,
+     "umatanMedian": 1470,
+     "sanrentanMedian": 5940,
+     "tanshoOver1000Rate": 13.3
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は66.7%（期間全体41.5%）で、直近は1番人気がさらに信頼できています。",
+     "直近3か月の勝ち馬は57.1%が4コーナーを2番手以内で回っています（期間全体58.5%）。",
+     "直近3か月の3着以内率は内枠32%・外枠22.1%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値220円、馬単の中央値1,470円です。"
+    ]
+   }
   },
   {
    "slug": "kawasaki-900",
@@ -702,153 +1036,236 @@
    "venue": "川崎",
    "surface": "ダート",
    "distance": 900,
-   "races": 141,
+   "races": 154,
    "from": "2026-02-03",
-   "to": "2026-11-13",
-   "avgField": 10.6,
+   "to": "2026-12-18",
+   "avgField": 10.5,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 141,
-     "win": 63,
-     "top3": 109,
-     "winRate": 44.7,
+     "starters": 154,
+     "win": 66,
+     "top3": 119,
+     "winRate": 42.9,
      "top3Rate": 77.3
     },
     {
      "label": "2番人気",
-     "starters": 140,
-     "win": 31,
-     "top3": 74,
-     "winRate": 22.1,
-     "top3Rate": 52.9
+     "starters": 153,
+     "win": 37,
+     "top3": 84,
+     "winRate": 24.2,
+     "top3Rate": 54.9
     },
     {
      "label": "3番人気",
-     "starters": 138,
-     "win": 17,
-     "top3": 66,
-     "winRate": 12.3,
-     "top3Rate": 47.8
+     "starters": 151,
+     "win": 18,
+     "top3": 73,
+     "winRate": 11.9,
+     "top3Rate": 48.3
     },
     {
      "label": "4〜6番人気",
-     "starters": 414,
-     "win": 20,
-     "top3": 130,
-     "winRate": 4.8,
-     "top3Rate": 31.4
+     "starters": 453,
+     "win": 23,
+     "top3": 139,
+     "winRate": 5.1,
+     "top3Rate": 30.7
     },
     {
      "label": "7番人気以下",
-     "starters": 653,
+     "starters": 708,
      "win": 10,
-     "top3": 41,
-     "winRate": 1.5,
-     "top3Rate": 6.3
+     "top3": 44,
+     "winRate": 1.4,
+     "top3Rate": 6.2
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 134,
-     "win": 23,
-     "top3": 54,
-     "winRate": 17.2,
-     "top3Rate": 40.3
+     "starters": 147,
+     "win": 25,
+     "top3": 56,
+     "winRate": 17,
+     "top3Rate": 38.1
     },
     {
      "bracket": 2,
-     "starters": 137,
-     "win": 15,
-     "top3": 41,
-     "winRate": 10.9,
-     "top3Rate": 29.9
+     "starters": 150,
+     "win": 18,
+     "top3": 44,
+     "winRate": 12,
+     "top3Rate": 29.3
     },
     {
      "bracket": 3,
-     "starters": 138,
-     "win": 7,
-     "top3": 29,
-     "winRate": 5.1,
-     "top3Rate": 21
+     "starters": 151,
+     "win": 9,
+     "top3": 35,
+     "winRate": 6,
+     "top3Rate": 23.2
     },
     {
      "bracket": 4,
-     "starters": 137,
+     "starters": 149,
      "win": 10,
-     "top3": 39,
-     "winRate": 7.3,
-     "top3Rate": 28.5
+     "top3": 44,
+     "winRate": 6.7,
+     "top3Rate": 29.5
     },
     {
      "bracket": 5,
-     "starters": 219,
+     "starters": 237,
      "win": 29,
-     "top3": 66,
-     "winRate": 13.2,
-     "top3Rate": 30.1
+     "top3": 69,
+     "winRate": 12.2,
+     "top3Rate": 29.1
     },
     {
      "bracket": 6,
-     "starters": 229,
-     "win": 14,
-     "top3": 52,
-     "winRate": 6.1,
-     "top3Rate": 22.7
+     "starters": 249,
+     "win": 16,
+     "top3": 59,
+     "winRate": 6.4,
+     "top3Rate": 23.7
     },
     {
      "bracket": 7,
-     "starters": 242,
-     "win": 21,
-     "top3": 73,
-     "winRate": 8.7,
-     "top3Rate": 30.2
+     "starters": 266,
+     "win": 24,
+     "top3": 80,
+     "winRate": 9,
+     "top3Rate": 30.1
     },
     {
      "bracket": 8,
-     "starters": 250,
-     "win": 22,
-     "top3": 66,
-     "winRate": 8.8,
-     "top3Rate": 26.4
+     "starters": 270,
+     "win": 23,
+     "top3": 72,
+     "winRate": 8.5,
+     "top3Rate": 26.7
     }
    ],
    "inner": {
-    "starters": 546,
-    "win": 55,
-    "top3": 163,
-    "winRate": 10.1,
-    "top3Rate": 29.9
+    "starters": 597,
+    "win": 62,
+    "top3": 179,
+    "winRate": 10.4,
+    "top3Rate": 30
    },
    "outer": {
-    "starters": 940,
-    "win": 86,
-    "top3": 257,
-    "winRate": 9.1,
-    "top3Rate": 27.3
+    "starters": 1022,
+    "win": 92,
+    "top3": 280,
+    "winRate": 9,
+    "top3Rate": 27.4
    },
    "winnerCorner": {
-    "known": 136,
-    "front": 95,
-    "mid": 37,
+    "known": 149,
+    "front": 104,
+    "mid": 41,
     "back": 4,
-    "frontRate": 69.9,
-    "midRate": 27.2,
-    "backRate": 2.9
+    "frontRate": 69.8,
+    "midRate": 27.5,
+    "backRate": 2.7
    },
    "payouts": {
-    "tanshoMedian": 310,
-    "umatanMedian": 1570,
-    "sanrentanMedian": 9870,
-    "tanshoOver1000Rate": 17.7
+    "tanshoMedian": 320,
+    "umatanMedian": 1565,
+    "sanrentanMedian": 9110,
+    "tanshoOver1000Rate": 16.9
    },
    "summary": [
-    "1番人気の勝率は44.7%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）29.9%・外枠（5〜8枠）27.3%で、枠の内外による差は小さめです。",
-    "勝ち馬の69.9%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。前に行ける馬が特に有利なコースです。",
-    "単勝の配当は中央値310円、馬単は中央値1,570円です。"
-   ]
+    "1番人気の勝率は42.9%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）30%・外枠（5〜8枠）27.4%で、枠の内外による差は小さめです。",
+    "勝ち馬の69.8%が4コーナーを2番手以内で回っています（南関4場の平均64%）。前に行ける馬が特に有利なコースです。",
+    "単勝の配当は中央値320円、馬単は中央値1,565円です。"
+   ],
+   "recent": {
+    "races": 38,
+    "from": "2026-10-12",
+    "to": "2026-12-18",
+    "avgField": 10.6,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 38,
+      "win": 16,
+      "top3": 28,
+      "winRate": 42.1,
+      "top3Rate": 73.7
+     },
+     {
+      "label": "2番人気",
+      "starters": 38,
+      "win": 8,
+      "top3": 20,
+      "winRate": 21.1,
+      "top3Rate": 52.6
+     },
+     {
+      "label": "3番人気",
+      "starters": 38,
+      "win": 6,
+      "top3": 18,
+      "winRate": 15.8,
+      "top3Rate": 47.4
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 114,
+      "win": 7,
+      "top3": 35,
+      "winRate": 6.1,
+      "top3Rate": 30.7
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 172,
+      "win": 1,
+      "top3": 13,
+      "winRate": 0.6,
+      "top3Rate": 7.6
+     }
+    ],
+    "inner": {
+     "starters": 150,
+     "win": 19,
+     "top3": 49,
+     "winRate": 12.7,
+     "top3Rate": 32.7
+    },
+    "outer": {
+     "starters": 250,
+     "win": 19,
+     "top3": 65,
+     "winRate": 7.6,
+     "top3Rate": 26
+    },
+    "winnerCorner": {
+     "known": 36,
+     "front": 28,
+     "mid": 8,
+     "back": 0,
+     "frontRate": 77.8,
+     "midRate": 22.2,
+     "backRate": 0
+    },
+    "payouts": {
+     "tanshoMedian": 375,
+     "umatanMedian": 1925,
+     "sanrentanMedian": 9110,
+     "tanshoOver1000Rate": 13.2
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は42.1%（期間全体42.9%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は77.8%が4コーナーを2番手以内で回っています（期間全体69.8%）。直近は前に行った馬がさらに粘っています。",
+     "直近3か月の3着以内率は内枠32.7%・外枠26%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値375円、馬単の中央値1,925円です。"
+    ]
+   }
   },
   {
    "slug": "kawasaki-1400",
@@ -856,153 +1273,236 @@
    "venue": "川崎",
    "surface": "ダート",
    "distance": 1400,
-   "races": 279,
+   "races": 304,
    "from": "2026-02-02",
-   "to": "2026-11-13",
+   "to": "2026-12-18",
    "avgField": 10.3,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 280,
-     "win": 138,
-     "top3": 213,
-     "winRate": 49.3,
-     "top3Rate": 76.1
+     "starters": 305,
+     "win": 151,
+     "top3": 236,
+     "winRate": 49.5,
+     "top3Rate": 77.4
     },
     {
      "label": "2番人気",
-     "starters": 272,
-     "win": 56,
-     "top3": 167,
-     "winRate": 20.6,
-     "top3Rate": 61.4
+     "starters": 297,
+     "win": 60,
+     "top3": 181,
+     "winRate": 20.2,
+     "top3Rate": 60.9
     },
     {
      "label": "3番人気",
-     "starters": 274,
-     "win": 32,
-     "top3": 116,
-     "winRate": 11.7,
-     "top3Rate": 42.3
+     "starters": 298,
+     "win": 34,
+     "top3": 127,
+     "winRate": 11.4,
+     "top3Rate": 42.6
     },
     {
      "label": "4〜6番人気",
-     "starters": 814,
-     "win": 37,
-     "top3": 225,
+     "starters": 890,
+     "win": 40,
+     "top3": 244,
      "winRate": 4.5,
-     "top3Rate": 27.6
+     "top3Rate": 27.4
     },
     {
      "label": "7番人気以下",
-     "starters": 1219,
-     "win": 16,
-     "top3": 107,
-     "winRate": 1.3,
-     "top3Rate": 8.8
+     "starters": 1325,
+     "win": 19,
+     "top3": 115,
+     "winRate": 1.4,
+     "top3Rate": 8.7
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 264,
-     "win": 16,
-     "top3": 82,
-     "winRate": 6.1,
-     "top3Rate": 31.1
+     "starters": 289,
+     "win": 19,
+     "top3": 91,
+     "winRate": 6.6,
+     "top3Rate": 31.5
     },
     {
      "bracket": 2,
-     "starters": 272,
-     "win": 25,
-     "top3": 104,
-     "winRate": 9.2,
-     "top3Rate": 38.2
+     "starters": 296,
+     "win": 26,
+     "top3": 108,
+     "winRate": 8.8,
+     "top3Rate": 36.5
     },
     {
      "bracket": 3,
-     "starters": 278,
-     "win": 36,
-     "top3": 86,
-     "winRate": 12.9,
-     "top3Rate": 30.9
+     "starters": 302,
+     "win": 37,
+     "top3": 91,
+     "winRate": 12.3,
+     "top3Rate": 30.1
     },
     {
      "bracket": 4,
-     "starters": 282,
-     "win": 40,
-     "top3": 98,
-     "winRate": 14.2,
-     "top3Rate": 34.8
+     "starters": 307,
+     "win": 44,
+     "top3": 109,
+     "winRate": 14.3,
+     "top3Rate": 35.5
     },
     {
      "bracket": 5,
-     "starters": 405,
-     "win": 35,
-     "top3": 112,
-     "winRate": 8.6,
-     "top3Rate": 27.7
+     "starters": 438,
+     "win": 40,
+     "top3": 126,
+     "winRate": 9.1,
+     "top3Rate": 28.8
     },
     {
      "bracket": 6,
-     "starters": 432,
-     "win": 33,
-     "top3": 115,
-     "winRate": 7.6,
-     "top3Rate": 26.6
+     "starters": 471,
+     "win": 38,
+     "top3": 124,
+     "winRate": 8.1,
+     "top3Rate": 26.3
     },
     {
      "bracket": 7,
-     "starters": 457,
-     "win": 52,
-     "top3": 123,
-     "winRate": 11.4,
+     "starters": 498,
+     "win": 56,
+     "top3": 134,
+     "winRate": 11.2,
      "top3Rate": 26.9
     },
     {
      "bracket": 8,
-     "starters": 465,
-     "win": 42,
-     "top3": 106,
-     "winRate": 9,
-     "top3Rate": 22.8
+     "starters": 510,
+     "win": 44,
+     "top3": 118,
+     "winRate": 8.6,
+     "top3Rate": 23.1
     }
    ],
    "inner": {
-    "starters": 1096,
-    "win": 117,
-    "top3": 370,
-    "winRate": 10.7,
-    "top3Rate": 33.8
+    "starters": 1194,
+    "win": 126,
+    "top3": 399,
+    "winRate": 10.6,
+    "top3Rate": 33.4
    },
    "outer": {
-    "starters": 1759,
-    "win": 162,
-    "top3": 456,
-    "winRate": 9.2,
-    "top3Rate": 25.9
+    "starters": 1917,
+    "win": 178,
+    "top3": 502,
+    "winRate": 9.3,
+    "top3Rate": 26.2
    },
    "winnerCorner": {
-    "known": 269,
-    "front": 190,
-    "mid": 56,
-    "back": 23,
-    "frontRate": 70.6,
-    "midRate": 20.8,
-    "backRate": 8.6
+    "known": 294,
+    "front": 209,
+    "mid": 59,
+    "back": 26,
+    "frontRate": 71.1,
+    "midRate": 20.1,
+    "backRate": 8.8
    },
    "payouts": {
     "tanshoMedian": 280,
-    "umatanMedian": 1780,
-    "sanrentanMedian": 11670,
-    "tanshoOver1000Rate": 13.6
+    "umatanMedian": 1750,
+    "sanrentanMedian": 10985,
+    "tanshoOver1000Rate": 14.1
    },
    "summary": [
-    "1番人気の勝率は49.3%で、南関4場の平均（43.6%）より高く、1番人気が信頼しやすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）33.8%・外枠（5〜8枠）25.9%で、内枠が有利です。",
-    "勝ち馬の70.6%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。前に行ける馬が特に有利なコースです。",
-    "単勝の配当は中央値280円、馬単は中央値1,780円です。"
-   ]
+    "1番人気の勝率は49.5%で、南関4場の平均（44.2%）より高く、1番人気が信頼しやすいコースです。",
+    "3着以内に入る率は内枠（1〜4枠）33.4%・外枠（5〜8枠）26.2%で、内枠が有利です。",
+    "勝ち馬の71.1%が4コーナーを2番手以内で回っています（南関4場の平均64%）。前に行ける馬が特に有利なコースです。",
+    "単勝の配当は中央値280円、馬単は中央値1,750円です。"
+   ],
+   "recent": {
+    "races": 80,
+    "from": "2026-10-12",
+    "to": "2026-12-18",
+    "avgField": 10.3,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 80,
+      "win": 46,
+      "top3": 64,
+      "winRate": 57.5,
+      "top3Rate": 80
+     },
+     {
+      "label": "2番人気",
+      "starters": 80,
+      "win": 16,
+      "top3": 49,
+      "winRate": 20,
+      "top3Rate": 61.3
+     },
+     {
+      "label": "3番人気",
+      "starters": 79,
+      "win": 5,
+      "top3": 34,
+      "winRate": 6.3,
+      "top3Rate": 43
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 239,
+      "win": 7,
+      "top3": 68,
+      "winRate": 2.9,
+      "top3Rate": 28.5
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 343,
+      "win": 6,
+      "top3": 25,
+      "winRate": 1.7,
+      "top3Rate": 7.3
+     }
+    ],
+    "inner": {
+     "starters": 317,
+     "win": 33,
+     "top3": 101,
+     "winRate": 10.4,
+     "top3Rate": 31.9
+    },
+    "outer": {
+     "starters": 504,
+     "win": 47,
+     "top3": 139,
+     "winRate": 9.3,
+     "top3Rate": 27.6
+    },
+    "winnerCorner": {
+     "known": 76,
+     "front": 55,
+     "mid": 14,
+     "back": 7,
+     "frontRate": 72.4,
+     "midRate": 18.4,
+     "backRate": 9.2
+    },
+    "payouts": {
+     "tanshoMedian": 240,
+     "umatanMedian": 1320,
+     "sanrentanMedian": 7260,
+     "tanshoOver1000Rate": 11.3
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は57.5%（期間全体49.5%）で、直近は1番人気がさらに信頼できています。",
+     "直近3か月の勝ち馬は72.4%が4コーナーを2番手以内で回っています（期間全体71.1%）。",
+     "直近3か月の3着以内率は内枠31.9%・外枠27.6%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値240円、馬単の中央値1,320円です。"
+    ]
+   }
   },
   {
    "slug": "kawasaki-1500",
@@ -1010,153 +1510,236 @@
    "venue": "川崎",
    "surface": "ダート",
    "distance": 1500,
-   "races": 111,
+   "races": 123,
    "from": "2026-02-02",
-   "to": "2026-11-13",
+   "to": "2026-12-18",
    "avgField": 11.3,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 110,
-     "win": 41,
-     "top3": 76,
-     "winRate": 37.3,
-     "top3Rate": 69.1
+     "starters": 121,
+     "win": 49,
+     "top3": 86,
+     "winRate": 40.5,
+     "top3Rate": 71.1
     },
     {
      "label": "2番人気",
-     "starters": 109,
-     "win": 25,
-     "top3": 64,
-     "winRate": 22.9,
-     "top3Rate": 58.7
+     "starters": 121,
+     "win": 26,
+     "top3": 68,
+     "winRate": 21.5,
+     "top3Rate": 56.2
     },
     {
      "label": "3番人気",
-     "starters": 110,
-     "win": 9,
-     "top3": 42,
+     "starters": 122,
+     "win": 10,
+     "top3": 48,
      "winRate": 8.2,
-     "top3Rate": 38.2
+     "top3Rate": 39.3
     },
     {
      "label": "4〜6番人気",
-     "starters": 324,
-     "win": 16,
-     "top3": 88,
-     "winRate": 4.9,
-     "top3Rate": 27.2
+     "starters": 359,
+     "win": 17,
+     "top3": 95,
+     "winRate": 4.7,
+     "top3Rate": 26.5
     },
     {
      "label": "7番人気以下",
-     "starters": 595,
-     "win": 20,
-     "top3": 59,
-     "winRate": 3.4,
-     "top3Rate": 9.9
+     "starters": 659,
+     "win": 21,
+     "top3": 68,
+     "winRate": 3.2,
+     "top3Rate": 10.3
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 108,
-     "win": 8,
-     "top3": 26,
-     "winRate": 7.4,
-     "top3Rate": 24.1
+     "starters": 119,
+     "win": 9,
+     "top3": 30,
+     "winRate": 7.6,
+     "top3Rate": 25.2
     },
     {
      "bracket": 2,
-     "starters": 108,
-     "win": 18,
-     "top3": 43,
-     "winRate": 16.7,
-     "top3Rate": 39.8
+     "starters": 120,
+     "win": 19,
+     "top3": 46,
+     "winRate": 15.8,
+     "top3Rate": 38.3
     },
     {
      "bracket": 3,
-     "starters": 141,
-     "win": 12,
-     "top3": 41,
-     "winRate": 8.5,
-     "top3Rate": 29.1
+     "starters": 156,
+     "win": 13,
+     "top3": 47,
+     "winRate": 8.3,
+     "top3Rate": 30.1
     },
     {
      "bracket": 4,
-     "starters": 152,
-     "win": 11,
-     "top3": 41,
-     "winRate": 7.2,
-     "top3Rate": 27
+     "starters": 168,
+     "win": 16,
+     "top3": 49,
+     "winRate": 9.5,
+     "top3Rate": 29.2
     },
     {
      "bracket": 5,
-     "starters": 160,
-     "win": 18,
-     "top3": 52,
-     "winRate": 11.3,
-     "top3Rate": 32.5
+     "starters": 176,
+     "win": 19,
+     "top3": 55,
+     "winRate": 10.8,
+     "top3Rate": 31.3
     },
     {
      "bracket": 6,
-     "starters": 183,
-     "win": 18,
-     "top3": 43,
-     "winRate": 9.8,
-     "top3Rate": 23.5
+     "starters": 201,
+     "win": 19,
+     "top3": 47,
+     "winRate": 9.5,
+     "top3Rate": 23.4
     },
     {
      "bracket": 7,
-     "starters": 190,
-     "win": 14,
-     "top3": 41,
-     "winRate": 7.4,
-     "top3Rate": 21.6
+     "starters": 212,
+     "win": 15,
+     "top3": 46,
+     "winRate": 7.1,
+     "top3Rate": 21.7
     },
     {
      "bracket": 8,
-     "starters": 204,
-     "win": 12,
-     "top3": 42,
-     "winRate": 5.9,
-     "top3Rate": 20.6
+     "starters": 228,
+     "win": 13,
+     "top3": 45,
+     "winRate": 5.7,
+     "top3Rate": 19.7
     }
    ],
    "inner": {
-    "starters": 509,
-    "win": 49,
-    "top3": 151,
-    "winRate": 9.6,
-    "top3Rate": 29.7
+    "starters": 563,
+    "win": 57,
+    "top3": 172,
+    "winRate": 10.1,
+    "top3Rate": 30.6
    },
    "outer": {
-    "starters": 737,
-    "win": 62,
-    "top3": 178,
-    "winRate": 8.4,
-    "top3Rate": 24.2
+    "starters": 817,
+    "win": 66,
+    "top3": 193,
+    "winRate": 8.1,
+    "top3Rate": 23.6
    },
    "winnerCorner": {
-    "known": 105,
-    "front": 64,
-    "mid": 32,
-    "back": 9,
-    "frontRate": 61,
-    "midRate": 30.5,
-    "backRate": 8.6
+    "known": 117,
+    "front": 72,
+    "mid": 34,
+    "back": 11,
+    "frontRate": 61.5,
+    "midRate": 29.1,
+    "backRate": 9.4
    },
    "payouts": {
-    "tanshoMedian": 390,
+    "tanshoMedian": 370,
     "umatanMedian": 2480,
-    "sanrentanMedian": 12530,
-    "tanshoOver1000Rate": 27
+    "sanrentanMedian": 12760,
+    "tanshoOver1000Rate": 25.2
    },
    "summary": [
-    "1番人気の勝率は37.3%で、南関4場の平均（43.6%）より低く、人気馬が崩れて高配当が出やすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）29.7%・外枠（5〜8枠）24.2%で、内枠が有利です。",
-    "勝ち馬の61%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。",
-    "単勝の配当は中央値390円、馬単は中央値2,480円です。"
-   ]
+    "1番人気の勝率は40.5%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）30.6%・外枠（5〜8枠）23.6%で、内枠が有利です。",
+    "勝ち馬の61.5%が4コーナーを2番手以内で回っています（南関4場の平均64%）。",
+    "単勝の配当は中央値370円、馬単は中央値2,480円です。"
+   ],
+   "recent": {
+    "races": 30,
+    "from": "2026-10-12",
+    "to": "2026-12-18",
+    "avgField": 11.7,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 29,
+      "win": 15,
+      "top3": 22,
+      "winRate": 51.7,
+      "top3Rate": 75.9
+     },
+     {
+      "label": "2番人気",
+      "starters": 29,
+      "win": 5,
+      "top3": 15,
+      "winRate": 17.2,
+      "top3Rate": 51.7
+     },
+     {
+      "label": "3番人気",
+      "starters": 30,
+      "win": 1,
+      "top3": 13,
+      "winRate": 3.3,
+      "top3Rate": 43.3
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 88,
+      "win": 4,
+      "top3": 18,
+      "winRate": 4.5,
+      "top3Rate": 20.5
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 169,
+      "win": 5,
+      "top3": 22,
+      "winRate": 3,
+      "top3Rate": 13
+     }
+    ],
+    "inner": {
+     "starters": 140,
+     "win": 16,
+     "top3": 41,
+     "winRate": 11.4,
+     "top3Rate": 29.3
+    },
+    "outer": {
+     "starters": 205,
+     "win": 14,
+     "top3": 49,
+     "winRate": 6.8,
+     "top3Rate": 23.9
+    },
+    "winnerCorner": {
+     "known": 30,
+     "front": 18,
+     "mid": 8,
+     "back": 4,
+     "frontRate": 60,
+     "midRate": 26.7,
+     "backRate": 13.3
+    },
+    "payouts": {
+     "tanshoMedian": 285,
+     "umatanMedian": 2730,
+     "sanrentanMedian": 19635,
+     "tanshoOver1000Rate": 23.3
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は51.7%（期間全体40.5%）で、直近は1番人気がさらに信頼できています。",
+     "直近3か月の勝ち馬は60%が4コーナーを2番手以内で回っています（期間全体61.5%）。",
+     "直近3か月の3着以内率は内枠29.3%・外枠23.9%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値285円、馬単の中央値2,730円です。"
+    ]
+   }
   },
   {
    "slug": "kawasaki-1600",
@@ -1164,153 +1747,236 @@
    "venue": "川崎",
    "surface": "ダート",
    "distance": 1600,
-   "races": 57,
+   "races": 64,
    "from": "2026-02-02",
-   "to": "2026-11-13",
-   "avgField": 11.1,
+   "to": "2026-12-18",
+   "avgField": 11.2,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 56,
-     "win": 24,
-     "top3": 44,
-     "winRate": 42.9,
-     "top3Rate": 78.6
+     "starters": 63,
+     "win": 28,
+     "top3": 49,
+     "winRate": 44.4,
+     "top3Rate": 77.8
     },
     {
      "label": "2番人気",
-     "starters": 57,
-     "win": 17,
-     "top3": 34,
-     "winRate": 29.8,
-     "top3Rate": 59.6
+     "starters": 64,
+     "win": 18,
+     "top3": 39,
+     "winRate": 28.1,
+     "top3Rate": 60.9
     },
     {
      "label": "3番人気",
-     "starters": 56,
+     "starters": 63,
      "win": 9,
-     "top3": 24,
-     "winRate": 16.1,
-     "top3Rate": 42.9
+     "top3": 26,
+     "winRate": 14.3,
+     "top3Rate": 41.3
     },
     {
      "label": "4〜6番人気",
-     "starters": 169,
-     "win": 6,
-     "top3": 41,
-     "winRate": 3.6,
-     "top3Rate": 24.3
+     "starters": 190,
+     "win": 8,
+     "top3": 46,
+     "winRate": 4.2,
+     "top3Rate": 24.2
     },
     {
      "label": "7番人気以下",
-     "starters": 291,
+     "starters": 333,
      "win": 1,
-     "top3": 24,
+     "top3": 29,
      "winRate": 0.3,
-     "top3Rate": 8.2
+     "top3Rate": 8.7
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 55,
-     "win": 6,
-     "top3": 17,
-     "winRate": 10.9,
-     "top3Rate": 30.9
+     "starters": 62,
+     "win": 7,
+     "top3": 19,
+     "winRate": 11.3,
+     "top3Rate": 30.6
     },
     {
      "bracket": 2,
-     "starters": 56,
+     "starters": 63,
      "win": 5,
-     "top3": 16,
-     "winRate": 8.9,
-     "top3Rate": 28.6
+     "top3": 17,
+     "winRate": 7.9,
+     "top3Rate": 27
     },
     {
      "bracket": 3,
-     "starters": 73,
+     "starters": 83,
      "win": 9,
-     "top3": 20,
-     "winRate": 12.3,
-     "top3Rate": 27.4
+     "top3": 21,
+     "winRate": 10.8,
+     "top3Rate": 25.3
     },
     {
      "bracket": 4,
-     "starters": 76,
-     "win": 8,
-     "top3": 15,
-     "winRate": 10.5,
-     "top3Rate": 19.7
+     "starters": 87,
+     "win": 9,
+     "top3": 19,
+     "winRate": 10.3,
+     "top3Rate": 21.8
     },
     {
      "bracket": 5,
-     "starters": 85,
-     "win": 11,
-     "top3": 29,
-     "winRate": 12.9,
-     "top3Rate": 34.1
+     "starters": 96,
+     "win": 12,
+     "top3": 31,
+     "winRate": 12.5,
+     "top3Rate": 32.3
     },
     {
      "bracket": 6,
-     "starters": 91,
-     "win": 6,
-     "top3": 28,
-     "winRate": 6.6,
-     "top3Rate": 30.8
+     "starters": 103,
+     "win": 7,
+     "top3": 30,
+     "winRate": 6.8,
+     "top3Rate": 29.1
     },
     {
      "bracket": 7,
-     "starters": 92,
-     "win": 4,
-     "top3": 17,
-     "winRate": 4.3,
-     "top3Rate": 18.5
+     "starters": 106,
+     "win": 7,
+     "top3": 24,
+     "winRate": 6.6,
+     "top3Rate": 22.6
     },
     {
      "bracket": 8,
-     "starters": 100,
+     "starters": 112,
      "win": 8,
-     "top3": 25,
-     "winRate": 8,
+     "top3": 28,
+     "winRate": 7.1,
      "top3Rate": 25
     }
    ],
    "inner": {
-    "starters": 260,
-    "win": 28,
-    "top3": 68,
-    "winRate": 10.8,
-    "top3Rate": 26.2
+    "starters": 295,
+    "win": 30,
+    "top3": 76,
+    "winRate": 10.2,
+    "top3Rate": 25.8
    },
    "outer": {
-    "starters": 368,
-    "win": 29,
-    "top3": 99,
-    "winRate": 7.9,
-    "top3Rate": 26.9
+    "starters": 417,
+    "win": 34,
+    "top3": 113,
+    "winRate": 8.2,
+    "top3Rate": 27.1
    },
    "winnerCorner": {
-    "known": 51,
-    "front": 32,
-    "mid": 14,
-    "back": 5,
-    "frontRate": 62.7,
-    "midRate": 27.5,
-    "backRate": 9.8
+    "known": 58,
+    "front": 36,
+    "mid": 15,
+    "back": 7,
+    "frontRate": 62.1,
+    "midRate": 25.9,
+    "backRate": 12.1
    },
    "payouts": {
-    "tanshoMedian": 320,
+    "tanshoMedian": 310,
     "umatanMedian": 2040,
-    "sanrentanMedian": 10640,
-    "tanshoOver1000Rate": 7
+    "sanrentanMedian": 10785,
+    "tanshoOver1000Rate": 6.3
    },
    "summary": [
-    "1番人気の勝率は42.9%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）26.2%・外枠（5〜8枠）26.9%で、枠の内外による差は小さめです。",
-    "勝ち馬の62.7%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。",
-    "単勝の配当は中央値320円、馬単は中央値2,040円です。"
-   ]
+    "1番人気の勝率は44.4%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）25.8%・外枠（5〜8枠）27.1%で、枠の内外による差は小さめです。",
+    "勝ち馬の62.1%が4コーナーを2番手以内で回っています（南関4場の平均64%）。",
+    "単勝の配当は中央値310円、馬単は中央値2,040円です。"
+   ],
+   "recent": {
+    "races": 19,
+    "from": "2026-10-12",
+    "to": "2026-12-18",
+    "avgField": 11.6,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 19,
+      "win": 9,
+      "top3": 14,
+      "winRate": 47.4,
+      "top3Rate": 73.7
+     },
+     {
+      "label": "2番人気",
+      "starters": 19,
+      "win": 5,
+      "top3": 13,
+      "winRate": 26.3,
+      "top3Rate": 68.4
+     },
+     {
+      "label": "3番人気",
+      "starters": 19,
+      "win": 0,
+      "top3": 5,
+      "winRate": 0,
+      "top3Rate": 26.3
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 57,
+      "win": 5,
+      "top3": 14,
+      "winRate": 8.8,
+      "top3Rate": 24.6
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 107,
+      "win": 0,
+      "top3": 12,
+      "winRate": 0,
+      "top3Rate": 11.2
+     }
+    ],
+    "inner": {
+     "starters": 90,
+     "win": 7,
+     "top3": 19,
+     "winRate": 7.8,
+     "top3Rate": 21.1
+    },
+    "outer": {
+     "starters": 131,
+     "win": 12,
+     "top3": 39,
+     "winRate": 9.2,
+     "top3Rate": 29.8
+    },
+    "winnerCorner": {
+     "known": 18,
+     "front": 12,
+     "mid": 4,
+     "back": 2,
+     "frontRate": 66.7,
+     "midRate": 22.2,
+     "backRate": 11.1
+    },
+    "payouts": {
+     "tanshoMedian": 300,
+     "umatanMedian": 2830,
+     "sanrentanMedian": 14010,
+     "tanshoOver1000Rate": 10.5
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は47.4%（期間全体44.4%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は66.7%が4コーナーを2番手以内で回っています（期間全体62.1%）。",
+     "直近3か月の3着以内率は内枠21.1%・外枠29.8%で、直近は外枠が有利です。",
+     "直近3か月の配当は単勝の中央値300円、馬単の中央値2,830円です。"
+    ]
+   }
   },
   {
    "slug": "kawasaki-2000",
@@ -1318,153 +1984,154 @@
    "venue": "川崎",
    "surface": "ダート",
    "distance": 2000,
-   "races": 49,
+   "races": 52,
    "from": "2026-02-02",
-   "to": "2026-11-13",
-   "avgField": 11.5,
+   "to": "2026-12-17",
+   "avgField": 11.6,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 48,
-     "win": 15,
-     "top3": 26,
-     "winRate": 31.3,
-     "top3Rate": 54.2
+     "starters": 51,
+     "win": 16,
+     "top3": 27,
+     "winRate": 31.4,
+     "top3Rate": 52.9
     },
     {
      "label": "2番人気",
-     "starters": 49,
+     "starters": 52,
      "win": 10,
-     "top3": 26,
-     "winRate": 20.4,
-     "top3Rate": 53.1
+     "top3": 28,
+     "winRate": 19.2,
+     "top3Rate": 53.8
     },
     {
      "label": "3番人気",
-     "starters": 48,
+     "starters": 51,
      "win": 7,
-     "top3": 26,
-     "winRate": 14.6,
-     "top3Rate": 54.2
+     "top3": 28,
+     "winRate": 13.7,
+     "top3Rate": 54.9
     },
     {
      "label": "4〜6番人気",
-     "starters": 141,
-     "win": 9,
-     "top3": 39,
-     "winRate": 6.4,
-     "top3Rate": 27.7
+     "starters": 150,
+     "win": 10,
+     "top3": 41,
+     "winRate": 6.7,
+     "top3Rate": 27.3
     },
     {
      "label": "7番人気以下",
-     "starters": 276,
-     "win": 8,
-     "top3": 29,
-     "winRate": 2.9,
+     "starters": 294,
+     "win": 9,
+     "top3": 31,
+     "winRate": 3.1,
      "top3Rate": 10.5
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 48,
+     "starters": 51,
      "win": 5,
-     "top3": 9,
-     "winRate": 10.4,
-     "top3Rate": 18.8
+     "top3": 10,
+     "winRate": 9.8,
+     "top3Rate": 19.6
     },
     {
      "bracket": 2,
-     "starters": 47,
+     "starters": 50,
      "win": 6,
-     "top3": 16,
-     "winRate": 12.8,
+     "top3": 17,
+     "winRate": 12,
      "top3Rate": 34
     },
     {
      "bracket": 3,
-     "starters": 64,
-     "win": 6,
-     "top3": 21,
-     "winRate": 9.4,
-     "top3Rate": 32.8
+     "starters": 69,
+     "win": 7,
+     "top3": 24,
+     "winRate": 10.1,
+     "top3Rate": 34.8
     },
     {
      "bracket": 4,
-     "starters": 70,
-     "win": 3,
-     "top3": 19,
-     "winRate": 4.3,
-     "top3Rate": 27.1
+     "starters": 75,
+     "win": 4,
+     "top3": 20,
+     "winRate": 5.3,
+     "top3Rate": 26.7
     },
     {
      "bracket": 5,
-     "starters": 75,
+     "starters": 80,
      "win": 9,
-     "top3": 25,
-     "winRate": 12,
-     "top3Rate": 33.3
+     "top3": 26,
+     "winRate": 11.3,
+     "top3Rate": 32.5
     },
     {
      "bracket": 6,
-     "starters": 79,
+     "starters": 84,
      "win": 5,
-     "top3": 19,
-     "winRate": 6.3,
-     "top3Rate": 24.1
+     "top3": 20,
+     "winRate": 6,
+     "top3Rate": 23.8
     },
     {
      "bracket": 7,
-     "starters": 88,
-     "win": 5,
-     "top3": 18,
-     "winRate": 5.7,
-     "top3Rate": 20.5
+     "starters": 93,
+     "win": 6,
+     "top3": 19,
+     "winRate": 6.5,
+     "top3Rate": 20.4
     },
     {
      "bracket": 8,
-     "starters": 91,
+     "starters": 96,
      "win": 10,
      "top3": 19,
-     "winRate": 11,
-     "top3Rate": 20.9
+     "winRate": 10.4,
+     "top3Rate": 19.8
     }
    ],
    "inner": {
-    "starters": 229,
-    "win": 20,
-    "top3": 65,
-    "winRate": 8.7,
-    "top3Rate": 28.4
+    "starters": 245,
+    "win": 22,
+    "top3": 71,
+    "winRate": 9,
+    "top3Rate": 29
    },
    "outer": {
-    "starters": 333,
-    "win": 29,
-    "top3": 81,
-    "winRate": 8.7,
-    "top3Rate": 24.3
+    "starters": 353,
+    "win": 30,
+    "top3": 84,
+    "winRate": 8.5,
+    "top3Rate": 23.8
    },
    "winnerCorner": {
-    "known": 46,
-    "front": 36,
-    "mid": 7,
+    "known": 49,
+    "front": 37,
+    "mid": 9,
     "back": 3,
-    "frontRate": 78.3,
-    "midRate": 15.2,
-    "backRate": 6.5
+    "frontRate": 75.5,
+    "midRate": 18.4,
+    "backRate": 6.1
    },
    "payouts": {
-    "tanshoMedian": 440,
-    "umatanMedian": 4360,
-    "sanrentanMedian": 32280,
-    "tanshoOver1000Rate": 26.5
+    "tanshoMedian": 445,
+    "umatanMedian": 4485,
+    "sanrentanMedian": 35335,
+    "tanshoOver1000Rate": 28.8
    },
    "summary": [
-    "1番人気の勝率は31.3%で、南関4場の平均（43.6%）より低く、人気馬が崩れて高配当が出やすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）28.4%・外枠（5〜8枠）24.3%で、内枠が有利です。",
-    "勝ち馬の78.3%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。前に行ける馬が特に有利なコースです。",
-    "単勝の配当は中央値440円、馬単は中央値4,360円です。"
-   ]
+    "1番人気の勝率は31.4%で、南関4場の平均（44.2%）より低く、人気馬が崩れて高配当が出やすいコースです。",
+    "3着以内に入る率は内枠（1〜4枠）29%・外枠（5〜8枠）23.8%で、内枠が有利です。",
+    "勝ち馬の75.5%が4コーナーを2番手以内で回っています（南関4場の平均64%）。前に行ける馬が特に有利なコースです。",
+    "単勝の配当は中央値445円、馬単は中央値4,485円です。"
+   ],
+   "recent": null
   },
   {
    "slug": "funabashi-1000",
@@ -1472,153 +2139,236 @@
    "venue": "船橋",
    "surface": "ダート",
    "distance": 1000,
-   "races": 54,
+   "races": 61,
    "from": "2026-01-23",
-   "to": "2026-11-06",
-   "avgField": 10.3,
+   "to": "2026-12-11",
+   "avgField": 10.5,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 54,
-     "win": 23,
-     "top3": 40,
-     "winRate": 42.6,
-     "top3Rate": 74.1
+     "starters": 61,
+     "win": 29,
+     "top3": 46,
+     "winRate": 47.5,
+     "top3Rate": 75.4
     },
     {
      "label": "2番人気",
-     "starters": 54,
+     "starters": 61,
      "win": 9,
-     "top3": 26,
-     "winRate": 16.7,
-     "top3Rate": 48.1
+     "top3": 28,
+     "winRate": 14.8,
+     "top3Rate": 45.9
     },
     {
      "label": "3番人気",
-     "starters": 53,
+     "starters": 60,
      "win": 7,
-     "top3": 28,
-     "winRate": 13.2,
-     "top3Rate": 52.8
+     "top3": 30,
+     "winRate": 11.7,
+     "top3Rate": 50
     },
     {
      "label": "4〜6番人気",
-     "starters": 155,
-     "win": 8,
-     "top3": 44,
-     "winRate": 5.2,
-     "top3Rate": 28.4
+     "starters": 176,
+     "win": 9,
+     "top3": 49,
+     "winRate": 5.1,
+     "top3Rate": 27.8
     },
     {
      "label": "7番人気以下",
-     "starters": 238,
+     "starters": 280,
      "win": 7,
-     "top3": 24,
-     "winRate": 2.9,
-     "top3Rate": 10.1
+     "top3": 30,
+     "winRate": 2.5,
+     "top3Rate": 10.7
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 54,
+     "starters": 61,
      "win": 3,
-     "top3": 10,
-     "winRate": 5.6,
-     "top3Rate": 18.5
+     "top3": 12,
+     "winRate": 4.9,
+     "top3Rate": 19.7
     },
     {
      "bracket": 2,
-     "starters": 53,
-     "win": 5,
-     "top3": 14,
-     "winRate": 9.4,
-     "top3Rate": 26.4
+     "starters": 60,
+     "win": 6,
+     "top3": 15,
+     "winRate": 10,
+     "top3Rate": 25
     },
     {
      "bracket": 3,
-     "starters": 72,
+     "starters": 81,
      "win": 11,
-     "top3": 24,
-     "winRate": 15.3,
-     "top3Rate": 33.3
+     "top3": 28,
+     "winRate": 13.6,
+     "top3Rate": 34.6
     },
     {
      "bracket": 4,
-     "starters": 76,
-     "win": 3,
-     "top3": 20,
-     "winRate": 3.9,
-     "top3Rate": 26.3
+     "starters": 88,
+     "win": 5,
+     "top3": 25,
+     "winRate": 5.7,
+     "top3Rate": 28.4
     },
     {
      "bracket": 5,
-     "starters": 78,
-     "win": 10,
-     "top3": 22,
-     "winRate": 12.8,
-     "top3Rate": 28.2
+     "starters": 90,
+     "win": 11,
+     "top3": 24,
+     "winRate": 12.2,
+     "top3Rate": 26.7
     },
     {
      "bracket": 6,
-     "starters": 77,
+     "starters": 88,
      "win": 12,
-     "top3": 26,
-     "winRate": 15.6,
-     "top3Rate": 33.8
+     "top3": 30,
+     "winRate": 13.6,
+     "top3Rate": 34.1
     },
     {
      "bracket": 7,
-     "starters": 74,
-     "win": 5,
-     "top3": 28,
-     "winRate": 6.8,
-     "top3Rate": 37.8
+     "starters": 86,
+     "win": 7,
+     "top3": 30,
+     "winRate": 8.1,
+     "top3Rate": 34.9
     },
     {
      "bracket": 8,
-     "starters": 70,
-     "win": 5,
-     "top3": 18,
+     "starters": 84,
+     "win": 6,
+     "top3": 19,
      "winRate": 7.1,
-     "top3Rate": 25.7
+     "top3Rate": 22.6
     }
    ],
    "inner": {
-    "starters": 255,
-    "win": 22,
-    "top3": 68,
+    "starters": 290,
+    "win": 25,
+    "top3": 80,
     "winRate": 8.6,
-    "top3Rate": 26.7
+    "top3Rate": 27.6
    },
    "outer": {
-    "starters": 299,
-    "win": 32,
-    "top3": 94,
-    "winRate": 10.7,
-    "top3Rate": 31.4
+    "starters": 348,
+    "win": 36,
+    "top3": 103,
+    "winRate": 10.3,
+    "top3Rate": 29.6
    },
    "winnerCorner": {
-    "known": 47,
-    "front": 25,
-    "mid": 15,
+    "known": 54,
+    "front": 29,
+    "mid": 18,
     "back": 7,
-    "frontRate": 53.2,
-    "midRate": 31.9,
-    "backRate": 14.9
+    "frontRate": 53.7,
+    "midRate": 33.3,
+    "backRate": 13
    },
    "payouts": {
-    "tanshoMedian": 390,
+    "tanshoMedian": 360,
     "umatanMedian": 1820,
-    "sanrentanMedian": 10255,
-    "tanshoOver1000Rate": 18.5
+    "sanrentanMedian": 11440,
+    "tanshoOver1000Rate": 18
    },
    "summary": [
-    "1番人気の勝率は42.6%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）26.7%・外枠（5〜8枠）31.4%で、外枠が有利です。",
-    "勝ち馬の53.2%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
-    "単勝の配当は中央値390円、馬単は中央値1,820円です。"
-   ]
+    "1番人気の勝率は47.5%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）27.6%・外枠（5〜8枠）29.6%で、枠の内外による差は小さめです。",
+    "勝ち馬の53.7%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
+    "単勝の配当は中央値360円、馬単は中央値1,820円です。"
+   ],
+   "recent": {
+    "races": 20,
+    "from": "2026-09-29",
+    "to": "2026-12-11",
+    "avgField": 10.9,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 20,
+      "win": 13,
+      "top3": 16,
+      "winRate": 65,
+      "top3Rate": 80
+     },
+     {
+      "label": "2番人気",
+      "starters": 20,
+      "win": 3,
+      "top3": 11,
+      "winRate": 15,
+      "top3Rate": 55
+     },
+     {
+      "label": "3番人気",
+      "starters": 20,
+      "win": 0,
+      "top3": 7,
+      "winRate": 0,
+      "top3Rate": 35
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 58,
+      "win": 3,
+      "top3": 15,
+      "winRate": 5.2,
+      "top3Rate": 25.9
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 100,
+      "win": 1,
+      "top3": 11,
+      "winRate": 1,
+      "top3Rate": 11
+     }
+    ],
+    "inner": {
+     "starters": 95,
+     "win": 7,
+     "top3": 29,
+     "winRate": 7.4,
+     "top3Rate": 30.5
+    },
+    "outer": {
+     "starters": 123,
+     "win": 13,
+     "top3": 31,
+     "winRate": 10.6,
+     "top3Rate": 25.2
+    },
+    "winnerCorner": {
+     "known": 18,
+     "front": 11,
+     "mid": 7,
+     "back": 0,
+     "frontRate": 61.1,
+     "midRate": 38.9,
+     "backRate": 0
+    },
+    "payouts": {
+     "tanshoMedian": 250,
+     "umatanMedian": 1725,
+     "sanrentanMedian": 13330,
+     "tanshoOver1000Rate": 10
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は65%（期間全体47.5%）で、直近は1番人気がさらに信頼できています。",
+     "直近3か月の勝ち馬は61.1%が4コーナーを2番手以内で回っています（期間全体53.7%）。直近は前に行った馬がさらに粘っています。",
+     "直近3か月の3着以内率は内枠30.5%・外枠25.2%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値250円、馬単の中央値1,725円です。"
+    ]
+   }
   },
   {
    "slug": "funabashi-1200",
@@ -1626,153 +2376,236 @@
    "venue": "船橋",
    "surface": "ダート",
    "distance": 1200,
-   "races": 310,
+   "races": 340,
    "from": "2026-01-23",
-   "to": "2026-11-06",
-   "avgField": 10.3,
+   "to": "2026-12-11",
+   "avgField": 10.4,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 307,
-     "win": 132,
-     "top3": 234,
-     "winRate": 43,
-     "top3Rate": 76.2
+     "starters": 337,
+     "win": 146,
+     "top3": 256,
+     "winRate": 43.3,
+     "top3Rate": 76
     },
     {
      "label": "2番人気",
-     "starters": 308,
-     "win": 63,
-     "top3": 182,
-     "winRate": 20.5,
-     "top3Rate": 59.1
+     "starters": 338,
+     "win": 69,
+     "top3": 196,
+     "winRate": 20.4,
+     "top3Rate": 58
     },
     {
      "label": "3番人気",
-     "starters": 305,
-     "win": 32,
-     "top3": 129,
-     "winRate": 10.5,
-     "top3Rate": 42.3
+     "starters": 335,
+     "win": 35,
+     "top3": 144,
+     "winRate": 10.4,
+     "top3Rate": 43
     },
     {
      "label": "4〜6番人気",
-     "starters": 918,
-     "win": 67,
-     "top3": 273,
-     "winRate": 7.3,
-     "top3Rate": 29.7
+     "starters": 1009,
+     "win": 71,
+     "top3": 297,
+     "winRate": 7,
+     "top3Rate": 29.4
     },
     {
      "label": "7番人気以下",
-     "starters": 1362,
-     "win": 16,
-     "top3": 105,
+     "starters": 1526,
+     "win": 19,
+     "top3": 120,
      "winRate": 1.2,
-     "top3Rate": 7.7
+     "top3Rate": 7.9
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 306,
-     "win": 16,
-     "top3": 68,
-     "winRate": 5.2,
-     "top3Rate": 22.2
+     "starters": 336,
+     "win": 17,
+     "top3": 72,
+     "winRate": 5.1,
+     "top3Rate": 21.4
     },
     {
      "bracket": 2,
-     "starters": 305,
-     "win": 25,
-     "top3": 69,
-     "winRate": 8.2,
-     "top3Rate": 22.6
-    },
-    {
-     "bracket": 3,
-     "starters": 304,
-     "win": 24,
-     "top3": 75,
-     "winRate": 7.9,
-     "top3Rate": 24.7
-    },
-    {
-     "bracket": 4,
-     "starters": 307,
-     "win": 32,
-     "top3": 76,
-     "winRate": 10.4,
+     "starters": 335,
+     "win": 29,
+     "top3": 83,
+     "winRate": 8.7,
      "top3Rate": 24.8
     },
     {
+     "bracket": 3,
+     "starters": 333,
+     "win": 25,
+     "top3": 83,
+     "winRate": 7.5,
+     "top3Rate": 24.9
+    },
+    {
+     "bracket": 4,
+     "starters": 337,
+     "win": 35,
+     "top3": 85,
+     "winRate": 10.4,
+     "top3Rate": 25.2
+    },
+    {
      "bracket": 5,
-     "starters": 437,
-     "win": 45,
-     "top3": 124,
-     "winRate": 10.3,
-     "top3Rate": 28.4
+     "starters": 487,
+     "win": 49,
+     "top3": 136,
+     "winRate": 10.1,
+     "top3Rate": 27.9
     },
     {
      "bracket": 6,
-     "starters": 481,
-     "win": 54,
-     "top3": 157,
-     "winRate": 11.2,
-     "top3Rate": 32.6
+     "starters": 536,
+     "win": 61,
+     "top3": 170,
+     "winRate": 11.4,
+     "top3Rate": 31.7
     },
     {
      "bracket": 7,
-     "starters": 519,
-     "win": 62,
-     "top3": 165,
+     "starters": 579,
+     "win": 69,
+     "top3": 179,
      "winRate": 11.9,
-     "top3Rate": 31.8
+     "top3Rate": 30.9
     },
     {
      "bracket": 8,
-     "starters": 541,
-     "win": 52,
-     "top3": 189,
-     "winRate": 9.6,
-     "top3Rate": 34.9
+     "starters": 602,
+     "win": 55,
+     "top3": 205,
+     "winRate": 9.1,
+     "top3Rate": 34.1
     }
    ],
    "inner": {
-    "starters": 1222,
-    "win": 97,
-    "top3": 288,
+    "starters": 1341,
+    "win": 106,
+    "top3": 323,
     "winRate": 7.9,
-    "top3Rate": 23.6
+    "top3Rate": 24.1
    },
    "outer": {
-    "starters": 1978,
-    "win": 213,
-    "top3": 635,
-    "winRate": 10.8,
-    "top3Rate": 32.1
+    "starters": 2204,
+    "win": 234,
+    "top3": 690,
+    "winRate": 10.6,
+    "top3Rate": 31.3
    },
    "winnerCorner": {
-    "known": 284,
-    "front": 149,
-    "mid": 105,
-    "back": 30,
-    "frontRate": 52.5,
-    "midRate": 37,
-    "backRate": 10.6
+    "known": 314,
+    "front": 169,
+    "mid": 114,
+    "back": 31,
+    "frontRate": 53.8,
+    "midRate": 36.3,
+    "backRate": 9.9
    },
    "payouts": {
-    "tanshoMedian": 335,
-    "umatanMedian": 1870,
-    "sanrentanMedian": 10005,
-    "tanshoOver1000Rate": 18.4
+    "tanshoMedian": 325,
+    "umatanMedian": 1875,
+    "sanrentanMedian": 10135,
+    "tanshoOver1000Rate": 18.2
    },
    "summary": [
-    "1番人気の勝率は43%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）23.6%・外枠（5〜8枠）32.1%で、外枠が有利です。",
-    "勝ち馬の52.5%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
-    "単勝の配当は中央値335円、馬単は中央値1,870円です。"
-   ]
+    "1番人気の勝率は43.3%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）24.1%・外枠（5〜8枠）31.3%で、外枠が有利です。",
+    "勝ち馬の53.8%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
+    "単勝の配当は中央値325円、馬単は中央値1,875円です。"
+   ],
+   "recent": {
+    "races": 88,
+    "from": "2026-09-28",
+    "to": "2026-12-11",
+    "avgField": 11.2,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 88,
+      "win": 36,
+      "top3": 60,
+      "winRate": 40.9,
+      "top3Rate": 68.2
+     },
+     {
+      "label": "2番人気",
+      "starters": 88,
+      "win": 19,
+      "top3": 58,
+      "winRate": 21.6,
+      "top3Rate": 65.9
+     },
+     {
+      "label": "3番人気",
+      "starters": 88,
+      "win": 8,
+      "top3": 37,
+      "winRate": 9.1,
+      "top3Rate": 42
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 264,
+      "win": 17,
+      "top3": 78,
+      "winRate": 6.4,
+      "top3Rate": 29.5
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 459,
+      "win": 8,
+      "top3": 31,
+      "winRate": 1.7,
+      "top3Rate": 6.8
+     }
+    ],
+    "inner": {
+     "starters": 349,
+     "win": 30,
+     "top3": 92,
+     "winRate": 8.6,
+     "top3Rate": 26.4
+    },
+    "outer": {
+     "starters": 638,
+     "win": 58,
+     "top3": 172,
+     "winRate": 9.1,
+     "top3Rate": 27
+    },
+    "winnerCorner": {
+     "known": 79,
+     "front": 46,
+     "mid": 28,
+     "back": 5,
+     "frontRate": 58.2,
+     "midRate": 35.4,
+     "backRate": 6.3
+    },
+    "payouts": {
+     "tanshoMedian": 340,
+     "umatanMedian": 2365,
+     "sanrentanMedian": 12170,
+     "tanshoOver1000Rate": 17
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は40.9%（期間全体43.3%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は58.2%が4コーナーを2番手以内で回っています（期間全体53.8%）。",
+     "直近3か月の3着以内率は内枠26.4%・外枠27%で、直近は枠の内外による差は小さめです。",
+     "直近3か月の配当は単勝の中央値340円、馬単の中央値2,365円です。"
+    ]
+   }
   },
   {
    "slug": "funabashi-1500",
@@ -1780,153 +2613,236 @@
    "venue": "船橋",
    "surface": "ダート",
    "distance": 1500,
-   "races": 99,
+   "races": 109,
    "from": "2026-01-23",
-   "to": "2026-11-06",
+   "to": "2026-12-11",
    "avgField": 10.4,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 99,
-     "win": 44,
-     "top3": 68,
-     "winRate": 44.4,
-     "top3Rate": 68.7
+     "starters": 109,
+     "win": 49,
+     "top3": 76,
+     "winRate": 45,
+     "top3Rate": 69.7
     },
     {
      "label": "2番人気",
-     "starters": 99,
-     "win": 19,
-     "top3": 58,
-     "winRate": 19.2,
-     "top3Rate": 58.6
+     "starters": 108,
+     "win": 23,
+     "top3": 66,
+     "winRate": 21.3,
+     "top3Rate": 61.1
     },
     {
      "label": "3番人気",
-     "starters": 97,
-     "win": 18,
-     "top3": 54,
-     "winRate": 18.6,
-     "top3Rate": 55.7
+     "starters": 107,
+     "win": 19,
+     "top3": 58,
+     "winRate": 17.8,
+     "top3Rate": 54.2
     },
     {
      "label": "4〜6番人気",
-     "starters": 285,
+     "starters": 315,
      "win": 13,
-     "top3": 76,
-     "winRate": 4.6,
-     "top3Rate": 26.7
+     "top3": 81,
+     "winRate": 4.1,
+     "top3Rate": 25.7
     },
     {
      "label": "7番人気以下",
-     "starters": 443,
+     "starters": 494,
      "win": 5,
-     "top3": 39,
-     "winRate": 1.1,
-     "top3Rate": 8.8
+     "top3": 44,
+     "winRate": 1,
+     "top3Rate": 8.9
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 95,
+     "starters": 105,
      "win": 9,
-     "top3": 27,
-     "winRate": 9.5,
-     "top3Rate": 28.4
+     "top3": 29,
+     "winRate": 8.6,
+     "top3Rate": 27.6
     },
     {
      "bracket": 2,
-     "starters": 96,
-     "win": 7,
-     "top3": 24,
-     "winRate": 7.3,
-     "top3Rate": 25
+     "starters": 106,
+     "win": 10,
+     "top3": 28,
+     "winRate": 9.4,
+     "top3Rate": 26.4
     },
     {
      "bracket": 3,
-     "starters": 99,
+     "starters": 109,
      "win": 9,
-     "top3": 32,
-     "winRate": 9.1,
-     "top3Rate": 32.3
+     "top3": 34,
+     "winRate": 8.3,
+     "top3Rate": 31.2
     },
     {
      "bracket": 4,
-     "starters": 113,
-     "win": 6,
-     "top3": 25,
-     "winRate": 5.3,
-     "top3Rate": 22.1
+     "starters": 125,
+     "win": 8,
+     "top3": 28,
+     "winRate": 6.4,
+     "top3Rate": 22.4
     },
     {
      "bracket": 5,
-     "starters": 148,
-     "win": 10,
-     "top3": 35,
-     "winRate": 6.8,
-     "top3Rate": 23.6
+     "starters": 164,
+     "win": 11,
+     "top3": 40,
+     "winRate": 6.7,
+     "top3Rate": 24.4
     },
     {
      "bracket": 6,
-     "starters": 156,
+     "starters": 171,
      "win": 20,
-     "top3": 45,
-     "winRate": 12.8,
-     "top3Rate": 28.8
+     "top3": 49,
+     "winRate": 11.7,
+     "top3Rate": 28.7
     },
     {
      "bracket": 7,
-     "starters": 157,
-     "win": 12,
-     "top3": 40,
-     "winRate": 7.6,
-     "top3Rate": 25.5
+     "starters": 175,
+     "win": 14,
+     "top3": 46,
+     "winRate": 8,
+     "top3Rate": 26.3
     },
     {
      "bracket": 8,
-     "starters": 159,
-     "win": 26,
-     "top3": 67,
-     "winRate": 16.4,
-     "top3Rate": 42.1
+     "starters": 178,
+     "win": 28,
+     "top3": 71,
+     "winRate": 15.7,
+     "top3Rate": 39.9
     }
    ],
    "inner": {
-    "starters": 403,
-    "win": 31,
-    "top3": 108,
-    "winRate": 7.7,
-    "top3Rate": 26.8
+    "starters": 445,
+    "win": 36,
+    "top3": 119,
+    "winRate": 8.1,
+    "top3Rate": 26.7
    },
    "outer": {
-    "starters": 620,
-    "win": 68,
-    "top3": 187,
-    "winRate": 11,
-    "top3Rate": 30.2
+    "starters": 688,
+    "win": 73,
+    "top3": 206,
+    "winRate": 10.6,
+    "top3Rate": 29.9
    },
    "winnerCorner": {
-    "known": 92,
-    "front": 54,
-    "mid": 30,
-    "back": 8,
-    "frontRate": 58.7,
-    "midRate": 32.6,
-    "backRate": 8.7
+    "known": 102,
+    "front": 60,
+    "mid": 32,
+    "back": 10,
+    "frontRate": 58.8,
+    "midRate": 31.4,
+    "backRate": 9.8
    },
    "payouts": {
-    "tanshoMedian": 330,
-    "umatanMedian": 2250,
-    "sanrentanMedian": 12280,
-    "tanshoOver1000Rate": 14.1
+    "tanshoMedian": 320,
+    "umatanMedian": 2020,
+    "sanrentanMedian": 11670,
+    "tanshoOver1000Rate": 12.8
    },
    "summary": [
-    "1番人気の勝率は44.4%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）26.8%・外枠（5〜8枠）30.2%で、外枠が有利です。",
-    "勝ち馬の58.7%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
-    "単勝の配当は中央値330円、馬単は中央値2,250円です。"
-   ]
+    "1番人気の勝率は45%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）26.7%・外枠（5〜8枠）29.9%で、外枠が有利です。",
+    "勝ち馬の58.8%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
+    "単勝の配当は中央値320円、馬単は中央値2,020円です。"
+   ],
+   "recent": {
+    "races": 31,
+    "from": "2026-09-28",
+    "to": "2026-12-11",
+    "avgField": 11.1,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 31,
+      "win": 14,
+      "top3": 23,
+      "winRate": 45.2,
+      "top3Rate": 74.2
+     },
+     {
+      "label": "2番人気",
+      "starters": 30,
+      "win": 6,
+      "top3": 16,
+      "winRate": 20,
+      "top3Rate": 53.3
+     },
+     {
+      "label": "3番人気",
+      "starters": 31,
+      "win": 7,
+      "top3": 16,
+      "winRate": 22.6,
+      "top3Rate": 51.6
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 91,
+      "win": 2,
+      "top3": 22,
+      "winRate": 2.2,
+      "top3Rate": 24.2
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 159,
+      "win": 2,
+      "top3": 16,
+      "winRate": 1.3,
+      "top3Rate": 10.1
+     }
+    ],
+    "inner": {
+     "starters": 132,
+     "win": 12,
+     "top3": 33,
+     "winRate": 9.1,
+     "top3Rate": 25
+    },
+    "outer": {
+     "starters": 210,
+     "win": 19,
+     "top3": 60,
+     "winRate": 9,
+     "top3Rate": 28.6
+    },
+    "winnerCorner": {
+     "known": 30,
+     "front": 18,
+     "mid": 8,
+     "back": 4,
+     "frontRate": 60,
+     "midRate": 26.7,
+     "backRate": 13.3
+    },
+    "payouts": {
+     "tanshoMedian": 300,
+     "umatanMedian": 1800,
+     "sanrentanMedian": 10560,
+     "tanshoOver1000Rate": 12.9
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は45.2%（期間全体45%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は60%が4コーナーを2番手以内で回っています（期間全体58.8%）。",
+     "直近3か月の3着以内率は内枠25%・外枠28.6%で、直近は外枠が有利です。",
+     "直近3か月の配当は単勝の中央値300円、馬単の中央値1,800円です。"
+    ]
+   }
   },
   {
    "slug": "funabashi-1600",
@@ -1934,153 +2850,236 @@
    "venue": "船橋",
    "surface": "ダート",
    "distance": 1600,
-   "races": 85,
+   "races": 91,
    "from": "2026-01-23",
-   "to": "2026-11-06",
-   "avgField": 11.5,
+   "to": "2026-12-11",
+   "avgField": 11.6,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 85,
-     "win": 36,
-     "top3": 55,
-     "winRate": 42.4,
-     "top3Rate": 64.7
+     "starters": 91,
+     "win": 39,
+     "top3": 60,
+     "winRate": 42.9,
+     "top3Rate": 65.9
     },
     {
      "label": "2番人気",
-     "starters": 83,
-     "win": 12,
-     "top3": 42,
-     "winRate": 14.5,
-     "top3Rate": 50.6
+     "starters": 89,
+     "win": 13,
+     "top3": 46,
+     "winRate": 14.6,
+     "top3Rate": 51.7
     },
     {
      "label": "3番人気",
-     "starters": 83,
+     "starters": 89,
      "win": 9,
      "top3": 39,
-     "winRate": 10.8,
-     "top3Rate": 47
+     "winRate": 10.1,
+     "top3Rate": 43.8
     },
     {
      "label": "4〜6番人気",
-     "starters": 253,
-     "win": 16,
-     "top3": 66,
-     "winRate": 6.3,
-     "top3Rate": 26.1
+     "starters": 271,
+     "win": 18,
+     "top3": 74,
+     "winRate": 6.6,
+     "top3Rate": 27.3
     },
     {
      "label": "7番人気以下",
-     "starters": 465,
+     "starters": 512,
      "win": 12,
-     "top3": 50,
-     "winRate": 2.6,
-     "top3Rate": 10.8
+     "top3": 51,
+     "winRate": 2.3,
+     "top3Rate": 10
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 81,
-     "win": 3,
-     "top3": 13,
-     "winRate": 3.7,
-     "top3Rate": 16
+     "starters": 87,
+     "win": 4,
+     "top3": 14,
+     "winRate": 4.6,
+     "top3Rate": 16.1
     },
     {
      "bracket": 2,
-     "starters": 84,
+     "starters": 90,
      "win": 4,
-     "top3": 13,
-     "winRate": 4.8,
-     "top3Rate": 15.5
+     "top3": 14,
+     "winRate": 4.4,
+     "top3Rate": 15.6
     },
     {
      "bracket": 3,
-     "starters": 110,
-     "win": 4,
-     "top3": 22,
-     "winRate": 3.6,
-     "top3Rate": 20
+     "starters": 122,
+     "win": 5,
+     "top3": 24,
+     "winRate": 4.1,
+     "top3Rate": 19.7
     },
     {
      "bracket": 4,
-     "starters": 120,
+     "starters": 131,
      "win": 10,
-     "top3": 29,
-     "winRate": 8.3,
-     "top3Rate": 24.2
+     "top3": 30,
+     "winRate": 7.6,
+     "top3Rate": 22.9
     },
     {
      "bracket": 5,
-     "starters": 129,
+     "starters": 140,
      "win": 11,
-     "top3": 33,
-     "winRate": 8.5,
-     "top3Rate": 25.6
+     "top3": 35,
+     "winRate": 7.9,
+     "top3Rate": 25
     },
     {
      "bracket": 6,
-     "starters": 140,
-     "win": 16,
-     "top3": 41,
-     "winRate": 11.4,
-     "top3Rate": 29.3
+     "starters": 153,
+     "win": 17,
+     "top3": 47,
+     "winRate": 11.1,
+     "top3Rate": 30.7
     },
     {
      "bracket": 7,
-     "starters": 153,
+     "starters": 165,
      "win": 22,
-     "top3": 52,
-     "winRate": 14.4,
-     "top3Rate": 34
+     "top3": 53,
+     "winRate": 13.3,
+     "top3Rate": 32.1
     },
     {
      "bracket": 8,
-     "starters": 152,
-     "win": 15,
-     "top3": 49,
-     "winRate": 9.9,
-     "top3Rate": 32.2
+     "starters": 164,
+     "win": 18,
+     "top3": 53,
+     "winRate": 11,
+     "top3Rate": 32.3
     }
    ],
    "inner": {
-    "starters": 395,
-    "win": 21,
-    "top3": 77,
+    "starters": 430,
+    "win": 23,
+    "top3": 82,
     "winRate": 5.3,
-    "top3Rate": 19.5
+    "top3Rate": 19.1
    },
    "outer": {
-    "starters": 574,
-    "win": 64,
-    "top3": 175,
-    "winRate": 11.1,
-    "top3Rate": 30.5
+    "starters": 622,
+    "win": 68,
+    "top3": 188,
+    "winRate": 10.9,
+    "top3Rate": 30.2
    },
    "winnerCorner": {
-    "known": 75,
-    "front": 42,
-    "mid": 25,
-    "back": 8,
-    "frontRate": 56,
+    "known": 81,
+    "front": 45,
+    "mid": 27,
+    "back": 9,
+    "frontRate": 55.6,
     "midRate": 33.3,
-    "backRate": 10.7
+    "backRate": 11.1
    },
    "payouts": {
     "tanshoMedian": 410,
     "umatanMedian": 4240,
-    "sanrentanMedian": 22650,
-    "tanshoOver1000Rate": 24.7
+    "sanrentanMedian": 23230,
+    "tanshoOver1000Rate": 24.2
    },
    "summary": [
-    "1番人気の勝率は42.4%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）19.5%・外枠（5〜8枠）30.5%で、外枠が有利です。",
-    "勝ち馬の56%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。差し・追い込みも届きやすいコースです。",
+    "1番人気の勝率は42.9%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）19.1%・外枠（5〜8枠）30.2%で、外枠が有利です。",
+    "勝ち馬の55.6%が4コーナーを2番手以内で回っています（南関4場の平均64%）。差し・追い込みも届きやすいコースです。",
     "単勝の配当は中央値410円、馬単は中央値4,240円です。"
-   ]
+   ],
+   "recent": {
+    "races": 22,
+    "from": "2026-09-28",
+    "to": "2026-12-11",
+    "avgField": 12.5,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 22,
+      "win": 9,
+      "top3": 16,
+      "winRate": 40.9,
+      "top3Rate": 72.7
+     },
+     {
+      "label": "2番人気",
+      "starters": 22,
+      "win": 4,
+      "top3": 12,
+      "winRate": 18.2,
+      "top3Rate": 54.5
+     },
+     {
+      "label": "3番人気",
+      "starters": 22,
+      "win": 2,
+      "top3": 8,
+      "winRate": 9.1,
+      "top3Rate": 36.4
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 66,
+      "win": 4,
+      "top3": 22,
+      "winRate": 6.1,
+      "top3Rate": 33.3
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 142,
+      "win": 3,
+      "top3": 8,
+      "winRate": 2.1,
+      "top3Rate": 5.6
+     }
+    ],
+    "inner": {
+     "starters": 112,
+     "win": 8,
+     "top3": 21,
+     "winRate": 7.1,
+     "top3Rate": 18.8
+    },
+    "outer": {
+     "starters": 162,
+     "win": 14,
+     "top3": 45,
+     "winRate": 8.6,
+     "top3Rate": 27.8
+    },
+    "winnerCorner": {
+     "known": 18,
+     "front": 13,
+     "mid": 4,
+     "back": 1,
+     "frontRate": 72.2,
+     "midRate": 22.2,
+     "backRate": 5.6
+    },
+    "payouts": {
+     "tanshoMedian": 405,
+     "umatanMedian": 3435,
+     "sanrentanMedian": 18200,
+     "tanshoOver1000Rate": 22.7
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は40.9%（期間全体42.9%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は72.2%が4コーナーを2番手以内で回っています（期間全体55.6%）。直近は前に行った馬がさらに粘っています。",
+     "直近3か月の3着以内率は内枠18.8%・外枠27.8%で、直近は外枠が有利です。",
+     "直近3か月の配当は単勝の中央値405円、馬単の中央値3,435円です。"
+    ]
+   }
   },
   {
    "slug": "funabashi-1800",
@@ -2088,153 +3087,236 @@
    "venue": "船橋",
    "surface": "ダート",
    "distance": 1800,
-   "races": 42,
+   "races": 45,
    "from": "2026-01-23",
-   "to": "2026-11-06",
-   "avgField": 12,
+   "to": "2026-12-10",
+   "avgField": 12.1,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 42,
-     "win": 13,
-     "top3": 22,
-     "winRate": 31,
-     "top3Rate": 52.4
+     "starters": 45,
+     "win": 14,
+     "top3": 23,
+     "winRate": 31.1,
+     "top3Rate": 51.1
     },
     {
      "label": "2番人気",
-     "starters": 42,
-     "win": 9,
-     "top3": 22,
-     "winRate": 21.4,
-     "top3Rate": 52.4
+     "starters": 45,
+     "win": 10,
+     "top3": 23,
+     "winRate": 22.2,
+     "top3Rate": 51.1
     },
     {
      "label": "3番人気",
-     "starters": 42,
+     "starters": 45,
      "win": 5,
-     "top3": 21,
-     "winRate": 11.9,
-     "top3Rate": 50
+     "top3": 22,
+     "winRate": 11.1,
+     "top3Rate": 48.9
     },
     {
      "label": "4〜6番人気",
-     "starters": 125,
+     "starters": 134,
      "win": 12,
-     "top3": 35,
-     "winRate": 9.6,
-     "top3Rate": 28
+     "top3": 38,
+     "winRate": 9,
+     "top3Rate": 28.4
     },
     {
      "label": "7番人気以下",
-     "starters": 250,
-     "win": 3,
-     "top3": 26,
-     "winRate": 1.2,
-     "top3Rate": 10.4
+     "starters": 274,
+     "win": 4,
+     "top3": 29,
+     "winRate": 1.5,
+     "top3Rate": 10.6
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 41,
+     "starters": 44,
      "win": 4,
      "top3": 9,
-     "winRate": 9.8,
-     "top3Rate": 22
+     "winRate": 9.1,
+     "top3Rate": 20.5
     },
     {
      "bracket": 2,
-     "starters": 42,
+     "starters": 45,
      "win": 3,
      "top3": 5,
-     "winRate": 7.1,
-     "top3Rate": 11.9
+     "winRate": 6.7,
+     "top3Rate": 11.1
     },
     {
      "bracket": 3,
-     "starters": 54,
+     "starters": 60,
      "win": 3,
-     "top3": 13,
-     "winRate": 5.6,
-     "top3Rate": 24.1
+     "top3": 16,
+     "winRate": 5,
+     "top3Rate": 26.7
     },
     {
      "bracket": 4,
-     "starters": 63,
+     "starters": 69,
      "win": 7,
-     "top3": 17,
-     "winRate": 11.1,
-     "top3Rate": 27
+     "top3": 18,
+     "winRate": 10.1,
+     "top3Rate": 26.1
     },
     {
      "bracket": 5,
-     "starters": 69,
+     "starters": 75,
      "win": 6,
      "top3": 19,
-     "winRate": 8.7,
-     "top3Rate": 27.5
+     "winRate": 8,
+     "top3Rate": 25.3
     },
     {
      "bracket": 6,
-     "starters": 74,
-     "win": 6,
-     "top3": 20,
-     "winRate": 8.1,
-     "top3Rate": 27
+     "starters": 80,
+     "win": 8,
+     "top3": 23,
+     "winRate": 10,
+     "top3Rate": 28.8
     },
     {
      "bracket": 7,
-     "starters": 76,
+     "starters": 82,
      "win": 8,
      "top3": 20,
-     "winRate": 10.5,
-     "top3Rate": 26.3
+     "winRate": 9.8,
+     "top3Rate": 24.4
     },
     {
      "bracket": 8,
-     "starters": 82,
-     "win": 5,
-     "top3": 23,
-     "winRate": 6.1,
-     "top3Rate": 28
+     "starters": 88,
+     "win": 6,
+     "top3": 25,
+     "winRate": 6.8,
+     "top3Rate": 28.4
     }
    ],
    "inner": {
-    "starters": 200,
+    "starters": 218,
     "win": 17,
-    "top3": 44,
-    "winRate": 8.5,
+    "top3": 48,
+    "winRate": 7.8,
     "top3Rate": 22
    },
    "outer": {
-    "starters": 301,
-    "win": 25,
-    "top3": 82,
-    "winRate": 8.3,
-    "top3Rate": 27.2
+    "starters": 325,
+    "win": 28,
+    "top3": 87,
+    "winRate": 8.6,
+    "top3Rate": 26.8
    },
    "winnerCorner": {
-    "known": 40,
-    "front": 24,
-    "mid": 13,
+    "known": 43,
+    "front": 26,
+    "mid": 14,
     "back": 3,
-    "frontRate": 60,
-    "midRate": 32.5,
-    "backRate": 7.5
+    "frontRate": 60.5,
+    "midRate": 32.6,
+    "backRate": 7
    },
    "payouts": {
-    "tanshoMedian": 450,
-    "umatanMedian": 4760,
-    "sanrentanMedian": 26090,
-    "tanshoOver1000Rate": 16.7
+    "tanshoMedian": 440,
+    "umatanMedian": 4720,
+    "sanrentanMedian": 25580,
+    "tanshoOver1000Rate": 17.8
    },
    "summary": [
-    "1番人気の勝率は31%で、南関4場の平均（43.6%）より低く、人気馬が崩れて高配当が出やすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）22%・外枠（5〜8枠）27.2%で、外枠が有利です。",
-    "勝ち馬の60%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。",
-    "単勝の配当は中央値450円、馬単は中央値4,760円です。"
-   ]
+    "1番人気の勝率は31.1%で、南関4場の平均（44.2%）より低く、人気馬が崩れて高配当が出やすいコースです。",
+    "3着以内に入る率は内枠（1〜4枠）22%・外枠（5〜8枠）26.8%で、外枠が有利です。",
+    "勝ち馬の60.5%が4コーナーを2番手以内で回っています（南関4場の平均64%）。",
+    "単勝の配当は中央値440円、馬単は中央値4,720円です。"
+   ],
+   "recent": {
+    "races": 13,
+    "from": "2026-09-29",
+    "to": "2026-12-10",
+    "avgField": 13.1,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 13,
+      "win": 4,
+      "top3": 7,
+      "winRate": 30.8,
+      "top3Rate": 53.8
+     },
+     {
+      "label": "2番人気",
+      "starters": 13,
+      "win": 4,
+      "top3": 5,
+      "winRate": 30.8,
+      "top3Rate": 38.5
+     },
+     {
+      "label": "3番人気",
+      "starters": 13,
+      "win": 2,
+      "top3": 7,
+      "winRate": 15.4,
+      "top3Rate": 53.8
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 39,
+      "win": 1,
+      "top3": 10,
+      "winRate": 2.6,
+      "top3Rate": 25.6
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 92,
+      "win": 2,
+      "top3": 10,
+      "winRate": 2.2,
+      "top3Rate": 10.9
+     }
+    ],
+    "inner": {
+     "starters": 71,
+     "win": 5,
+     "top3": 19,
+     "winRate": 7,
+     "top3Rate": 26.8
+    },
+    "outer": {
+     "starters": 99,
+     "win": 8,
+     "top3": 20,
+     "winRate": 8.1,
+     "top3Rate": 20.2
+    },
+    "winnerCorner": {
+     "known": 13,
+     "front": 8,
+     "mid": 4,
+     "back": 1,
+     "frontRate": 61.5,
+     "midRate": 30.8,
+     "backRate": 7.7
+    },
+    "payouts": {
+     "tanshoMedian": 400,
+     "umatanMedian": 2370,
+     "sanrentanMedian": 24710,
+     "tanshoOver1000Rate": 15.4
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は30.8%（期間全体31.1%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は61.5%が4コーナーを2番手以内で回っています（期間全体60.5%）。",
+     "直近3か月の3着以内率は内枠26.8%・外枠20.2%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値400円、馬単の中央値2,370円です。"
+    ]
+   }
   },
   {
    "slug": "urawa-800",
@@ -2242,153 +3324,236 @@
    "venue": "浦和",
    "surface": "ダート",
    "distance": 800,
-   "races": 93,
+   "races": 103,
    "from": "2026-02-23",
-   "to": "2026-11-27",
+   "to": "2026-12-25",
    "avgField": 10.7,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 92,
-     "win": 44,
-     "top3": 73,
-     "winRate": 47.8,
-     "top3Rate": 79.3
+     "starters": 102,
+     "win": 50,
+     "top3": 80,
+     "winRate": 49,
+     "top3Rate": 78.4
     },
     {
      "label": "2番人気",
-     "starters": 93,
-     "win": 22,
-     "top3": 62,
-     "winRate": 23.7,
-     "top3Rate": 66.7
+     "starters": 103,
+     "win": 23,
+     "top3": 65,
+     "winRate": 22.3,
+     "top3Rate": 63.1
     },
     {
      "label": "3番人気",
-     "starters": 93,
-     "win": 10,
-     "top3": 39,
-     "winRate": 10.8,
-     "top3Rate": 41.9
+     "starters": 103,
+     "win": 11,
+     "top3": 44,
+     "winRate": 10.7,
+     "top3Rate": 42.7
     },
     {
      "label": "4〜6番人気",
-     "starters": 276,
-     "win": 13,
-     "top3": 76,
-     "winRate": 4.7,
+     "starters": 306,
+     "win": 15,
+     "top3": 84,
+     "winRate": 4.9,
      "top3Rate": 27.5
     },
     {
      "label": "7番人気以下",
-     "starters": 437,
+     "starters": 486,
      "win": 4,
-     "top3": 29,
-     "winRate": 0.9,
-     "top3Rate": 6.6
+     "top3": 36,
+     "winRate": 0.8,
+     "top3Rate": 7.4
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 90,
-     "win": 6,
-     "top3": 27,
-     "winRate": 6.7,
-     "top3Rate": 30
+     "starters": 99,
+     "win": 7,
+     "top3": 30,
+     "winRate": 7.1,
+     "top3Rate": 30.3
     },
     {
      "bracket": 2,
-     "starters": 93,
+     "starters": 103,
      "win": 8,
-     "top3": 25,
-     "winRate": 8.6,
-     "top3Rate": 26.9
+     "top3": 28,
+     "winRate": 7.8,
+     "top3Rate": 27.2
     },
     {
      "bracket": 3,
-     "starters": 92,
+     "starters": 101,
      "win": 12,
-     "top3": 25,
-     "winRate": 13,
-     "top3Rate": 27.2
+     "top3": 28,
+     "winRate": 11.9,
+     "top3Rate": 27.7
     },
     {
      "bracket": 4,
-     "starters": 92,
-     "win": 10,
-     "top3": 24,
-     "winRate": 10.9,
-     "top3Rate": 26.1
+     "starters": 102,
+     "win": 12,
+     "top3": 26,
+     "winRate": 11.8,
+     "top3Rate": 25.5
     },
     {
      "bracket": 5,
-     "starters": 146,
-     "win": 12,
-     "top3": 35,
-     "winRate": 8.2,
-     "top3Rate": 24
+     "starters": 163,
+     "win": 13,
+     "top3": 39,
+     "winRate": 8,
+     "top3Rate": 23.9
     },
     {
      "bracket": 6,
-     "starters": 157,
-     "win": 12,
-     "top3": 46,
-     "winRate": 7.6,
-     "top3Rate": 29.3
+     "starters": 174,
+     "win": 13,
+     "top3": 50,
+     "winRate": 7.5,
+     "top3Rate": 28.7
     },
     {
      "bracket": 7,
-     "starters": 158,
-     "win": 16,
-     "top3": 43,
-     "winRate": 10.1,
-     "top3Rate": 27.2
+     "starters": 177,
+     "win": 19,
+     "top3": 47,
+     "winRate": 10.7,
+     "top3Rate": 26.6
     },
     {
      "bracket": 8,
-     "starters": 163,
-     "win": 17,
-     "top3": 54,
-     "winRate": 10.4,
-     "top3Rate": 33.1
+     "starters": 181,
+     "win": 19,
+     "top3": 61,
+     "winRate": 10.5,
+     "top3Rate": 33.7
     }
    ],
    "inner": {
-    "starters": 367,
-    "win": 36,
-    "top3": 101,
-    "winRate": 9.8,
-    "top3Rate": 27.5
+    "starters": 405,
+    "win": 39,
+    "top3": 112,
+    "winRate": 9.6,
+    "top3Rate": 27.7
    },
    "outer": {
-    "starters": 624,
-    "win": 57,
-    "top3": 178,
-    "winRate": 9.1,
-    "top3Rate": 28.5
+    "starters": 695,
+    "win": 64,
+    "top3": 197,
+    "winRate": 9.2,
+    "top3Rate": 28.3
    },
    "winnerCorner": {
-    "known": 88,
-    "front": 79,
+    "known": 98,
+    "front": 89,
     "mid": 8,
     "back": 1,
-    "frontRate": 89.8,
-    "midRate": 9.1,
-    "backRate": 1.1
+    "frontRate": 90.8,
+    "midRate": 8.2,
+    "backRate": 1
    },
    "payouts": {
-    "tanshoMedian": 270,
+    "tanshoMedian": 260,
     "umatanMedian": 1630,
-    "sanrentanMedian": 8150,
-    "tanshoOver1000Rate": 14
+    "sanrentanMedian": 8270,
+    "tanshoOver1000Rate": 13.6
    },
    "summary": [
-    "1番人気の勝率は47.8%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）27.5%・外枠（5〜8枠）28.5%で、枠の内外による差は小さめです。",
-    "勝ち馬の89.8%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。前に行ける馬が特に有利なコースです。",
-    "単勝の配当は中央値270円、馬単は中央値1,630円です。"
-   ]
+    "1番人気の勝率は49%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）27.7%・外枠（5〜8枠）28.3%で、枠の内外による差は小さめです。",
+    "勝ち馬の90.8%が4コーナーを2番手以内で回っています（南関4場の平均64%）。前に行ける馬が特に有利なコースです。",
+    "単勝の配当は中央値260円、馬単は中央値1,630円です。"
+   ],
+   "recent": {
+    "races": 26,
+    "from": "2026-10-19",
+    "to": "2026-12-25",
+    "avgField": 10.9,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 26,
+      "win": 13,
+      "top3": 19,
+      "winRate": 50,
+      "top3Rate": 73.1
+     },
+     {
+      "label": "2番人気",
+      "starters": 26,
+      "win": 4,
+      "top3": 13,
+      "winRate": 15.4,
+      "top3Rate": 50
+     },
+     {
+      "label": "3番人気",
+      "starters": 26,
+      "win": 2,
+      "top3": 10,
+      "winRate": 7.7,
+      "top3Rate": 38.5
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 78,
+      "win": 6,
+      "top3": 26,
+      "winRate": 7.7,
+      "top3Rate": 33.3
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 126,
+      "win": 1,
+      "top3": 10,
+      "winRate": 0.8,
+      "top3Rate": 7.9
+     }
+    ],
+    "inner": {
+     "starters": 101,
+     "win": 7,
+     "top3": 30,
+     "winRate": 6.9,
+     "top3Rate": 29.7
+    },
+    "outer": {
+     "starters": 181,
+     "win": 19,
+     "top3": 48,
+     "winRate": 10.5,
+     "top3Rate": 26.5
+    },
+    "winnerCorner": {
+     "known": 26,
+     "front": 26,
+     "mid": 0,
+     "back": 0,
+     "frontRate": 100,
+     "midRate": 0,
+     "backRate": 0
+    },
+    "payouts": {
+     "tanshoMedian": 240,
+     "umatanMedian": 1810,
+     "sanrentanMedian": 11810,
+     "tanshoOver1000Rate": 19.2
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は50%（期間全体49%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は100%が4コーナーを2番手以内で回っています（期間全体90.8%）。直近は前に行った馬がさらに粘っています。",
+     "直近3か月の3着以内率は内枠29.7%・外枠26.5%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値240円、馬単の中央値1,810円です。"
+    ]
+   }
   },
   {
    "slug": "urawa-1400",
@@ -2396,153 +3561,236 @@
    "venue": "浦和",
    "surface": "ダート",
    "distance": 1400,
-   "races": 239,
+   "races": 264,
    "from": "2026-02-23",
-   "to": "2026-11-27",
-   "avgField": 10.8,
+   "to": "2026-12-25",
+   "avgField": 10.9,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 238,
-     "win": 85,
-     "top3": 154,
-     "winRate": 35.7,
-     "top3Rate": 64.7
+     "starters": 263,
+     "win": 97,
+     "top3": 173,
+     "winRate": 36.9,
+     "top3Rate": 65.8
     },
     {
      "label": "2番人気",
-     "starters": 238,
-     "win": 53,
-     "top3": 133,
-     "winRate": 22.3,
-     "top3Rate": 55.9
+     "starters": 262,
+     "win": 57,
+     "top3": 146,
+     "winRate": 21.8,
+     "top3Rate": 55.7
     },
     {
      "label": "3番人気",
-     "starters": 238,
-     "win": 33,
-     "top3": 106,
-     "winRate": 13.9,
-     "top3Rate": 44.5
+     "starters": 263,
+     "win": 37,
+     "top3": 118,
+     "winRate": 14.1,
+     "top3Rate": 44.9
     },
     {
      "label": "4〜6番人気",
-     "starters": 705,
-     "win": 51,
-     "top3": 202,
-     "winRate": 7.2,
-     "top3Rate": 28.7
+     "starters": 780,
+     "win": 54,
+     "top3": 218,
+     "winRate": 6.9,
+     "top3Rate": 27.9
     },
     {
      "label": "7番人気以下",
-     "starters": 1154,
-     "win": 17,
-     "top3": 121,
+     "starters": 1289,
+     "win": 19,
+     "top3": 137,
      "winRate": 1.5,
-     "top3Rate": 10.5
+     "top3Rate": 10.6
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 236,
-     "win": 29,
-     "top3": 83,
-     "winRate": 12.3,
-     "top3Rate": 35.2
+     "starters": 260,
+     "win": 30,
+     "top3": 88,
+     "winRate": 11.5,
+     "top3Rate": 33.8
     },
     {
      "bracket": 2,
-     "starters": 234,
-     "win": 25,
-     "top3": 74,
-     "winRate": 10.7,
-     "top3Rate": 31.6
+     "starters": 258,
+     "win": 28,
+     "top3": 80,
+     "winRate": 10.9,
+     "top3Rate": 31
     },
     {
      "bracket": 3,
-     "starters": 247,
-     "win": 29,
-     "top3": 62,
-     "winRate": 11.7,
-     "top3Rate": 25.1
+     "starters": 272,
+     "win": 30,
+     "top3": 69,
+     "winRate": 11,
+     "top3Rate": 25.4
     },
     {
      "bracket": 4,
-     "starters": 282,
-     "win": 22,
-     "top3": 79,
-     "winRate": 7.8,
-     "top3Rate": 28
+     "starters": 310,
+     "win": 24,
+     "top3": 87,
+     "winRate": 7.7,
+     "top3Rate": 28.1
     },
     {
      "bracket": 5,
-     "starters": 350,
-     "win": 24,
-     "top3": 96,
+     "starters": 394,
+     "win": 27,
+     "top3": 110,
      "winRate": 6.9,
-     "top3Rate": 27.4
+     "top3Rate": 27.9
     },
     {
      "bracket": 6,
-     "starters": 387,
-     "win": 36,
-     "top3": 105,
-     "winRate": 9.3,
+     "starters": 431,
+     "win": 42,
+     "top3": 117,
+     "winRate": 9.7,
      "top3Rate": 27.1
     },
     {
      "bracket": 7,
-     "starters": 411,
-     "win": 42,
-     "top3": 108,
+     "starters": 459,
+     "win": 47,
+     "top3": 124,
      "winRate": 10.2,
-     "top3Rate": 26.3
+     "top3Rate": 27
     },
     {
      "bracket": 8,
-     "starters": 426,
-     "win": 32,
-     "top3": 109,
-     "winRate": 7.5,
-     "top3Rate": 25.6
+     "starters": 473,
+     "win": 36,
+     "top3": 117,
+     "winRate": 7.6,
+     "top3Rate": 24.7
     }
    ],
    "inner": {
-    "starters": 999,
-    "win": 105,
-    "top3": 298,
-    "winRate": 10.5,
-    "top3Rate": 29.8
+    "starters": 1100,
+    "win": 112,
+    "top3": 324,
+    "winRate": 10.2,
+    "top3Rate": 29.5
    },
    "outer": {
-    "starters": 1574,
-    "win": 134,
-    "top3": 418,
-    "winRate": 8.5,
+    "starters": 1757,
+    "win": 152,
+    "top3": 468,
+    "winRate": 8.7,
     "top3Rate": 26.6
    },
    "winnerCorner": {
-    "known": 228,
-    "front": 188,
-    "mid": 33,
-    "back": 7,
-    "frontRate": 82.5,
-    "midRate": 14.5,
-    "backRate": 3.1
+    "known": 253,
+    "front": 211,
+    "mid": 34,
+    "back": 8,
+    "frontRate": 83.4,
+    "midRate": 13.4,
+    "backRate": 3.2
    },
    "payouts": {
     "tanshoMedian": 410,
-    "umatanMedian": 2590,
-    "sanrentanMedian": 17520,
-    "tanshoOver1000Rate": 22.2
+    "umatanMedian": 2420,
+    "sanrentanMedian": 17120,
+    "tanshoOver1000Rate": 21.6
    },
    "summary": [
-    "1番人気の勝率は35.7%で、南関4場の平均（43.6%）より低く、人気馬が崩れて高配当が出やすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）29.8%・外枠（5〜8枠）26.6%で、内枠が有利です。",
-    "勝ち馬の82.5%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。前に行ける馬が特に有利なコースです。",
-    "単勝の配当は中央値410円、馬単は中央値2,590円です。"
-   ]
+    "1番人気の勝率は36.9%で、南関4場の平均（44.2%）より低く、人気馬が崩れて高配当が出やすいコースです。",
+    "3着以内に入る率は内枠（1〜4枠）29.5%・外枠（5〜8枠）26.6%で、枠の内外による差は小さめです。",
+    "勝ち馬の83.4%が4コーナーを2番手以内で回っています（南関4場の平均64%）。前に行ける馬が特に有利なコースです。",
+    "単勝の配当は中央値410円、馬単は中央値2,420円です。"
+   ],
+   "recent": {
+    "races": 74,
+    "from": "2026-10-19",
+    "to": "2026-12-25",
+    "avgField": 11.5,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 73,
+      "win": 33,
+      "top3": 48,
+      "winRate": 45.2,
+      "top3Rate": 65.8
+     },
+     {
+      "label": "2番人気",
+      "starters": 73,
+      "win": 14,
+      "top3": 42,
+      "winRate": 19.2,
+      "top3Rate": 57.5
+     },
+     {
+      "label": "3番人気",
+      "starters": 74,
+      "win": 13,
+      "top3": 37,
+      "winRate": 17.6,
+      "top3Rate": 50
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 220,
+      "win": 8,
+      "top3": 58,
+      "winRate": 3.6,
+      "top3Rate": 26.4
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 408,
+      "win": 6,
+      "top3": 37,
+      "winRate": 1.5,
+      "top3Rate": 9.1
+     }
+    ],
+    "inner": {
+     "starters": 318,
+     "win": 27,
+     "top3": 94,
+     "winRate": 8.5,
+     "top3Rate": 29.6
+    },
+    "outer": {
+     "starters": 530,
+     "win": 47,
+     "top3": 128,
+     "winRate": 8.9,
+     "top3Rate": 24.2
+    },
+    "winnerCorner": {
+     "known": 72,
+     "front": 56,
+     "mid": 10,
+     "back": 6,
+     "frontRate": 77.8,
+     "midRate": 13.9,
+     "backRate": 8.3
+    },
+    "payouts": {
+     "tanshoMedian": 325,
+     "umatanMedian": 1795,
+     "sanrentanMedian": 11595,
+     "tanshoOver1000Rate": 12.2
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は45.2%（期間全体36.9%）で、直近は1番人気がさらに信頼できています。",
+     "直近3か月の勝ち馬は77.8%が4コーナーを2番手以内で回っています（期間全体83.4%）。直近は差し・追い込みが届く場面が増えています。",
+     "直近3か月の3着以内率は内枠29.6%・外枠24.2%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値325円、馬単の中央値1,795円です。"
+    ]
+   }
   },
   {
    "slug": "urawa-1500",
@@ -2550,153 +3798,236 @@
    "venue": "浦和",
    "surface": "ダート",
    "distance": 1500,
-   "races": 131,
+   "races": 146,
    "from": "2026-02-23",
-   "to": "2026-11-27",
-   "avgField": 10.6,
+   "to": "2026-12-25",
+   "avgField": 10.7,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 131,
-     "win": 51,
-     "top3": 96,
-     "winRate": 38.9,
-     "top3Rate": 73.3
+     "starters": 146,
+     "win": 58,
+     "top3": 105,
+     "winRate": 39.7,
+     "top3Rate": 71.9
     },
     {
      "label": "2番人気",
-     "starters": 130,
-     "win": 20,
-     "top3": 68,
-     "winRate": 15.4,
-     "top3Rate": 52.3
+     "starters": 145,
+     "win": 23,
+     "top3": 75,
+     "winRate": 15.9,
+     "top3Rate": 51.7
     },
     {
      "label": "3番人気",
-     "starters": 128,
-     "win": 16,
-     "top3": 61,
-     "winRate": 12.5,
-     "top3Rate": 47.7
+     "starters": 144,
+     "win": 17,
+     "top3": 69,
+     "winRate": 11.8,
+     "top3Rate": 47.9
     },
     {
      "label": "4〜6番人気",
-     "starters": 392,
-     "win": 34,
-     "top3": 117,
-     "winRate": 8.7,
-     "top3Rate": 29.8
+     "starters": 437,
+     "win": 37,
+     "top3": 129,
+     "winRate": 8.5,
+     "top3Rate": 29.5
     },
     {
      "label": "7番人気以下",
-     "starters": 605,
-     "win": 10,
-     "top3": 50,
-     "winRate": 1.7,
-     "top3Rate": 8.3
+     "starters": 679,
+     "win": 11,
+     "top3": 60,
+     "winRate": 1.6,
+     "top3Rate": 8.8
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 128,
-     "win": 8,
-     "top3": 36,
-     "winRate": 6.3,
-     "top3Rate": 28.1
+     "starters": 143,
+     "win": 10,
+     "top3": 40,
+     "winRate": 7,
+     "top3Rate": 28
     },
     {
      "bracket": 2,
-     "starters": 126,
-     "win": 19,
-     "top3": 43,
-     "winRate": 15.1,
-     "top3Rate": 34.1
+     "starters": 140,
+     "win": 21,
+     "top3": 48,
+     "winRate": 15,
+     "top3Rate": 34.3
     },
     {
      "bracket": 3,
-     "starters": 128,
-     "win": 11,
-     "top3": 43,
-     "winRate": 8.6,
-     "top3Rate": 33.6
+     "starters": 142,
+     "win": 12,
+     "top3": 46,
+     "winRate": 8.5,
+     "top3Rate": 32.4
     },
     {
      "bracket": 4,
-     "starters": 127,
-     "win": 19,
-     "top3": 45,
-     "winRate": 15,
-     "top3Rate": 35.4
+     "starters": 142,
+     "win": 20,
+     "top3": 50,
+     "winRate": 14.1,
+     "top3Rate": 35.2
     },
     {
      "bracket": 5,
-     "starters": 191,
-     "win": 12,
-     "top3": 47,
-     "winRate": 6.3,
-     "top3Rate": 24.6
+     "starters": 213,
+     "win": 14,
+     "top3": 52,
+     "winRate": 6.6,
+     "top3Rate": 24.4
     },
     {
      "bracket": 6,
-     "starters": 211,
-     "win": 25,
-     "top3": 64,
-     "winRate": 11.8,
-     "top3Rate": 30.3
+     "starters": 240,
+     "win": 27,
+     "top3": 70,
+     "winRate": 11.3,
+     "top3Rate": 29.2
     },
     {
      "bracket": 7,
-     "starters": 237,
+     "starters": 265,
      "win": 14,
-     "top3": 50,
-     "winRate": 5.9,
-     "top3Rate": 21.1
+     "top3": 58,
+     "winRate": 5.3,
+     "top3Rate": 21.9
     },
     {
      "bracket": 8,
-     "starters": 238,
-     "win": 23,
-     "top3": 64,
-     "winRate": 9.7,
-     "top3Rate": 26.9
+     "starters": 266,
+     "win": 28,
+     "top3": 74,
+     "winRate": 10.5,
+     "top3Rate": 27.8
     }
    ],
    "inner": {
-    "starters": 509,
-    "win": 57,
-    "top3": 167,
-    "winRate": 11.2,
-    "top3Rate": 32.8
+    "starters": 567,
+    "win": 63,
+    "top3": 184,
+    "winRate": 11.1,
+    "top3Rate": 32.5
    },
    "outer": {
-    "starters": 877,
-    "win": 74,
-    "top3": 225,
+    "starters": 984,
+    "win": 83,
+    "top3": 254,
     "winRate": 8.4,
-    "top3Rate": 25.7
+    "top3Rate": 25.8
    },
    "winnerCorner": {
-    "known": 123,
-    "front": 90,
-    "mid": 28,
+    "known": 138,
+    "front": 103,
+    "mid": 30,
     "back": 5,
-    "frontRate": 73.2,
-    "midRate": 22.8,
-    "backRate": 4.1
+    "frontRate": 74.6,
+    "midRate": 21.7,
+    "backRate": 3.6
    },
    "payouts": {
-    "tanshoMedian": 430,
+    "tanshoMedian": 410,
     "umatanMedian": 2410,
-    "sanrentanMedian": 12110,
-    "tanshoOver1000Rate": 22.9
+    "sanrentanMedian": 12570,
+    "tanshoOver1000Rate": 21.9
    },
    "summary": [
-    "1番人気の勝率は38.9%で、南関4場の平均（43.6%）とほぼ同じです。",
-    "3着以内に入る率は内枠（1〜4枠）32.8%・外枠（5〜8枠）25.7%で、内枠が有利です。",
-    "勝ち馬の73.2%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。前に行ける馬が特に有利なコースです。",
-    "単勝の配当は中央値430円、馬単は中央値2,410円です。"
-   ]
+    "1番人気の勝率は39.7%で、南関4場の平均（44.2%）とほぼ同じです。",
+    "3着以内に入る率は内枠（1〜4枠）32.5%・外枠（5〜8枠）25.8%で、内枠が有利です。",
+    "勝ち馬の74.6%が4コーナーを2番手以内で回っています（南関4場の平均64%）。前に行ける馬が特に有利なコースです。",
+    "単勝の配当は中央値410円、馬単は中央値2,410円です。"
+   ],
+   "recent": {
+    "races": 37,
+    "from": "2026-10-19",
+    "to": "2026-12-25",
+    "avgField": 11.1,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 37,
+      "win": 19,
+      "top3": 24,
+      "winRate": 51.4,
+      "top3Rate": 64.9
+     },
+     {
+      "label": "2番人気",
+      "starters": 36,
+      "win": 5,
+      "top3": 17,
+      "winRate": 13.9,
+      "top3Rate": 47.2
+     },
+     {
+      "label": "3番人気",
+      "starters": 37,
+      "win": 3,
+      "top3": 21,
+      "winRate": 8.1,
+      "top3Rate": 56.8
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 111,
+      "win": 8,
+      "top3": 31,
+      "winRate": 7.2,
+      "top3Rate": 27.9
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 186,
+      "win": 2,
+      "top3": 18,
+      "winRate": 1.1,
+      "top3Rate": 9.7
+     }
+    ],
+    "inner": {
+     "starters": 144,
+     "win": 18,
+     "top3": 46,
+     "winRate": 12.5,
+     "top3Rate": 31.9
+    },
+    "outer": {
+     "starters": 263,
+     "win": 19,
+     "top3": 65,
+     "winRate": 7.2,
+     "top3Rate": 24.7
+    },
+    "winnerCorner": {
+     "known": 36,
+     "front": 27,
+     "mid": 7,
+     "back": 2,
+     "frontRate": 75,
+     "midRate": 19.4,
+     "backRate": 5.6
+    },
+    "payouts": {
+     "tanshoMedian": 250,
+     "umatanMedian": 2050,
+     "sanrentanMedian": 13970,
+     "tanshoOver1000Rate": 13.5
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は51.4%（期間全体39.7%）で、直近は1番人気がさらに信頼できています。",
+     "直近3か月の勝ち馬は75%が4コーナーを2番手以内で回っています（期間全体74.6%）。",
+     "直近3か月の3着以内率は内枠31.9%・外枠24.7%で、直近は内枠が有利です。",
+     "直近3か月の配当は単勝の中央値250円、馬単の中央値2,050円です。"
+    ]
+   }
   },
   {
    "slug": "urawa-2000",
@@ -2704,153 +4035,236 @@
    "venue": "浦和",
    "surface": "ダート",
    "distance": 2000,
-   "races": 79,
+   "races": 86,
    "from": "2026-02-23",
-   "to": "2026-11-27",
+   "to": "2026-12-25",
    "avgField": 11.5,
    "popularity": [
     {
      "label": "1番人気",
-     "starters": 79,
-     "win": 30,
-     "top3": 62,
-     "winRate": 38,
-     "top3Rate": 78.5
+     "starters": 86,
+     "win": 33,
+     "top3": 67,
+     "winRate": 38.4,
+     "top3Rate": 77.9
     },
     {
      "label": "2番人気",
-     "starters": 79,
+     "starters": 86,
      "win": 11,
-     "top3": 39,
-     "winRate": 13.9,
-     "top3Rate": 49.4
+     "top3": 43,
+     "winRate": 12.8,
+     "top3Rate": 50
     },
     {
      "label": "3番人気",
-     "starters": 79,
-     "win": 13,
-     "top3": 39,
-     "winRate": 16.5,
-     "top3Rate": 49.4
+     "starters": 86,
+     "win": 14,
+     "top3": 43,
+     "winRate": 16.3,
+     "top3Rate": 50
     },
     {
      "label": "4〜6番人気",
-     "starters": 236,
-     "win": 9,
-     "top3": 57,
-     "winRate": 3.8,
-     "top3Rate": 24.2
+     "starters": 257,
+     "win": 12,
+     "top3": 62,
+     "winRate": 4.7,
+     "top3Rate": 24.1
     },
     {
      "label": "7番人気以下",
-     "starters": 430,
+     "starters": 469,
      "win": 16,
-     "top3": 40,
-     "winRate": 3.7,
-     "top3Rate": 9.3
+     "top3": 43,
+     "winRate": 3.4,
+     "top3Rate": 9.2
     }
    ],
    "brackets": [
     {
      "bracket": 1,
-     "starters": 77,
-     "win": 4,
-     "top3": 11,
-     "winRate": 5.2,
+     "starters": 84,
+     "win": 5,
+     "top3": 12,
+     "winRate": 6,
      "top3Rate": 14.3
     },
     {
      "bracket": 2,
-     "starters": 78,
+     "starters": 85,
      "win": 5,
-     "top3": 23,
-     "winRate": 6.4,
-     "top3Rate": 29.5
+     "top3": 24,
+     "winRate": 5.9,
+     "top3Rate": 28.2
     },
     {
      "bracket": 3,
-     "starters": 78,
+     "starters": 85,
      "win": 9,
-     "top3": 21,
-     "winRate": 11.5,
-     "top3Rate": 26.9
+     "top3": 22,
+     "winRate": 10.6,
+     "top3Rate": 25.9
     },
     {
      "bracket": 4,
-     "starters": 79,
-     "win": 15,
-     "top3": 27,
-     "winRate": 19,
-     "top3Rate": 34.2
+     "starters": 86,
+     "win": 16,
+     "top3": 29,
+     "winRate": 18.6,
+     "top3Rate": 33.7
     },
     {
      "bracket": 5,
-     "starters": 142,
+     "starters": 154,
      "win": 8,
-     "top3": 36,
-     "winRate": 5.6,
-     "top3Rate": 25.4
+     "top3": 38,
+     "winRate": 5.2,
+     "top3Rate": 24.7
     },
     {
      "bracket": 6,
-     "starters": 142,
-     "win": 13,
-     "top3": 38,
-     "winRate": 9.2,
-     "top3Rate": 26.8
+     "starters": 155,
+     "win": 14,
+     "top3": 43,
+     "winRate": 9,
+     "top3Rate": 27.7
     },
     {
      "bracket": 7,
-     "starters": 153,
-     "win": 10,
-     "top3": 35,
-     "winRate": 6.5,
-     "top3Rate": 22.9
+     "starters": 167,
+     "win": 14,
+     "top3": 40,
+     "winRate": 8.4,
+     "top3Rate": 24
     },
     {
      "bracket": 8,
-     "starters": 154,
+     "starters": 168,
      "win": 15,
-     "top3": 46,
-     "winRate": 9.7,
-     "top3Rate": 29.9
+     "top3": 50,
+     "winRate": 8.9,
+     "top3Rate": 29.8
     }
    ],
    "inner": {
-    "starters": 312,
-    "win": 33,
-    "top3": 82,
-    "winRate": 10.6,
-    "top3Rate": 26.3
+    "starters": 340,
+    "win": 35,
+    "top3": 87,
+    "winRate": 10.3,
+    "top3Rate": 25.6
    },
    "outer": {
-    "starters": 591,
-    "win": 46,
-    "top3": 155,
-    "winRate": 7.8,
-    "top3Rate": 26.2
+    "starters": 644,
+    "win": 51,
+    "top3": 171,
+    "winRate": 7.9,
+    "top3Rate": 26.6
    },
    "winnerCorner": {
-    "known": 69,
-    "front": 58,
-    "mid": 11,
+    "known": 76,
+    "front": 64,
+    "mid": 12,
     "back": 0,
-    "frontRate": 84.1,
-    "midRate": 15.9,
+    "frontRate": 84.2,
+    "midRate": 15.8,
     "backRate": 0
    },
    "payouts": {
-    "tanshoMedian": 390,
-    "umatanMedian": 2670,
-    "sanrentanMedian": 17130,
-    "tanshoOver1000Rate": 25.3
+    "tanshoMedian": 395,
+    "umatanMedian": 2575,
+    "sanrentanMedian": 16335,
+    "tanshoOver1000Rate": 24.4
    },
    "summary": [
-    "1番人気の勝率は38%で、南関4場の平均（43.6%）より低く、人気馬が崩れて高配当が出やすいコースです。",
-    "3着以内に入る率は内枠（1〜4枠）26.3%・外枠（5〜8枠）26.2%で、枠の内外による差は小さめです。",
-    "勝ち馬の84.1%が4コーナーを2番手以内で回っています（南関4場の平均63.7%）。前に行ける馬が特に有利なコースです。",
-    "単勝の配当は中央値390円、馬単は中央値2,670円です。"
-   ]
+    "1番人気の勝率は38.4%で、南関4場の平均（44.2%）より低く、人気馬が崩れて高配当が出やすいコースです。",
+    "3着以内に入る率は内枠（1〜4枠）25.6%・外枠（5〜8枠）26.6%で、枠の内外による差は小さめです。",
+    "勝ち馬の84.2%が4コーナーを2番手以内で回っています（南関4場の平均64%）。前に行ける馬が特に有利なコースです。",
+    "単勝の配当は中央値395円、馬単は中央値2,575円です。"
+   ],
+   "recent": {
+    "races": 23,
+    "from": "2026-10-19",
+    "to": "2026-12-25",
+    "avgField": 11.5,
+    "popularity": [
+     {
+      "label": "1番人気",
+      "starters": 23,
+      "win": 8,
+      "top3": 18,
+      "winRate": 34.8,
+      "top3Rate": 78.3
+     },
+     {
+      "label": "2番人気",
+      "starters": 23,
+      "win": 2,
+      "top3": 10,
+      "winRate": 8.7,
+      "top3Rate": 43.5
+     },
+     {
+      "label": "3番人気",
+      "starters": 23,
+      "win": 5,
+      "top3": 14,
+      "winRate": 21.7,
+      "top3Rate": 60.9
+     },
+     {
+      "label": "4〜6番人気",
+      "starters": 69,
+      "win": 5,
+      "top3": 17,
+      "winRate": 7.2,
+      "top3Rate": 24.6
+     },
+     {
+      "label": "7番人気以下",
+      "starters": 126,
+      "win": 3,
+      "top3": 10,
+      "winRate": 2.4,
+      "top3Rate": 7.9
+     }
+    ],
+    "inner": {
+     "starters": 91,
+     "win": 6,
+     "top3": 19,
+     "winRate": 6.6,
+     "top3Rate": 20.9
+    },
+    "outer": {
+     "starters": 173,
+     "win": 17,
+     "top3": 50,
+     "winRate": 9.8,
+     "top3Rate": 28.9
+    },
+    "winnerCorner": {
+     "known": 22,
+     "front": 19,
+     "mid": 3,
+     "back": 0,
+     "frontRate": 86.4,
+     "midRate": 13.6,
+     "backRate": 0
+    },
+    "payouts": {
+     "tanshoMedian": 630,
+     "umatanMedian": 2480,
+     "sanrentanMedian": 9980,
+     "tanshoOver1000Rate": 21.7
+    },
+    "summary": [
+     "直近3か月の1番人気の勝率は34.8%（期間全体38.4%）で、期間全体とほぼ同じ水準です。",
+     "直近3か月の勝ち馬は86.4%が4コーナーを2番手以内で回っています（期間全体84.2%）。",
+     "直近3か月の3着以内率は内枠20.9%・外枠28.9%で、直近は外枠が有利です。",
+     "直近3か月の配当は単勝の中央値630円、馬単の中央値2,480円です。"
+    ]
+   }
   }
  ]
 }

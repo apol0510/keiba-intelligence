@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectRaces, buildCourseStats, buildSummary, winnerLastCornerPosition, NANKAN_VENUES } from './courseStats.js';
+import { collectRaces, buildCourseStats, buildSummary, buildRecentSummary, winnerLastCornerPosition, NANKAN_VENUES } from './courseStats.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -75,6 +75,44 @@ test('buildSummary: wording follows the numbers (thresholds)', () => {
   assert.doesNotMatch(flat, /有利|信頼しやすい|波乱|高配当が出やすい/);
 });
 
+test('buildCourseStats: recent window counts back from the last date of the whole data', () => {
+  const races = [
+    race(1, { date: '2026-06-01' }),
+    race(2, { date: '2026-06-02' }),
+    race(3, { date: '2026-11-01', winner: { bracket: 5, number: 5, popularity: 4 }, corner: [2, 3, 4, 6, 7, 5] }),
+    race(4, { date: '2026-11-02' }),
+    race(5, { date: '2026-12-20', distance: 1600 }),
+  ];
+  const s = buildCourseStats(collectRaces([{ races }]), { minRaces: 4, minRecentRaces: 2 });
+  assert.equal(s.recentFrom, '2026-09-21'); // 12-20 から 91 日（当日を含む）
+  const c = s.courses.find((x) => x.slug === 'ooi-1200');
+  assert.equal(c.recent.races, 2);
+  assert.deepEqual([c.recent.from, c.recent.to], ['2026-11-01', '2026-11-02']);
+  assert.equal(c.recent.popularity[0].winRate, 100);
+  assert.equal(c.recent.brackets, undefined);
+  assert.ok(c.recent.summary.length > 0);
+  const few = buildCourseStats(collectRaces([{ races }]), { minRaces: 4, minRecentRaces: 3 });
+  assert.equal(few.courses[0].recent, null);
+});
+
+test('buildRecentSummary: compares with the whole period (thresholds)', () => {
+  const course = { popularity: [{ winRate: 40 }], winnerCorner: { frontRate: 60 } };
+  const recent = {
+    popularity: [{ winRate: 30 }],
+    inner: { top3Rate: 20 }, outer: { top3Rate: 30 },
+    winnerCorner: { frontRate: 50 },
+    payouts: { tanshoMedian: 500, umatanMedian: 3000 },
+  };
+  const s = buildRecentSummary(recent, course).join('\n');
+  assert.match(s, /直近は1番人気が崩れて/);
+  assert.match(s, /差し・追い込みが届く場面が増えています/);
+  assert.match(s, /直近は外枠が有利/);
+  assert.match(s, /3,000円/);
+  const flat = buildRecentSummary({ ...recent, popularity: [{ winRate: 42 }], inner: { top3Rate: 25 }, outer: { top3Rate: 24 }, winnerCorner: { frontRate: 62 } }, course).join('\n');
+  assert.match(flat, /期間全体とほぼ同じ水準/);
+  assert.doesNotMatch(flat, /有利|信頼できています|崩れて|粘って|増えています/);
+});
+
 test('committed data file: shape the pages rely on', () => {
   const data = JSON.parse(readFileSync(join(here, '..', '..', 'data', 'course', 'nankanCourseStats.json'), 'utf-8'));
   assert.equal(data.schema, 'ki.nankan-course-stats/v1');
@@ -87,5 +125,10 @@ test('committed data file: shape the pages rely on', () => {
     assert.equal(c.popularity.length, 5);
     assert.equal(c.brackets.length, 8);
     assert.ok(Array.isArray(c.summary) && c.summary.length > 0);
+    if (c.recent !== null) {
+      assert.ok(c.recent.races >= 12 && c.recent.from >= data.recentFrom);
+      assert.ok(Array.isArray(c.recent.summary) && c.recent.summary.length > 0);
+    }
   }
+  assert.ok(data.courses.some((c) => c.recent !== null));
 });

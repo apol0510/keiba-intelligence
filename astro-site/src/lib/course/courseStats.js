@@ -18,6 +18,12 @@ export const NANKAN_VENUES = Object.freeze([
 /** 1 コースのページを作る最少レース数。これ未満の距離はページにしない（率が安定しない）。 */
 export const MIN_RACES = 40;
 
+/** 直近の傾向の期間（データの最終日から数えた日数・約 3 か月）。 */
+export const RECENT_DAYS = 91;
+
+/** 直近の傾向を出す最少レース数。これ未満のコースは直近の欄を出さない。 */
+export const MIN_RECENT_RACES = 12;
+
 const VENUE_SLUG = new Map(NANKAN_VENUES.map((v) => [v.name, v.slug]));
 
 const POPULARITY_BUCKETS = Object.freeze([
@@ -197,14 +203,59 @@ export function buildSummary(course, baseline) {
   return out;
 }
 
+function addDays(iso, days) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * 直近 3 か月を期間全体と比べた要点（数値から機械的に作る）。差が 5 ポイント以上のときだけ「直近は〜」の言葉を使う。
+ * @param {ReturnType<typeof aggregateRaces>} recent
+ * @param {ReturnType<typeof aggregateRaces>} course
+ */
+export function buildRecentSummary(recent, course) {
+  const out = [];
+  const fav = recent.popularity[0];
+  const allFav = course.popularity[0];
+  if (fav.winRate !== null && allFav.winRate !== null) {
+    const diff = fav.winRate - allFav.winRate;
+    const tone = diff >= 5 ? '直近は1番人気がさらに信頼できています。'
+      : diff <= -5 ? '直近は1番人気が崩れて、人気薄の馬が勝つ場面が増えています。'
+        : '期間全体とほぼ同じ水準です。';
+    out.push(`直近3か月の1番人気の勝率は${fav.winRate}%（期間全体${allFav.winRate}%）で、${tone}`);
+  }
+  const wc = recent.winnerCorner;
+  const allFront = course.winnerCorner.frontRate;
+  if (wc.frontRate !== null && allFront !== null) {
+    const diff = wc.frontRate - allFront;
+    const tone = diff >= 5 ? '直近は前に行った馬がさらに粘っています。'
+      : diff <= -5 ? '直近は差し・追い込みが届く場面が増えています。'
+        : '';
+    out.push(`直近3か月の勝ち馬は${wc.frontRate}%が4コーナーを2番手以内で回っています（期間全体${allFront}%）。${tone}`);
+  }
+  if (recent.inner.top3Rate !== null && recent.outer.top3Rate !== null) {
+    const diff = recent.inner.top3Rate - recent.outer.top3Rate;
+    const tone = diff >= 3 ? '直近は内枠が有利です。' : diff <= -3 ? '直近は外枠が有利です。' : '直近は枠の内外による差は小さめです。';
+    out.push(`直近3か月の3着以内率は内枠${recent.inner.top3Rate}%・外枠${recent.outer.top3Rate}%で、${tone}`);
+  }
+  const p = recent.payouts;
+  if (p.tanshoMedian !== null && p.umatanMedian !== null) {
+    out.push(`直近3か月の配当は単勝の中央値${p.tanshoMedian.toLocaleString('ja-JP')}円、馬単の中央値${p.umatanMedian.toLocaleString('ja-JP')}円です。`);
+  }
+  return out;
+}
+
 /**
  * レース一覧からコース別の集計を作る。
  * @param {ReturnType<typeof collectRaces>} races
  * @param {{minRaces?:number, generatedAt?:string}} [opts]
  */
-export function buildCourseStats(races, { minRaces = MIN_RACES, generatedAt = null } = {}) {
+export function buildCourseStats(races, { minRaces = MIN_RACES, generatedAt = null, recentDays = RECENT_DAYS, minRecentRaces = MIN_RECENT_RACES } = {}) {
   const list = Array.isArray(races) ? races : [];
   const baseline = aggregateRaces(list);
+  // 直近の期間はデータ全体の最終日から数える（コースごとに開催日がずれても、同じ期間で比べる）
+  const recentFrom = baseline.to ? addDays(baseline.to, -(recentDays - 1)) : null;
   const groups = new Map();
   for (const r of list) {
     const key = `${VENUE_SLUG.get(r.venue)}-${r.distance}`;
@@ -225,6 +276,13 @@ export function buildCourseStats(races, { minRaces = MIN_RACES, generatedAt = nu
       ...aggregateRaces(rs),
     };
     course.summary = buildSummary(course, baseline);
+    const recentRaces = recentFrom ? rs.filter((r) => r.date >= recentFrom) : [];
+    if (recentRaces.length >= minRecentRaces) {
+      const { brackets, ...recent } = aggregateRaces(recentRaces);
+      course.recent = { ...recent, summary: buildRecentSummary(recent, course) };
+    } else {
+      course.recent = null;
+    }
     courses.push(course);
   }
   courses.sort((a, b) => (venueOrder.get(a.venueSlug) - venueOrder.get(b.venueSlug)) || (a.distance - b.distance));
@@ -233,6 +291,8 @@ export function buildCourseStats(races, { minRaces = MIN_RACES, generatedAt = nu
     generatedAt,
     source: 'keiba-data-shared nankan/results',
     minRaces,
+    recentDays,
+    recentFrom,
     baseline: { races: baseline.races, from: baseline.from, to: baseline.to, popularity: baseline.popularity, inner: baseline.inner, outer: baseline.outer, winnerCorner: baseline.winnerCorner, payouts: baseline.payouts },
     courses,
   };
