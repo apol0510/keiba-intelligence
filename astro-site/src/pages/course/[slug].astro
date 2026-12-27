@@ -18,6 +18,7 @@ const base = data.baseline;
 const courseName = `${course.venue} ${course.surface}${course.distance}m`;
 const siblings = data.courses.filter((c) => c.venueSlug === course.venueSlug && c.slug !== course.slug);
 const fav = course.popularity[0];
+const recent = course.recent ?? null;
 const yen = (n) => (n === null || n === undefined ? '—' : `${n.toLocaleString('ja-JP')}円`);
 const pct = (n) => (n === null || n === undefined ? '—' : `${n}%`);
 
@@ -37,6 +38,12 @@ const faq = [
     q: `${courseName}は逃げ・先行が有利ですか？`,
     a: `勝ち馬の${pct(course.winnerCorner.frontRate)}が4コーナーを2番手以内で回っています（南関4場の平均${pct(base.winnerCorner.frontRate)}）。`,
   },
+  ...(recent
+    ? [{
+      q: `${courseName}の最近の傾向は？`,
+      a: `直近3か月（${recent.from}〜${recent.to}・${recent.races}レース）は、1番人気の勝率${pct(recent.popularity[0].winRate)}、勝ち馬の4コーナー2番手以内${pct(recent.winnerCorner.frontRate)}、3着以内率は内枠${pct(recent.inner.top3Rate)}・外枠${pct(recent.outer.top3Rate)}です。`,
+    }]
+    : []),
 ];
 
 const jsonLd = [
@@ -79,6 +86,30 @@ const jsonLd = [
         {course.summary.map((s) => <li>{s}</li>)}
       </ul>
     </section>
+
+    {recent && (
+      <section class="recent" aria-labelledby="recent-h">
+        <h2 id="recent-h">直近3か月の傾向</h2>
+        <p class="note">{recent.from}〜{recent.to}の{recent.races}レース</p>
+        <ul>
+          {recent.summary.map((s) => <li>{s}</li>)}
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>項目</th><th>直近3か月</th><th>期間全体</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1番人気の勝率</th><td>{pct(recent.popularity[0].winRate)}</td><td>{pct(fav.winRate)}</td></tr>
+              <tr><th scope="row">1番人気の3着以内率</th><td>{pct(recent.popularity[0].top3Rate)}</td><td>{pct(fav.top3Rate)}</td></tr>
+              <tr><th scope="row">内枠（1〜4枠）の3着以内率</th><td>{pct(recent.inner.top3Rate)}</td><td>{pct(course.inner.top3Rate)}</td></tr>
+              <tr><th scope="row">外枠（5〜8枠）の3着以内率</th><td>{pct(recent.outer.top3Rate)}</td><td>{pct(course.outer.top3Rate)}</td></tr>
+              <tr><th scope="row">勝ち馬の4角2番手以内</th><td>{pct(recent.winnerCorner.frontRate)}</td><td>{pct(course.winnerCorner.frontRate)}</td></tr>
+              <tr><th scope="row">単勝配当の中央値</th><td>{yen(recent.payouts.tanshoMedian)}</td><td>{yen(course.payouts.tanshoMedian)}</td></tr>
+              <tr><th scope="row">馬単配当の中央値</th><td>{yen(recent.payouts.umatanMedian)}</td><td>{yen(course.payouts.umatanMedian)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
 
     <section class="tiles" aria-label="主な数値">
       <div class="tile"><div class="tile-label">1番人気の勝率</div><div class="tile-value">{pct(fav.winRate)}</div><div class="tile-sub">3着以内 {pct(fav.top3Rate)}</div></div>
@@ -170,7 +201,8 @@ const jsonLd = [
 .subtitle { color: var(--text-tertiary); margin: 0; }
 h2 { font-size: 1.25rem; margin: 0 0 0.75rem; color: var(--text-primary); }
 section { margin-bottom: 2rem; }
-.points ul { margin: 0; padding-left: 1.2rem; line-height: 1.8; }
+.points ul, .recent ul { margin: 0; padding-left: 1.2rem; line-height: 1.8; }
+.recent ul { margin-bottom: 0.75rem; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
 .tile { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; text-align: center; }
 .tile-label { font-size: 0.85rem; color: var(--text-tertiary); }
