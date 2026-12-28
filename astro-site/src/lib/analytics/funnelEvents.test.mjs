@@ -255,6 +255,7 @@ const WIRING = {
   'src/layouts/BaseLayout.astro': ['PRICING_LINK_CLICK', 'REGISTER_LINK_CLICK'],
   'src/pages/login.astro': ['LOGIN_LINK_RESULT'],
   'src/components/PremiumViewEvent.astro': ['PREMIUM_PREDICTION_VIEW'],
+  'src/components/PaymentFailedNotice.astro': ['PAYMENT_FAILED_VIEW', 'PAYMENT_FAILED_UPDATE'],
 };
 
 test('🔴 各ファネル段のイベントがページに配線されている（全イベントを網羅）', () => {
