@@ -581,6 +581,21 @@ test('マイページ: カード決済の失敗時は「カードを更新する
   assert.match(MYPAGE, /account\.hidden = !\(s\?\.state === 'active' \|\| s\?\.state === 'cancel_scheduled'\);/);
 });
 
+test('有料の予想ページ: カード決済の失敗中だけ「カードを更新する」を出す（文言はマイページと同じ）', () => {
+  const src = read('src/components/PaymentFailedNotice.astro');
+  assert.match(src, /view\?\.showBetting && \(/, '有料会員以外には描画しない');
+  assert.match(src, /data-pay-failed data-placement=\{placement\} hidden>/, '状態が分かるまで出さない');
+  assert.match(src, /if \(s\.state !== 'payment_failed'\) \{ saveOk\(\); return; \}/);
+  const text = 'ご登録のカードで前回のお支払いが完了していません。カード情報を更新すると、これまでどおり買い目までご覧いただけます。';
+  assert.ok(src.includes(text) && MYPAGE.includes(text));
+  assert.equal(src.slice(src.indexOf('---', 3)).includes('解約'), false);
+  for (const [p, placement] of [['nankan/index', 'nankan'], ['jra/index', 'jra'], ['[slug]', 'nankan_day']]) {
+    const page = read(`src/pages/prediction/${p}.astro`);
+    assert.ok(page.includes(`<PaymentFailedNotice view={view} placement="${placement}" />`), p);
+    assert.ok(page.indexOf('<PaymentFailedNotice') < page.indexOf('<RaceDayBoard'), `${p}: 予想より前に出す`);
+  }
+});
+
 test('🔴 マイページで解約を想起させる追加文言を出さない（2026-10-06 MK 決定・維持）', () => {
   assert.equal(MYPAGE.includes('解約はいつでも可能'), false);
   assert.equal(MYPAGE.includes('mp-billing-sub'), false);

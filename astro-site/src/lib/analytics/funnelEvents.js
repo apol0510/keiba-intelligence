@@ -54,6 +54,10 @@ export const FUNNEL_EVENTS = Object.freeze({
   VERIFY_FALLBACK: 'ki_verify_fallback',
   /** 有料会員が有料の予想（/prediction/*）を開いた `{placement: nankan|jra|nankan_day}`（ACTIVATION_2026_12.md） */
   PREMIUM_PREDICTION_VIEW: 'ki_premium_prediction_view',
+  /** カード決済に失敗した会員に、有料の予想でカード更新の案内を出した `{placement: nankan|jra|nankan_day}`（PAID_CHURN_2026_12.md） */
+  PAYMENT_FAILED_VIEW: 'ki_payment_failed_view',
+  /** その案内の「カードを更新する」を押した `{placement}` */
+  PAYMENT_FAILED_UPDATE: 'ki_payment_failed_update',
 });
 
 const EVENT_NAMES = new Set(Object.values(FUNNEL_EVENTS));

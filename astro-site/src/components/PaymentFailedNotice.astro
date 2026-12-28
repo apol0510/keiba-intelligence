@@ -1,0 +1,98 @@
+---
+/**
+ * カード決済に失敗した会員へ、有料の予想ページで「カードを更新する」を出す。
+ *
+ * 正本: docs/measurements/PAID_CHURN_2026_12.md §3
+ * 決済に失敗しても利用は止まらない（MEMBERSHIP_REWARDS.md §7.7・TBD-10）ので、会員は予想ページだけを開き、
+ * マイページの案内（#202）に気づかないまま Stripe の再試行が尽きて契約が終わる。毎日見るページに同じ案内を置く。
+ *
+ * - 文言はマイページと同じ。ボタンはお支払い管理ページ（カード変更だけ・解約は無い）を開く。
+ * - 状態は stripe-subscription の status（本人のセッションだけ・状態と日付だけ）で読む。取れなければ何も出さない。
+ * - 失敗していない会員の問い合わせは、同じタブで 1 回だけ（sessionStorage）。
+ */
+const { view, placement } = Astro.props;
+---
+{view?.showBetting && (
+  <div class="pay-failed" data-pay-failed data-placement={placement} hidden>
+    <p class="pay-failed-title">カード情報の更新をお願いします</p>
+    <p class="pay-failed-body">ご登録のカードで前回のお支払いが完了していません。カード情報を更新すると、これまでどおり買い目までご覧いただけます。</p>
+    <button class="pay-failed-btn" type="button">カードを更新する</button>
+    <p class="pay-failed-msg" role="alert" hidden></p>
+  </div>
+)}
+
+<script>
+  import { trackFunnel, FUNNEL_EVENTS } from '../lib/analytics/funnelEvents.js';
+
+  const KEY = 'ki_pay_ok';
+  const post = (path: string, body?: object) => fetch(`/.netlify/functions/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const readOk = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
+  const saveOk = () => { try { sessionStorage.setItem(KEY, '1'); } catch {} };
+
+  const box = document.querySelector<HTMLElement>('[data-pay-failed]');
+  if (box && !readOk()) {
+    const placement = box.dataset.placement;
+    post('stripe-subscription', { action: 'status' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((s) => {
+        if (!s?.state) return;
+        if (s.state !== 'payment_failed') { saveOk(); return; }
+        box.hidden = false;
+        trackFunnel(FUNNEL_EVENTS.PAYMENT_FAILED_VIEW, { placement });
+      })
+      .catch(() => {});
+
+    const btn = box.querySelector<HTMLButtonElement>('.pay-failed-btn');
+    const msg = box.querySelector<HTMLElement>('.pay-failed-msg');
+    btn?.addEventListener('click', async () => {
+      trackFunnel(FUNNEL_EVENTS.PAYMENT_FAILED_UPDATE, { placement });
+      btn.disabled = true;
+      if (msg) msg.hidden = true;
+      try {
+        const res = await post('stripe-portal');
+        const data = await res.json();
+        if (!res.ok || !data.url) throw new Error('unavailable');
+        window.location.href = data.url;
+      } catch {
+        if (msg) {
+          msg.textContent = 'お支払い管理ページを開けませんでした。もう一度お試しいただくか、マイページからお手続きください。';
+          msg.hidden = false;
+        }
+        btn.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .pay-failed {
+    margin: 12px 0 16px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    box-shadow: var(--shadow-md);
+  }
+  .pay-failed[hidden] { display: none; }
+  .pay-failed-title { font-weight: 700; font-size: 1rem; margin: 0 0 6px; }
+  .pay-failed-body { font-size: 0.88rem; line-height: 1.7; margin: 0 0 12px; }
+  .pay-failed-btn {
+    min-height: 44px;
+    padding: 11px 24px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--grad-nav-btn);
+    color: var(--btn-ink);
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .pay-failed-btn:disabled { opacity: 0.6; cursor: progress; }
+  .pay-failed-msg { margin: 10px 0 0; font-size: 0.84rem; line-height: 1.6; }
+  @media (max-width: 480px) { .pay-failed-btn { width: 100%; } }
+</style>
