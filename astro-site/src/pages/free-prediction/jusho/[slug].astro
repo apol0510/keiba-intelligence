@@ -10,58 +10,67 @@
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import history from '../../../data/graded/jraGradedHistory.json';
+import courseData from '../../../data/course/nankanCourseStats.json';
 import { formatRaceDate } from '../../../lib/prediction/raceDayDate.js';
 import {
   JRA_GRADED_RACES, gradedRaceBySlug, findGradedRace, summarizeGradedHistory, gradedTrendLines, winnerNames, isSameCourse,
 } from '../../../lib/seo/jraGradedRaces.js';
+import { NANKAN_GRADED_RACES, nankanGradedRaceBySlug, findNankanGradedRace } from '../../../lib/seo/nankanGradedRaces.js';
 import { ARIMA_KINEN } from '../../../lib/seo/arimaKinen.js';
 import { AI_INDEX_PATH } from '../../../lib/seo/aiIndex.js';
 import { hubPath, faqPageLd, applyHubCacheHeaders } from '../../../lib/seo/venueHubs.js';
 import { renderJsonLd } from '../../../lib/seo/serviceScope.js';
 import { SITE_ORIGIN } from '../../../lib/seo/sitemap.js';
-import { listJraPredictionDates, jraDay, raceSummary } from '../../../lib/seo/hubData.js';
+import { listJraPredictionDates, jraDay, listNankanPredictionFiles, nankanDay, raceSummary } from '../../../lib/seo/hubData.js';
 
 export const prerender = false;
 
-const R = gradedRaceBySlug(Astro.params.slug);
+const R = gradedRaceBySlug(Astro.params.slug) || nankanGradedRaceBySlug(Astro.params.slug);
+const N = R?.category === 'nankan' ? R : null;
+const raceSpec = R;
 if (!R) return new Response(null, { status: 404 });
 
 applyHubCacheHeaders(Astro.response.headers);
 
-const dateLabel = formatRaceDate(R.date);
-const course = `${R.venue}${R.surface}${R.distance}m`;
-const rows = history.races?.[R.slug] ?? [];
-const sum = summarizeGradedHistory(rows, R);
-const trend = gradedTrendLines(rows, R);
+const isNankan = Boolean(N);
+const dateLabel = formatRaceDate(raceSpec.date);
+const course = `${raceSpec.venue}${raceSpec.surface}${raceSpec.distance}m`;
+const matchingCourse = isNankan ? courseData.courses.find((c) => c.venueSlug === raceSpec.venueSlug && c.surface === raceSpec.surface && c.distance === raceSpec.distance) : null;
+const rows = isNankan ? [] : (history.races?.[raceSpec.slug] ?? []);
+const sum = isNankan ? null : summarizeGradedHistory(rows, raceSpec);
+const trend = isNankan ? [] : gradedTrendLines(rows, raceSpec);
 
 let ai = null;
-if (listJraPredictionDates().includes(R.date)) {
-  const day = jraDay(R.date);
-  const found = findGradedRace(day, R);
+if (isNankan ? listNankanPredictionFiles().includes(`${raceSpec.date}-${raceSpec.venueSlug}.json`) : listJraPredictionDates().includes(raceSpec.date)) {
+  const day = isNankan ? nankanDay(`${raceSpec.date}-${raceSpec.venueSlug}`) : jraDay(raceSpec.date);
+  const found = isNankan ? findNankanGradedRace(day, raceSpec) : findGradedRace(day, raceSpec);
   if (found) {
     const v = day.venues[found.venueIndex];
-    ai = raceSummary(found.race, { category: 'jra', date: R.date, venueIndex: found.venueIndex, featureScores: v?.featureScores });
+    ai = raceSummary(found.race, {
+      category: isNankan ? 'nankan' : 'jra', date: raceSpec.date, venueSlug: raceSpec.venueSlug,
+      venueIndex: found.venueIndex, featureScores: v?.featureScores,
+    });
   }
 }
 
-const others = JRA_GRADED_RACES.filter((r) => r !== R);
-const registerHref = `/register?next=${encodeURIComponent(R.path)}`;
+const others = (isNankan ? NANKAN_GRADED_RACES : JRA_GRADED_RACES).filter((r) => r !== raceSpec);
+const registerHref = `/register?next=${encodeURIComponent(raceSpec.path)}`;
 const winnerDetail = (r) => r.winners.map((w) => `${w.horse}（${w.popularity}番人気・${w.jockey}）`).join('と');
 
 // 傾向を言えるだけの年数が無い新しい重賞では「過去の結果」とだけ書く
-const historyLabel = trend.length ? `過去${sum.years}年の結果と傾向` : '過去の結果';
-const title = `${R.name} ${R.year} AI予想【無料】${historyLabel}`;
-const description = `${R.year}年${dateLabel}、${course}の${R.name}（${R.grade}）。無料AI予想（馬柱・過去走・AI短評・展開予想）を開催前日の夜に公開。${trend.length ? `過去${sum.years}年の勝ち馬・人気・騎手・タイムと傾向` : '過去の勝ち馬・人気・騎手・タイム'}も掲載。`;
+const historyLabel = isNankan ? '開催日程とコースデータ' : (trend.length ? `過去${sum.years}年の結果と傾向` : '過去の結果');
+const title = `${raceSpec.name} ${raceSpec.year} AI予想【無料】${historyLabel}`;
+const description = `${raceSpec.year}年${dateLabel}、${course}の${raceSpec.name}。無料AI予想（馬柱・過去走・AI短評・展開予想）を開催前日の夜に公開。${isNankan ? `${raceSpec.venue}競馬のコース別データ` : (trend.length ? `過去${sum.years}年の勝ち馬・人気・騎手・タイムと傾向` : '過去の勝ち馬・人気・騎手・タイム')}も掲載。`;
 
 const faq = [
-  { q: `${R.year}年の${R.name}はいつ？`, a: `${R.year}年${dateLabel}、${R.venue}競馬場の${R.surface}${R.distance}mで行われます。${R.condition}の${R.grade}です。` },
-  { q: `${R.name}のAI予想は無料で見られますか？`, a: `はい。${R.name}を含む全レースの馬柱・過去走・AI短評・展開予想を登録なしで無料公開しています。無料会員に登録すると印（◎○▲△）も見られます。AI指数の数値と馬単の買い目は月額プレミアムでご利用いただけます。` },
+  { q: `${raceSpec.year}年の${raceSpec.name}はいつ？`, a: `${raceSpec.year}年${dateLabel}、${raceSpec.venue}競馬場の${raceSpec.surface}${raceSpec.distance}mで行われます。${raceSpec.condition ? `${raceSpec.condition}の` : ''}${raceSpec.grade}です。` },
+  { q: `${raceSpec.name}のAI予想は無料で見られますか？`, a: `はい。${raceSpec.name}を含む全レースの馬柱・過去走・AI短評・展開予想を登録なしで無料公開しています。無料会員に登録すると印（◎○▲△）も見られます。AI指数の数値と馬単の買い目は月額プレミアムでご利用いただけます。` },
 ];
 if (rows.length) {
-  faq.push({ q: `過去の${R.name}の勝ち馬は？`, a: `${rows.slice(0, 3).map((r) => `${r.year}年 ${winnerDetail(r)}`).join('、')}。` });
+  faq.push({ q: `過去の${raceSpec.name}の勝ち馬は？`, a: `${rows.slice(0, 3).map((r) => `${r.year}年 ${winnerDetail(r)}`).join('、')}。` });
 }
 if (trend.length) {
-  faq.push({ q: `${R.name}の過去${sum.years}年の傾向は？`, a: trend.join('') });
+  faq.push({ q: `${raceSpec.name}の過去${sum.years}年の傾向は？`, a: trend.join('') });
 }
 
 const jsonLd = {
@@ -72,8 +81,8 @@ const jsonLd = {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_ORIGIN}/` },
         { '@type': 'ListItem', position: 2, name: '無料AI予想', item: `${SITE_ORIGIN}/free-prediction` },
-        { '@type': 'ListItem', position: 3, name: '中央競馬', item: `${SITE_ORIGIN}/free-prediction/jra` },
-        { '@type': 'ListItem', position: 4, name: `${R.name} AI予想`, item: `${SITE_ORIGIN}${R.path}` },
+        { '@type': 'ListItem', position: 3, name: isNankan ? '南関競馬' : '中央競馬', item: `${SITE_ORIGIN}/free-prediction/${isNankan ? 'nankan' : 'jra'}` },
+        { '@type': 'ListItem', position: 4, name: `${raceSpec.name} AI予想`, item: `${SITE_ORIGIN}${raceSpec.path}` },
       ],
     },
     faqPageLd(faq),
@@ -81,31 +90,31 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={title} description={description} canonicalPath={R.path}>
+<BaseLayout title={title} description={description} canonicalPath={raceSpec.path}>
   <script type="application/ld+json" set:html={renderJsonLd(jsonLd)} />
   <div class="g1">
     <nav class="breadcrumb" aria-label="パンくずリスト">
       <a href="/">ホーム</a><span>›</span>
       <a href="/free-prediction">無料AI予想</a><span>›</span>
-      <a href="/free-prediction/jra">中央競馬</a><span>›</span>
-      <span>{R.name} AI予想</span>
+      <a href={isNankan ? '/free-prediction/nankan' : '/free-prediction/jra'}>{isNankan ? '南関競馬' : '中央競馬'}</a><span>›</span>
+      <span>{raceSpec.name} AI予想</span>
     </nav>
 
     <header class="g1-head">
-      <p class="g1-kicker">{R.grade} 特集</p>
-      <h1>{R.name} {R.year} AI予想（無料）</h1>
+      <p class="g1-kicker">{raceSpec.grade} 特集</p>
+      <h1>{raceSpec.name} {raceSpec.year} AI予想（無料）</h1>
       <dl class="facts">
-        <div><dt>開催日</dt><dd>{R.year}年{dateLabel}</dd></div>
-        <div><dt>競馬場</dt><dd>{R.venue}競馬場</dd></div>
-        <div><dt>コース</dt><dd>{R.surface}{R.distance}m・{R.condition}</dd></div>
+        <div><dt>開催日</dt><dd>{raceSpec.year}年{dateLabel}</dd></div>
+        <div><dt>競馬場</dt><dd>{raceSpec.venue}競馬場</dd></div>
+        <div><dt>コース</dt><dd>{raceSpec.surface}{raceSpec.distance}m{raceSpec.condition ? `・${raceSpec.condition}` : ''}</dd></div>
       </dl>
     </header>
 
     <section class="ai" aria-labelledby="ai-h">
-      <h2 id="ai-h">{R.name}の AI 予想</h2>
+      <h2 id="ai-h">{raceSpec.name}の AI 予想</h2>
       {ai ? (
         <div class="race-card">
-          <p class="race-title">{dateLabel} {R.venue}{ai.raceNumber}R {ai.raceName}{ai.startTime && <span> {ai.startTime}発走</span>}</p>
+          <p class="race-title">{dateLabel} {raceSpec.venue}{ai.raceNumber}R {ai.raceName}{ai.startTime && <span> {ai.startTime}発走</span>}</p>
           {ai.outlook && <p class="outlook"><b>AI展望</b>{ai.outlook}</p>}
           {ai.horses.length > 0 && (
             <ol class="entries">
@@ -118,19 +127,19 @@ const jsonLd = {
         </div>
       ) : (
         <div class="race-card">
-          <p>{R.name}の無料 AI 予想（全頭の馬柱・過去走・AI短評・展開予想）は、開催前日の夜にこのページで公開します。</p>
-          <a class="btn primary" href="/free-prediction/jra" data-cta="graded_jra_latest">いま公開中の中央競馬 AI 予想を見る</a>
+          <p>{raceSpec.name}の無料 AI 予想（全頭の馬柱・過去走・AI短評・展開予想）は、開催前日の夜にこのページで公開します。</p>
+          <a class="btn primary" href={isNankan ? `/free-prediction/${raceSpec.venueSlug}` : '/free-prediction/jra'} data-cta={isNankan ? 'graded_nankan_latest' : 'graded_jra_latest'}>いま公開中の{isNankan ? `${raceSpec.venue}競馬` : '中央競馬'} AI 予想を見る</a>
         </div>
       )}
       <div class="top-register">
-        <a class="btn primary" href={registerHref} data-cta="graded_register_top">{R.name}の印（◎○▲△）を無料で見る</a>
+        <a class="btn primary" href={registerHref} data-cta="graded_register_top">{raceSpec.name}の印（◎○▲△）を無料で見る</a>
         <p>メールアドレスだけで登録できます</p>
       </div>
     </section>
 
     {rows.length > 0 && (
       <section class="history" aria-labelledby="hist-h">
-        <h2 id="hist-h">{R.name} {historyLabel}</h2>
+        <h2 id="hist-h">{raceSpec.name} {historyLabel}</h2>
         {trend.length > 0 && (
           <ul class="trend">
             {trend.map((t) => <li>{t}</li>)}
@@ -149,7 +158,7 @@ const jsonLd = {
                   <td>{r.time}</td>
                   <td>{r.second || '—'}</td>
                   <td>{r.third || '—'}</td>
-                  {!sum.allSameCourse && <td class={isSameCourse(r, R) ? 'same-course' : undefined}>{r.venue}{r.surface}{r.distance}m</td>}
+                  {!sum.allSameCourse && <td class={isSameCourse(r, raceSpec) ? 'same-course' : undefined}>{r.venue}{r.surface}{r.distance}m</td>}
                   <td>{r.trackCondition}</td>
                   <td>{r.entryCount}頭</td>
                 </tr>
@@ -162,7 +171,7 @@ const jsonLd = {
     )}
 
     <section class="links" aria-labelledby="others-h">
-      <h2 id="others-h">1月の中央重賞 AI予想（無料）</h2>
+      <h2 id="others-h">{isNankan ? '南関重賞' : '1月の中央重賞'} AI予想（無料）</h2>
       <ul>
         {others.map((r) => (
           <li><a href={r.path} data-cta="graded_other">{r.name} AI予想（{formatRaceDate(r.date)} {r.venue}{r.surface}{r.distance}m）</a></li>
@@ -171,19 +180,21 @@ const jsonLd = {
     </section>
 
     <section class="links" aria-labelledby="links-h">
-      <h2 id="links-h">{R.venue}競馬と中央競馬のデータ</h2>
+      <h2 id="links-h">{raceSpec.venue}競馬のデータ</h2>
       <ul>
-        <li><a href={hubPath(R.venueSlug)}>{R.venue}競馬 AI予想（無料）— 開催日の全レース</a></li>
-        <li><a href={`/stats/${R.venueSlug}`}>{R.venue}競馬場の統計データ</a></li>
-        <li><a href="/free-prediction/jra">中央競馬の最新の無料 AI 予想</a></li>
+        <li><a href={hubPath(raceSpec.venueSlug)}>{raceSpec.venue}競馬 AI予想（無料）— 開催日の全レース</a></li>
+        <li><a href={`/stats/${raceSpec.venueSlug}`}>{raceSpec.venue}競馬場の統計データ</a></li>
+        {matchingCourse && <li><a href={`/course/${matchingCourse.slug}`}>{raceSpec.venue} {raceSpec.surface}{raceSpec.distance}m のコース傾向</a></li>}
+        {isNankan && <li><a href={`/venues/${raceSpec.venueSlug}`}>{raceSpec.venue}競馬の予想結果</a></li>}
+        <li><a href={isNankan ? '/free-prediction/nankan' : '/free-prediction/jra'}>{isNankan ? '南関競馬' : '中央競馬'}の最新の無料 AI 予想</a></li>
         <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name}の AI 予想と過去の結果</a></li>
         <li><a href={AI_INDEX_PATH}>競馬AI指数とは — 近走重視の評価の決まり方</a></li>
-        <li><a href="/archive/jra">中央競馬の的中実績</a></li>
+        <li><a href={isNankan ? '/archive/nankan' : '/archive/jra'}>{isNankan ? '南関競馬' : '中央競馬'}の的中実績</a></li>
       </ul>
     </section>
 
     <section class="join">
-      <p>無料会員に登録すると、{R.name}を含む全レースの印（◎○▲△）も見られます。</p>
+        <p>無料会員に登録すると、{raceSpec.name}を含む全レースの印（◎○▲△）も見られます。</p>
       <div class="join-btns">
         <a class="btn primary" href={registerHref} data-cta="graded_register">無料会員に登録する</a>
         <a class="btn" href="/pricing" data-cta="graded_pricing">AI指数と馬単の買い目（月額プレミアム）</a>
