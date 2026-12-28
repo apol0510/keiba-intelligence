@@ -15,7 +15,7 @@ test('有馬記念の入口終了後は東京大賞典を選ぶ', () => {
   assert.equal(entry, TOKYO_DAISHOTEN);
 });
 
-test('東京大賞典の入口終了後は正月の南関競馬を選び、1/15 の終了後は表示しない', () => {
+test('東京大賞典の入口終了後は正月の南関競馬を選び、正月ページ終了後は次の南関重賞を選ぶ', () => {
   assert.equal(nearestVisibleSeasonalRace(new Date('2026-12-30T00:00:00+09:00')), NANKAN_NEW_YEAR);
-  assert.equal(nearestVisibleSeasonalRace(new Date('2027-01-16T00:00:00+09:00')), null);
+  assert.equal(nearestVisibleSeasonalRace(new Date('2027-01-16T00:00:00+09:00')).name, 'ブルーバードカップ');
 });
