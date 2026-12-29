@@ -5,6 +5,7 @@ import { raceDayFor } from '../../lib/oneday/raceDay.js';
 import { resolveSiteOrigin } from '../../lib/http/siteOrigin.js';
 import { isMarket } from '../../lib/oneday/product.js';
 import { onedayGate } from '../../lib/oneday/access.js';
+import { readFirstSourceCookie } from '../../lib/analytics/firstSource.js';
 export const prerender = false;
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 export async function POST(context) {
@@ -17,7 +18,7 @@ export async function POST(context) {
   if (!isMarket(body?.market)) return json(400, { error: 'invalid_order' });
   try {
     const nowMs = Date.now();
-    const r = await createOnedayCheckout({ stripe: stripeClient(), day: raceDayFor(body.market, nowMs), body, mode, nowMs, base: resolveSiteOrigin({ host }) });
+    const r = await createOnedayCheckout({ stripe: stripeClient(), day: raceDayFor(body.market, nowMs), body, mode, nowMs, base: resolveSiteOrigin({ host }), source: readFirstSourceCookie(request.headers.get('cookie')) });
     return json(r.status, r.url ? { url: r.url } : { error: r.error });
   } catch { console.error('❌ oneday checkout failed'); return json(502, { error: 'unavailable' }); }
 }

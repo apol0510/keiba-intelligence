@@ -74,11 +74,13 @@ Stripe ダッシュボード（Checkout Sessions / Subscriptions の metadata）
   （`fs` は GA4 の page_location の許可リストに無いので送られない）。
 - `stripe-create-checkout`: Cookie の列挙値を `ki_entry` と並べて `ki_source` として session / subscription の metadata に足す。
   列挙値でなければ付けない。本文の申告は使わない。失敗しても Checkout は止めない。決済・権限・価格の判定には使わない。
+- `verify-magic-link`: 検証に成功した応答でも `fs` の値を Cookie に入れ直す（#288）。
+- ONE DAY（`/oneday/checkout`・単発決済）: 同じ Cookie の列挙値を `ki_source` として session / payment_intent の metadata に足す（2026-12-29）。
 - YouTube（MKD-0070）の登録・契約もこの分類（`youtube`）で数える。
 
 ### 6.3 集計
 
-Stripe の Checkout Sessions / Subscriptions の metadata `ki_source` ごとの件数・金額を数える。値は列挙値だけで個人情報を含まない。
+Stripe の Checkout Sessions / Subscriptions（ONE DAY は Checkout Sessions / PaymentIntents・`ki_product=ki_oneday`）の metadata `ki_source` ごとの件数・金額を数える。値は列挙値だけで個人情報を含まない。
 指標: 流入元が分かる購入の割合（baseline 3 件中 1 件・判定 2027-01-27）と、`ki_source` 別の新規有料契約数。
 
 ### 6.4 検証・rollback

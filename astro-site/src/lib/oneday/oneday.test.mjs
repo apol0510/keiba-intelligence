@@ -66,6 +66,13 @@ test('決済: 29,800 円・単発・会員の権限に触れる metadata なし'
   assert.equal(c.mode, 'payment'); assert.equal(c.line_items[0].price_data.unit_amount, 29800); assert.equal(c.line_items[0].price_data.currency, 'jpy');
   assert.equal(c.metadata.ki_plan, undefined); assert.equal(c.metadata.ki_email, undefined);
 });
+test('決済: 最初の流入元 ki_source は列挙値だけを session と payment_intent に付ける・注文の復元は変わらない', async () => {
+  const go = async (source) => { const s = fakeStripe(); assert.equal((await createOnedayCheckout({ stripe: s, day, body: { ...order, ki_source: 'ai' }, mode: 'live', nowMs: at('09:00'), base: 'https://x.test', source })).status, 200); return s.created[0]; };
+  const c = await go('youtube'); assert.equal(c.metadata.ki_source, 'youtube'); assert.equal(c.payment_intent_data.metadata.ki_source, 'youtube');
+  const { ki_source: _, ...rest } = c.metadata; assert.deepEqual(P.fromMetadata(c.metadata), P.fromMetadata(rest));
+  for (const bad of [undefined, null, '', 'evil', 'a@example.com']) assert.equal('ki_source' in (await go(bad)).metadata, false);
+  assert.match(readFileSync(new URL('../../pages/oneday/checkout.js', import.meta.url), 'utf8'), /source: readFirstSourceCookie\(request\.headers\.get\('cookie'\)\)/);
+});
 test('3 名で満席・別の日の購入は数えない・同時申込の 4 人目は閉じる', async () => {
   const go = (s) => createOnedayCheckout({ stripe: s, day, body: order, mode: 'live', nowMs: at('09:00'), base: 'https://x.test' });
   const full = fakeStripe([paid(1), paid(2), paid(3)]); assert.equal((await go(full)).error, 'sold_out'); assert.equal(full.created.length, 0);

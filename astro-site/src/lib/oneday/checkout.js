@@ -4,11 +4,13 @@
  * 正本: docs/ONEDAY.md §5
  * 🔴 金額・販売時間・残席はサーバーで決める。mode は payment（自動更新なし）。
  * 🔴 `ki_plan` / `ki_email` を付けない（webhook の会員付与に入らない＝通常版の権限に触れない）。
+ * `ki_source`（最初の流入元の固定の列挙値・計測専用）は通常版と同じ規則で足す（docs/measurements/CHECKOUT_ATTRIBUTION_2026_10.md §6）。
  */
 import { ONEDAY, CHECKOUT_MINUTES, saleState, saleClock, parseOrder, toMetadata, marketOf, seatHolders, listRecentSessions } from './product.js';
 import { STYLES } from './engine.js';
+import { firstSourceMetadata } from '../analytics/firstSource.js';
 
-export async function createOnedayCheckout({ stripe, day, body, mode, nowMs, base }) {
+export async function createOnedayCheckout({ stripe, day, body, mode, nowMs, base, source = null }) {
   if (mode === 'closed') return { status: 503, error: 'not_started' };
   const first = saleState({ mode, raceDate: day?.date, races: day?.races, nowMs });
   if (!first.open) return { status: 409, error: first.reason };
@@ -19,7 +21,7 @@ export async function createOnedayCheckout({ stripe, day, body, mode, nowMs, bas
   if (used.length >= ONEDAY.seatsPerDay) return { status: 409, error: 'sold_out' };
 
   const atMs = saleClock({ mode, raceDate: day.date, nowMs });
-  const metadata = toMetadata(order, { slug: day.slug, atMs });
+  const metadata = { ...toMetadata(order, { slug: day.slug, atMs }), ...firstSourceMetadata(source) };
   const [, m, d] = day.date.split('-').map(Number);
   const session = await stripe.checkout.sessions.create({
     mode: 'payment', locale: 'ja', submit_type: 'pay', payment_method_types: ['card'],
