@@ -82,6 +82,7 @@ Stripe ダッシュボード（Checkout Sessions / Subscriptions の metadata）
 
 Stripe の Checkout Sessions / Subscriptions（ONE DAY は Checkout Sessions / PaymentIntents・`ki_product=ki_oneday`）の metadata `ki_source` ごとの件数・金額を数える。値は列挙値だけで個人情報を含まない。
 指標: 流入元が分かる購入の割合（baseline 3 件中 1 件・判定 2027-01-27）と、`ki_source` 別の新規有料契約数。
+集計口 `platform-sales?month=YYYY-MM` が `new_paid_by_source`（新規有料）と `oneday_by_source`（ONE DAY）を件数だけで返す（値が無いものは `unknown`）。
 
 ### 6.4 検証・rollback
 

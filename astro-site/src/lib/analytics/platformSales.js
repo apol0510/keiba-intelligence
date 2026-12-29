@@ -3,6 +3,8 @@
  * Stripe と Airtable の取得結果を、日別の件数・金額へ縮約する純関数を持つ。
  */
 
+import { FIRST_SOURCE_VALUES } from './firstSource.js';
+
 export const PLATFORM_SALES_SCHEMA = 'ase.platform-sales/v1';
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -67,17 +69,28 @@ function monthlyAmount(items) {
   return total;
 }
 
+/** 最初の流入元（metadata `ki_source` の固定の列挙値）。無い・列挙値でなければ unknown。 */
+function sourceOf(record) {
+  const v = record?.metadata?.ki_source;
+  return FIRST_SOURCE_VALUES.includes(v) ? v : 'unknown';
+}
+
 export function summarizePlatformSales({ month, charges = [], refunds = [], subscriptions = [], leads = [] }) {
   const days = new Map(daysInMonth(month).map((day) => [day, emptyDay(day)]));
   const paidByDay = new Map();
   const trialsByDay = new Map();
   const churnedByDay = new Map();
+  const bySource = () => Object.fromEntries([...FIRST_SOURCE_VALUES, 'unknown'].map((v) => [v, 0]));
+  const newPaidBySource = bySource();
+  const onedayBySource = bySource();
 
   for (const charge of charges) {
     if (charge?.status !== 'succeeded' || charge?.paid !== true) continue;
     if (String(charge.currency).toLowerCase() !== 'jpy') throw new Error('non-JPY charge found');
     const day = dayOf(charge.created, month);
     if (day) days.get(day).revenue_jpy += amount(charge.amount_captured ?? charge.amount);
+    // ONE DAY（単発）は PaymentIntent の metadata が charge に写る
+    if (day && charge.metadata?.ki_product === 'ki_oneday') onedayBySource[sourceOf(charge)] += 1;
   }
   for (const refund of refunds) {
     if (!['succeeded', 'pending'].includes(refund?.status)) continue;
@@ -95,7 +108,9 @@ export function summarizePlatformSales({ month, charges = [], refunds = [], subs
     if (subscription.trial_start) addUniqueCount(trialsByDay, { id }, subscription.trial_start, month);
     if (subscription.canceled_at) addUniqueCount(churnedByDay, { id }, subscription.canceled_at, month);
     if (subscription.status === 'active' && (subscription.trial_end || subscription.start_date)) {
-      addUniqueCount(paidByDay, { id }, subscription.trial_end || subscription.start_date, month);
+      const startedAt = subscription.trial_end || subscription.start_date;
+      addUniqueCount(paidByDay, { id }, startedAt, month);
+      if (dayOf(startedAt, month)) newPaidBySource[sourceOf(subscription)] += 1;
     }
   }
   for (const [day, set] of paidByDay) days.get(day).new_paid = set.size;
@@ -116,5 +131,7 @@ export function summarizePlatformSales({ month, charges = [], refunds = [], subs
     daily: [...days.values()],
     mrr_jpy: mrr,
     active_paid: activeCustomerIds.size,
+    new_paid_by_source: newPaidBySource,
+    oneday_by_source: onedayBySource,
   };
 }
