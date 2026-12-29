@@ -36,3 +36,18 @@ test('返金・試用・解約は該当日へ集計する', () => {
   assert.equal(result.daily[1].new_trials, 1);
   assert.equal(result.daily[2].churned, 1);
 });
+
+test('新規有料と ONE DAY を最初の流入元（ki_source）別に数え、列挙値以外は unknown にする', () => {
+  const at = monthRangeJst('2026-12').gte + 3600;
+  const sub = (id, metadata, start_date = at) => ({ id, customer: `c_${id}`, status: 'active', start_date, metadata });
+  const charge = (metadata) => ({ status: 'succeeded', paid: true, currency: 'jpy', created: at, amount_captured: 29800, metadata });
+  const r = summarizePlatformSales({
+    month: '2026-12',
+    subscriptions: [sub('1', { ki_source: 'youtube' }), sub('2', { ki_source: 'search' }), sub('3', {}), sub('4', { ki_source: 'private@example.test' }), sub('5', { ki_source: 'ai' }, at - 40 * 86400)],
+    charges: [charge({ ki_product: 'ki_oneday', ki_source: 'email' }), charge({ ki_source: 'search' }), charge(undefined)],
+  });
+  assert.deepEqual(r.new_paid_by_source, { search: 1, youtube: 1, ai: 0, referral: 0, email: 0, direct: 0, unknown: 2 });
+  assert.equal(Object.values(r.new_paid_by_source).reduce((a, b) => a + b, 0), r.daily.reduce((a, d) => a + d.new_paid, 0));
+  assert.deepEqual(r.oneday_by_source, { search: 0, youtube: 0, ai: 0, referral: 0, email: 1, direct: 0, unknown: 0 });
+  assert.equal(JSON.stringify(r).includes('private@example.test'), false);
+});
