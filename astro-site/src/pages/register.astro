@@ -23,33 +23,10 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
         <p class="subtitle">全レースの印（◎○▲△）が、メールアドレスだけで開きます</p>
       </div>
 
-      <!-- 無料会員の特典 -->
-      <section class="benefits">
-        <h2>無料会員の特典</h2>
-        <div class="benefit-grid">
-          <div class="benefit-card">
-            <div class="benefit-icon">🎯</div>
-            <h3>全レースの印（◎○▲△）</h3>
-            <p>南関東・中央競馬の狙いたい馬がひと目で分かる</p>
-          </div>
-          <div class="benefit-card">
-            <div class="benefit-icon">🏇</div>
-            <h3>全頭の馬柱・過去走</h3>
-            <p>AI短評・展開予想もあわせて読める</p>
-          </div>
-          <div class="benefit-card">
-            <div class="benefit-icon">🎁</div>
-            <h3>KIリワード</h3>
-            <p>サイトを開くだけでポイントが貯まる</p>
-          </div>
-          <div class="benefit-card">
-            <div class="benefit-icon">📧</div>
-            <h3>メルマガ配信</h3>
-            <p>週次レポート・限定オファー</p>
-          </div>
-        </div>
-      </section>
-
+      <!--
+        登録フォームは見出しのすぐ下（特典より上）に置く。
+        スマホでは特典の下だと入力欄が 2 画面下になり、来た人の多くが入力を始めずに離れていた（KAO 3bd9ec51）。
+      -->
       <!-- 登録フォーム -->
       <section class="register-form-section">
         <div class="form-container">
@@ -102,21 +79,6 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
               />
             </div>
 
-            <div class="form-group">
-              <label for="emailConfirm">メールアドレス（確認）</label>
-              <input
-                type="email"
-                id="emailConfirm"
-                name="emailConfirm"
-                placeholder="もう一度入力してください"
-                required
-                autocomplete="off"
-              />
-              <div id="emailMatchError" class="error-message hidden">
-                ⚠️ メールアドレスが一致しません
-              </div>
-            </div>
-
             <div class="terms-notice">
               <p>
                 登録することで、
@@ -134,6 +96,33 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
               <p>すでに登録済みの方は <a href="/login">ログイン</a></p>
             </div>
           </form>
+        </div>
+      </section>
+
+      <!-- 無料会員の特典 -->
+      <section class="benefits">
+        <h2>無料会員の特典</h2>
+        <div class="benefit-grid">
+          <div class="benefit-card">
+            <div class="benefit-icon">🎯</div>
+            <h3>全レースの印（◎○▲△）</h3>
+            <p>南関東・中央競馬の狙いたい馬がひと目で分かる</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon">🏇</div>
+            <h3>全頭の馬柱・過去走</h3>
+            <p>AI短評・展開予想もあわせて読める</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon">🎁</div>
+            <h3>KIリワード</h3>
+            <p>サイトを開くだけでポイントが貯まる</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon">📧</div>
+            <h3>メルマガ配信</h3>
+            <p>週次レポート・限定オファー</p>
+          </div>
         </div>
       </section>
 
@@ -262,40 +251,11 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
   });
 
   const emailInput = document.getElementById('email') as HTMLInputElement;
-  const emailConfirmInput = document.getElementById('emailConfirm') as HTMLInputElement;
-  const emailMatchError = document.getElementById('emailMatchError') as HTMLDivElement;
-
-  // リアルタイム検証（確認用メールアドレス入力時）
-  emailConfirmInput?.addEventListener('input', () => {
-    const email = emailInput.value;
-    const emailConfirm = emailConfirmInput.value;
-
-    if (emailConfirm && email !== emailConfirm) {
-      emailMatchError?.classList.remove('hidden');
-      emailConfirmInput.style.borderColor = '#ef4444';
-    } else {
-      emailMatchError?.classList.add('hidden');
-      emailConfirmInput.style.borderColor = '';
-    }
-  });
-
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const email = emailInput.value;
-    const emailConfirm = emailConfirmInput.value;
-
-    // メールアドレス一致チェック
-    if (email !== emailConfirm) {
-      emailMatchError?.classList.remove('hidden');
-      emailConfirmInput.style.borderColor = '#ef4444';
-      emailConfirmInput.focus();
-      trackFunnel(FUNNEL_EVENTS.SIGNUP_RESULT, { result: 'mismatch' });
-      return;
-    }
-
-    emailMatchError?.classList.add('hidden');
-    emailConfirmInput.style.borderColor = '';
+    // 入力は 1 回。打ち間違いは送信後の案内（送信先の表示と「入力し直す」）で直せる
 
     // ボタン無効化
     submitBtn.disabled = true;
@@ -648,25 +608,6 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
   cursor: pointer;
 }
 
-/* エラーメッセージ */
-.error-message {
-  margin-top: 0.5rem;
-  padding: 0.75rem;
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  border: 1px solid #ef4444;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.error-message.hidden {
-  display: none;
-}
-
 /* メッセージ */
 /* 🔴 空のときは余白を作らない（フォームが下へずれない） */
 .message {
@@ -780,18 +721,38 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
 
 /* レスポンシブ */
 @media (max-width: 768px) {
+  .register-page {
+    gap: 1.5rem;
+  }
+
+  .register-header {
+    padding: 0.5rem 0 0;
+  }
+
   .register-header h1 {
-    font-size: 2rem;
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+  }
+
+  .form-description {
+    margin-bottom: 1.25rem;
   }
 
   .benefit-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .register-form-section,
   .benefits,
   .upgrade-section {
     padding: 1.5rem;
+  }
+
+  .register-form-section {
+    padding: 1.25rem;
   }
 }
 
