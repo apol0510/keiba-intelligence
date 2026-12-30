@@ -1,0 +1,86 @@
+---
+/**
+ * GradedMarksRegister.astro — 重賞の特設ページの「重賞・メインの的中 → このレースの印を無料登録で見る」
+ *
+ * 正本: docs/measurements/SEARCH_HUBS_2026_12.md §11。案内の 3 通りと的中の選び方は src/lib/seo/gradedMarks.js。
+ * 🔴 公開前は「いつ公開・登録しておくとすぐ見られる」、公開後だけ「いま見る」。
+ * 🔴 ログイン中の人には登録ではなく印への入口を出す（登録の確認後はこのページへ戻るため）。
+ */
+import { formatRaceDate } from '../lib/prediction/raceDayDate.js';
+import { gradedMarksPhase, marksOpenLabel, recentGradedHits } from '../lib/seo/gradedMarks.js';
+import { readArchive } from '../lib/seo/hubData.js';
+import { yen } from '../lib/seo/venueHubs.js';
+
+interface Props {
+  name: string;
+  /** 開催日 YYYY-MM-DD */
+  date: string;
+  category: 'jra' | 'nankan';
+  /** 公開済みの予想の、このレースへのリンク。未公開は null */
+  marksHref: string | null;
+  registerHref: string;
+  /** GA4 の CTA 名の先頭（graded・arima・tokyo_daishoten） */
+  cta: string;
+}
+
+const { name, date, category, marksHref, registerHref, cta } = Astro.props;
+const phase = gradedMarksPhase({ published: Boolean(marksHref), date });
+const hits = recentGradedHits(readArchive(category), category);
+const label = category === 'jra' ? '中央競馬' : '南関競馬';
+const categoryHref = `/free-prediction/${category}`;
+---
+
+{hits.length > 0 && (
+  <section class="graded-hits" aria-labelledby="graded-hits-h">
+    <h2 id="graded-hits-h">{label}の重賞・メインで的中</h2>
+    <ul>
+      {hits.map((h) => (
+        <li>
+          <span class="when">{formatRaceDate(h.date)} {h.venue}{h.raceNumber}R</span>
+          <span class="race">{h.raceName}</span>
+          <strong>馬単 {yen(h.payout)}</strong>
+        </li>
+      ))}
+    </ul>
+    <a class="more" href="/pricing#pr-plans" data-cta={`${cta}_hits_pricing`}>馬単の買い目を見る →</a>
+  </section>
+)}
+
+<div class="top-register">
+  {phase === 'open' && <p class="lead">{name}の印（◎○▲△）を公開中</p>}
+  {phase === 'upcoming' && <p class="lead">{name}の印（◎○▲△）は{marksOpenLabel(date)}に公開</p>}
+  <div class="action" data-auth-out>
+    <a class="btn" href={registerHref} data-cta={`${cta}_register_top`}>
+      {phase === 'open' && `${name}の印をいま無料で見る`}
+      {phase === 'upcoming' && '無料登録しておく（公開後すぐ見られる）'}
+      {phase === 'none' && '全レースの印（◎○▲△）を無料で見る'}
+    </a>
+    <p>メールアドレスだけで登録できます</p>
+  </div>
+  <div class="action" data-auth-in hidden>
+    {phase === 'open'
+      ? <a class="btn" href={marksHref} data-cta={`${cta}_marks_member`}>{name}の印を見る</a>
+      : <a class="btn" href={categoryHref} data-cta={`${cta}_marks_member`}>いま公開中の{label}の印を見る</a>}
+  </div>
+</div>
+
+<style>
+  .graded-hits { margin: 1.25rem 0; padding: 1rem 1.1rem; border-radius: 12px; border: 1px solid rgba(79, 70, 229, 0.28); background: var(--bg-card); }
+  .graded-hits h2 { margin: 0 0 0.6rem; font-size: 1.1rem; color: var(--text-primary); }
+  .graded-hits ul { list-style: none; margin: 0; padding: 0; }
+  .graded-hits li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--border-color); }
+  .when { grid-column: 1; font-size: 0.8rem; color: var(--text-tertiary); }
+  .race { grid-column: 1; font-weight: 800; }
+  .graded-hits strong { grid-column: 2; grid-row: 1 / span 2; padding: 0.3rem 0.65rem; border-radius: 999px; background: rgba(79, 70, 229, 0.1); color: var(--primary-start); white-space: nowrap; }
+  .more { display: inline-block; margin-top: 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--primary-start); }
+  .top-register { display: grid; justify-items: center; gap: 0.6rem; margin: 1rem 0 2.25rem; text-align: center; }
+  .top-register .lead { margin: 0; font-weight: 800; color: var(--text-primary); }
+  .action { display: grid; justify-items: center; gap: 0.45rem; }
+  .action[hidden] { display: none; }
+  .action p { margin: 0; font-size: 0.85rem; color: var(--text-tertiary); }
+  .btn { display: inline-block; padding: 0.85rem 1.3rem; border-radius: 10px; border: 1px solid var(--primary-start); background: var(--primary-start); color: #fff; font-weight: 700; text-decoration: none; }
+  @media (max-width: 640px) {
+    .action { width: 100%; }
+    .btn { width: 100%; }
+  }
+</style>

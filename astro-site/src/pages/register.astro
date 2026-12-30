@@ -1,5 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatRaceDate } from '../lib/prediction/raceDayDate.js';
+import { marksOpenLabel } from '../lib/seo/gradedMarks.js';
+import { registerRaceContext } from '../lib/seo/gradedRaceData.js';
+
+// 重賞の特設ページから来た人には、そのレースの印がいつ開くかを見出しの下に出す（SEARCH_HUBS_2026_12.md §11）
+const raceContext = registerRaceContext(Astro.url.searchParams.get('next'));
 
 const title = '無料会員登録 - KEIBA Intelligence';
 const description = '無料会員登録で印（◎○▲△）が見られます。全頭の馬柱・過去走・AI短評は登録なしで公開中。メールアドレスのみで簡単登録。';
@@ -20,7 +26,18 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
     <div class="register-page">
       <div class="register-header">
         <h1>🎁 無料会員登録</h1>
-        <p class="subtitle">全レースの印（◎○▲△）が、メールアドレスだけで開きます</p>
+        {raceContext ? (
+          <div class="race-context">
+            <p class="race-context-name">{raceContext.race.name}<span>{formatRaceDate(raceContext.race.date)} {raceContext.race.venue}{raceContext.race.surface}{raceContext.race.distance}m</span></p>
+            <p class="race-context-body">
+              {raceContext.phase === 'open'
+                ? '登録すると、このレースの印（◎○▲△）がいま見られます'
+                : `${marksOpenLabel(raceContext.race.date)}に印（◎○▲△）を公開。登録しておくとすぐ見られます`}
+            </p>
+          </div>
+        ) : (
+          <p class="subtitle">全レースの印（◎○▲△）が、メールアドレスだけで開きます</p>
+        )}
       </div>
 
       <!--
@@ -333,6 +350,36 @@ const description = '無料会員登録で印（◎○▲△）が見られま�
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+.race-context {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(79, 70, 229, 0.28);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+
+.race-context p {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.race-context .race-context-name {
+  margin-bottom: 0.25rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--primary-start);
+}
+
+.race-context-name span {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
 }
 
 .subtitle {

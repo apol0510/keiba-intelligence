@@ -112,9 +112,9 @@ describe('ページの配信・導線', () => {
     assert.doesNotMatch(code, /bettingLines|\.pt\b|\brole\b|allowMarks:\s*true|assignFreeMarks/);
     assert.doesNotMatch(code, /的中率|回収率|収支/);
   });
-  test('登録ボタンは「東京大賞典の印（◎○▲△）を無料で見る」で、戻り先は許可リストに入るパス', () => {
+  test('登録ボタンは重賞ページ共通の部品（公開前・公開後で文を替える）で、戻り先は許可リストに入るパス', () => {
     const src = read(PAGE);
-    assert.match(src, /\{T\.name\}の印（◎○▲△）を無料で見る/);
+    assert.match(src, /<GradedMarksRegister name=\{T\.name\} date=\{T\.date\} category="nankan"/);
     assert.match(src, /\/register\?next=\$\{encodeURIComponent\(registerNext\)\}/);
     assert.equal(normalizeReturnTo('/free-prediction/nankan/2026-12-29-ooi'), '/free-prediction/nankan/2026-12-29-ooi');
     assert.equal(normalizeReturnTo('/free-prediction/ooi'), '/free-prediction/ooi');
