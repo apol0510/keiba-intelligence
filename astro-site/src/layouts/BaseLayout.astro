@@ -486,10 +486,10 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
 
     /* フッター（3層: 主要導線 / 対象競馬場 / リーガル） */
     .main-footer {
-      /* 背景画像を暗いオーバーレイ越しに透かせる（テック質感のフッター） */
-      background:
-        linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%),
-        url('/images/footer_image_pc.png');
+      /* 背景画像を暗いオーバーレイ越しに透かせる（テック質感のフッター）。
+         画像はフッターが近づいてから読み込む（.footer-bg-ready を下のスクリプトが付ける）。
+         画像は AVIF / WebP（PNG は予備）。重さの上限は src/lib/perf/imageWeight.test.mjs */
+      background: linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%);
       background-size: cover, cover;
       background-position: center, center;
       background-repeat: no-repeat, no-repeat;
@@ -499,6 +499,17 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
       min-height: 0;
       position: relative;
       overflow: hidden;
+    }
+    .main-footer.footer-bg-ready {
+      background-image:
+        linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%),
+        url('/images/footer_image_pc.png');
+      background-image:
+        linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%),
+        -webkit-image-set(url('/images/footer_image_pc.webp') 1x);
+      background-image:
+        linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%),
+        image-set(url('/images/footer_image_pc.avif') type('image/avif'), url('/images/footer_image_pc.webp') type('image/webp'), url('/images/footer_image_pc.png') type('image/png'));
     }
     .main-footer::before {
       content: '';
@@ -752,13 +763,18 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
         padding-top: 30px;
         /* チャットボタン(bottom:24px+高さ60px=最大84px到達)と下部リンク重なり回避 + iPhone safe area */
         padding-bottom: calc(104px + env(safe-area-inset-bottom));
-        /* モバイルは縦長の背景画像に差し替え */
-        background:
+      }
+      /* モバイルは縦長の背景画像に差し替え */
+      .main-footer.footer-bg-ready {
+        background-image:
           linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%),
           url('/images/footer_image_mobile.png');
-        background-size: cover, cover;
-        background-position: center, center;
-        background-repeat: no-repeat, no-repeat;
+        background-image:
+          linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%),
+          -webkit-image-set(url('/images/footer_image_mobile.webp') 1x);
+        background-image:
+          linear-gradient(180deg, rgba(8, 11, 22, 0.93) 0%, rgba(5, 7, 16, 0.96) 100%),
+          image-set(url('/images/footer_image_mobile.avif') type('image/avif'), url('/images/footer_image_mobile.webp') type('image/webp'), url('/images/footer_image_mobile.png') type('image/png'));
       }
 
       .footer-content {
@@ -1012,6 +1028,22 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
         trackFunnel(FUNNEL_EVENTS.REGISTER_LINK_CLICK, { placement: registerPlacementOf(link) });
       }
     }, { capture: true });
+  </script>
+
+  <!-- フッターの背景画像は、フッターが画面に近づいてから読み込む（最初の表示の通信を減らす） -->
+  <script is:inline>
+    (function () {
+      var footer = document.querySelector('.main-footer');
+      if (!footer) return;
+      function ready() { footer.classList.add('footer-bg-ready'); }
+      if (!('IntersectionObserver' in window)) { ready(); return; }
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) { ready(); io.disconnect(); return; }
+        }
+      }, { rootMargin: '800px 0px' });
+      io.observe(footer);
+    })();
   </script>
 
   <!-- AI Chat Widget -->

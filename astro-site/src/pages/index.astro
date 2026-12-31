@@ -74,7 +74,11 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
   <!-- ヒーローキービジュアル（ヒーローセクションの上） -->
   <section class="hero-keyvisual">
     <picture>
+      <source media="(max-width: 768px)" srcset="/images/KI_hero_Mobile.avif" type="image/avif">
+      <source media="(max-width: 768px)" srcset="/images/KI_hero_Mobile.webp" type="image/webp">
       <source media="(max-width: 768px)" srcset="/images/KI_hero_Mobile.png">
+      <source srcset="/images/KI_hero_PC.avif" type="image/avif">
+      <source srcset="/images/KI_hero_PC.webp" type="image/webp">
       <img
         src="/images/KI_hero_PC.png"
         alt="KEIBA INTELLIGENCE - 中央競馬を、AIとデータで深く読む。オッズ・AI評価・騎手・馬データを一目で可視化"
@@ -255,7 +259,11 @@ const latestShowcases = [latestShowcase(archiveNankan, 'nankan'), latestShowcase
   <section class="register-visual">
     <a href="/free-prediction" class="register-visual-link" aria-label="無料予想を見る">
       <picture>
+        <source media="(max-width: 768px)" srcset="/images/KI_register_Mobile.avif" type="image/avif">
+        <source media="(max-width: 768px)" srcset="/images/KI_register_Mobile.webp" type="image/webp">
         <source media="(max-width: 768px)" srcset="/images/KI_register_Mobile.png">
+        <source srcset="/images/KI_register_PC.avif" type="image/avif">
+        <source srcset="/images/KI_register_PC.webp" type="image/webp">
         <img
           src="/images/KI_register_PC.png"
           alt="無料予想で、まず体験。全頭予想とAI分析を今すぐチェック。クレジットカード不要・1分で登録"
