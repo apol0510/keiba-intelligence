@@ -8,13 +8,14 @@
  *   - repo の src/data や bundle 外のパスは絶対に削除しない
  *   - 日付を持たないファイルは残す
  *   - dry-run は 1 件も削除しない / 2 回目の実行は no-op（冪等）
+ *   - 残した JSON は空白だけを詰める（値は同じ・repo 側の同じ実体を書き換えない）
  *   - 対象 dir 不在・上限超過は fail-closed（exit≠0）
  *
  * ネットワーク非依存・一時ディレクトリのみを操作する。
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, linkSync, existsSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 
@@ -24,6 +25,7 @@ import {
   extractDate,
   listFiles,
   main,
+  minifyBundleJson,
   resolveFunctionDir,
   DATASETS,
   MIN_KEEP_DATES,
@@ -172,6 +174,32 @@ test('dry-run は 1 件も削除しない / 2 回目は no-op（冪等）', () =
   assert.equal(plan2.remove.length, 0, '2 回目に削除対象が残っている');
   applyPlan(plan2);
   assert.equal(listFiles(dir).length, after1);
+});
+
+test('残した JSON は空白だけを詰め、値も repo のファイルも変えない', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ki-minify-'));
+  const dir = join(root, 'fn');
+  const value = { date: '2026-07-31', venues: [{ venue: '大井', predictions: [{ odds: 1.5, name: 'ア  イ\n', none: null }] }] };
+  const pretty = JSON.stringify(value, null, 2);
+  // bundle が repo のファイルへのハードリンクでも、repo 側は元のまま
+  const repo = join(root, 'repo.json');
+  writeFileSync(repo, pretty);
+  const rel = join(dir, 'src/data/predictions');
+  mkdirSync(rel, { recursive: true });
+  linkSync(repo, join(rel, '2026-07-31-ooi.json'));
+  writeFileSync(join(rel, 'broken.json'), '{ "a": ');
+  makeFile(dir, 'node_modules/x/package.json');
+
+  const r = minifyBundleJson(dir);
+  const text = readFileSync(join(rel, '2026-07-31-ooi.json'), 'utf-8');
+  assert.equal(r.files, 1);
+  assert.equal(r.bytesSaved, Buffer.byteLength(pretty) - Buffer.byteLength(text));
+  assert.deepEqual(JSON.parse(text), value);
+  assert.equal(readFileSync(repo, 'utf-8'), pretty, 'repo のファイルを書き換えた');
+  assert.equal(readFileSync(join(rel, 'broken.json'), 'utf-8'), '{ "a": ');
+  assert.equal(listFiles(dir).filter((f) => f.endsWith('.tmp')).length, 0);
+  assert.deepEqual(minifyBundleJson(dir), { files: 0, bytesSaved: 0 }, '2 回目は no-op');
+  rmSync(root, { recursive: true, force: true });
 });
 
 test('対象 dir が無ければ fail-closed', () => {
