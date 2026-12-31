@@ -148,3 +148,21 @@ MK 2026-12-05「訪問者を増やして。検索からの訪問は KI が週 11
 - 評価: 2027-01-06 に、`/free-prediction/jusho/` に着地した人の `graded_register*` のクリック → `form_start` → `sign_up`（目標: 金杯のページから登録 3 人以上）。
   メールのリンクから戻った登録は landingPage が `/auth/verify` になるので `ki_signup_result` も見る。料金への寄与は `*_hits_pricing`。
 - rollback: 本 PR の revert（データ・設定の変更なし）。
+
+## 12. 東京大賞典の入口の実測 → 正月の南関競馬の入口（2026-12-31・KAO 5e246240）
+
+- 事実（GA4・日本・2026-12-22〜31・利用者数）:
+  - `/g1/tokyo-daishoten` へ来た経路: 検索 66 人（google 44・yahoo 22）、サイト内 19 人（`/free-prediction/nankan` 7・`/free-prediction/ooi` 7・トップ 5。料金ページからは 0）。
+  - 登録ボタンを押した人: ページ上部の `tokyo_daishoten_register_top` 8 人、ページ下部の `tokyo_daishoten_register` 0 人。
+    `/free-prediction/ooi`（78 人が閲覧）は季節の枠の `ooi_seasonal_register` も `venue_hub_register*` も 0 人。
+  - 当日の出馬表 `/free-prediction/nankan/2026-12-29-ooi` の「印」の列（`race_table_marks`）は 10 人が押した。
+  - 登録完了は §8 の表のとおり（特集ページを見た 83 人のうち 1 人）。`/register` の `next` の値は GA4 に残らないので、戻り先ごとの登録数は押した場所で数える。
+  - 正月ページ `/free-prediction/nankan/new-year` を見た人は 2 人。登録ボタンはページの最下部だけで、上から順に全 13 日の「開催前日の夜に公開」が並んでいた。
+- 分かったこと: 登録ボタンは上部のものだけが押される。印のある当日の出馬表へ早く着くほど登録へ進む。サイト内の入口は南関の無料予想・大井・トップが効く。
+- 変更（価格・会員権利・的中率 / 回収率の表示は不変）:
+  - 正月ページの先頭を次の開催日にした。公開後はその日の全レースと出馬表へのボタン、公開前は公開時期を出す。21 時から翌日の開催へ替わる（競馬場別の入口と同じ基準）。
+  - その直後に、重賞ページと同じ部品（`GradedMarksRegister`・§11）で的中例と無料登録を出す。公開後に登録した人は、その日の出馬表へ戻る。
+  - 開催カレンダーは 1 日 1 行にし、終わった開催は後ろへ回す。
+  - トップ・南関の無料予想・料金ページの入口は「次の開催日と競馬場」を出す（これまでは 1 月 15 日まで「1月1日(金) 川崎・浦和・大井」のままだった）。
+- 評価: 2027-01-16 に、`/free-prediction/nankan/new-year` を見た人・来た経路と、`nankan_new_year_register_top`・`race_table_marks`（`/free-prediction/nankan/2027-01-*`）→ `form_start` → `sign_up` を見る。比べる値は東京大賞典の 83 人・上部ボタン 8 人・登録 1 人。
+- rollback: 本 PR の revert（データ・設定の変更なし）。

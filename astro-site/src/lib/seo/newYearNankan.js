@@ -39,6 +39,19 @@ export function newYearDateLabel(date) {
   return `${month}月${day}日(${WEEKDAYS[weekday]})`;
 }
 
+/** 基準日（日本時間・夜の切替後は翌日。venueHubs.js の todayJst）以降で最初の開催日。終わった後は null。 */
+export function nextNewYearDay(today, schedule = NANKAN_NEW_YEAR_SCHEDULE) {
+  return schedule.find((entry) => entry.date >= today) || null;
+}
+
+/** 案内の表示用。まだ終わっていない開催日を先に、終わった開催日は新しい順で後ろに分ける。 */
+export function splitNewYearDays(today, days) {
+  return {
+    upcoming: days.filter((entry) => entry.date >= today),
+    finished: days.filter((entry) => entry.date < today).reverse(),
+  };
+}
+
 export function newYearDaySlug(entry) {
   return `${entry.date}-${entry.venueSlug}`;
 }
