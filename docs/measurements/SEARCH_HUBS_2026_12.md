@@ -166,3 +166,13 @@ MK 2026-12-05「訪問者を増やして。検索からの訪問は KI が週 11
   - トップ・南関の無料予想・料金ページの入口は「次の開催日と競馬場」を出す（これまでは 1 月 15 日まで「1月1日(金) 川崎・浦和・大井」のままだった）。
 - 評価: 2027-01-16 に、`/free-prediction/nankan/new-year` を見た人・来た経路と、`nankan_new_year_register_top`・`race_table_marks`（`/free-prediction/nankan/2027-01-*`）→ `form_start` → `sign_up` を見る。比べる値は東京大賞典の 83 人・上部ボタン 8 人・登録 1 人。
 - rollback: 本 PR の revert（データ・設定の変更なし）。
+
+## 13. 南関重賞（/free-prediction/jusho/<レース>・2026-12-31・KAO 3c2f2988・ASE ase-20261228-7d9b32f2）
+
+- 対象: 2027 年 1〜2 月の 7 レース（1/7 ニューイヤーカップ、1/20 ブルーバードカップ、1/21 報知グランプリカップ、1/27 金盃、2/3 報知オールスターカップ、2/10 クイーン賞、2/17 雲取賞）。
+  日程・距離・格付け・出走条件は南関競馬公式の一覧（`https://www.nankankeiba.com/grace_list/2027.do`・2026-12-31 確認）。ページは #291 で公開。一覧は `src/lib/seo/nankanGradedRaces.js`。
+- 入口: `/free-prediction`・南関の開催日ページ（`VenueHubLinks`）・競馬場別の入口・`/g1/tokyo-daishoten`・正月の南関競馬・ほかの南関重賞のページ。終わったレースは入口から外れる。
+- 当日: 南関の予想 JSON にそのレースが入った deploy から、AI展望・出走馬と、日付ページの該当レースへのリンクを自動で出す。
+- 増やし方: `NANKAN_GRADED_RACES` に 1 行足す。
+- 評価: 2027-01-08 にニューイヤーカップ、2027-02-18 に 7 レース合計で、検索からの着地 → `graded_register*` → `form_start` → `sign_up` を見る（比べる値は §12 の東京大賞典）。
+- rollback: 本 PR の revert（データ・設定の変更なし）。

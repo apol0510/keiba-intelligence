@@ -14,10 +14,13 @@ import {
   NANKAN_NEW_YEAR_PATH, NANKAN_NEW_YEAR_SCHEDULE, newYearDateLabel, newYearDaySlug, nextNewYearDay, splitNewYearDays,
 } from '../../../lib/seo/newYearNankan.js';
 import { venueRaceSummaries, nankanDay, listNankanPredictionFiles, venueIndexOf } from '../../../lib/seo/hubData.js';
+import { upcomingNankanGradedRaces } from '../../../lib/seo/nankanGradedRaces.js';
 import { applyHubCacheHeaders, todayJst, HUB_CUTOVER_HOUR_JST } from '../../../lib/seo/venueHubs.js';
 
 export const prerender = false;
 applyHubCacheHeaders(Astro.response.headers);
+
+const nextGraded = upcomingNankanGradedRaces(new Date()).slice(0, 3);
 
 const predictionFiles = new Set(listNankanPredictionFiles());
 const days = NANKAN_NEW_YEAR_SCHEDULE.map((entry) => {
@@ -95,6 +98,15 @@ const registerHref = `/register?next=${encodeURIComponent(nextDayHref ?? NANKAN_
         ))}
       </div>
     </section>
+
+    {nextGraded.length > 0 && (
+      <section aria-labelledby="graded-h">
+        <h2 id="graded-h">次の南関重賞 AI予想（無料）</h2>
+        <ul class="course-links">
+          {nextGraded.map((r) => <li><a href={r.path} data-cta="nankan_new_year_graded">{r.name} {formatRaceDate(r.date)} {r.venue}{r.surface}{r.distance}m →</a></li>)}
+        </ul>
+      </section>
+    )}
 
     <section aria-labelledby="course-h">
       <h2 id="course-h">川崎・浦和・大井のコース別データ</h2>

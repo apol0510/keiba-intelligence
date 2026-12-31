@@ -7,6 +7,7 @@
  */
 import { VENUE_HUBS, hubPath, hubsForVenueNames } from '../lib/seo/venueHubs.js';
 import { upcomingGradedRaces } from '../lib/seo/jraGradedRaces.js';
+import { upcomingNankanGradedRaces } from '../lib/seo/nankanGradedRaces.js';
 import { ARIMA_KINEN } from '../lib/seo/arimaKinen.js';
 import { TOKYO_DAISHOTEN } from '../lib/seo/tokyoDaishoten.js';
 import { AI_INDEX_PATH } from '../lib/seo/aiIndex.js';
@@ -22,7 +23,7 @@ const { category, venueNames = [] } = Astro.props;
 const current = hubsForVenueNames(venueNames).filter((h) => h.category === category);
 const rest = VENUE_HUBS.filter((h) => h.category === category && !current.includes(h));
 const archive = archiveFor(category);
-const graded = category === 'jra' ? upcomingGradedRaces(new Date()) : [];
+const graded = category === 'jra' ? upcomingGradedRaces(new Date()) : upcomingNankanGradedRaces(new Date());
 ---
 
 <nav class="vhl" aria-label="競馬場別のAI予想">

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   NANKAN_GRADED_RACES, NANKAN_GRADED_PATHS, findNankanGradedRace,
@@ -33,3 +34,15 @@ test('南関の当日予想はレース名が一致したときだけ検出す�
   assert.equal(findNankanGradedRace({ ...day, venues: [{ venueName: spec.venue, data: { predictions: [{ raceInfo: { raceName: '別のレース', distance: 1500 } }] } }] }, spec), null);
 });
 
+
+test('格付けと出走条件を公式の表記で持つ', () => {
+  assert.deepEqual(NANKAN_GRADED_RACES.map((r) => `${r.grade} ${r.condition}`), [
+    'SIII 3歳', 'JpnIII 3歳', 'SIII 4歳以上', 'SII 4歳以上', 'SIII 4歳以上', 'JpnIII 4歳以上牝馬', 'JpnIII 3歳',
+  ]);
+});
+
+test('無料予想の入口と南関の開催日ページから、これからの南関重賞へリンクする', () => {
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  assert.match(read('components/VenueHubLinks.astro'), /category === 'jra' \? upcomingGradedRaces\(new Date\(\)\) : upcomingNankanGradedRaces\(new Date\(\)\)/);
+  assert.match(read('pages/free-prediction/index.astro'), /nankanGraded\.map\(\(r\) => <li><a href=\{r\.path\}/);
+});
