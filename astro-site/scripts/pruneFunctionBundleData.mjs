@@ -36,6 +36,10 @@
  *   よって predictions と archiveResults* は全期間保持し、
  *   日付キーのデータ5種のみ「直近 N 日」に絞る。実行時の必要範囲は最新1日なので N=14 は 14 倍の安全余裕。
  *
+ * ■ JSON の整形の空白を詰める（2027-01-01）
+ *   predictions は全期間保持のため開催のたびに増え、2027-01-01 の build で 219.6MB（上限 220MB）に達した。
+ *   中身の半分は整形の空白と改行だったので、bundle に残した src/data の JSON を 1 行にする（実行時に読む値は同じ）。
+ *
  * ■ 安全条件
  *   - repo の `src/data/**` は**一切削除しない**（操作対象は bundle 配下のみ・realpath で境界検査）
  *   - predictions / archiveResults* は削除しない（過去日ページが 404 になるため）
@@ -47,7 +51,7 @@
  *   node scripts/pruneFunctionBundleData.mjs [--dir=<path>] [--days=14]
  *                                            [--max-bytes=220000000] [--dry-run] [--json]
  */
-import { existsSync, lstatSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 
 export const DEFAULT_FUNCTION_DIR = '.netlify/v1/functions/ssr';
@@ -274,6 +278,32 @@ export function applyPlan(plan, { dryRun = false } = {}) {
   return { deleted };
 }
 
+/**
+ * bundle の src/data に残った JSON から、整形の空白と改行を取り除く（値は変えない）。
+ * JSON として読めないファイルは触らない。別ファイルに書いてから置き換えるので、途中で止まっても壊れない。
+ * @returns {{files:number, bytesSaved:number}}
+ */
+export function minifyBundleJson(functionDir) {
+  const out = { files: 0, bytesSaved: 0 };
+  for (const f of listFiles(join(functionDir, 'src', 'data'))) {
+    if (!f.endsWith('.json')) continue;
+    const before = sizeOf(f);
+    let text;
+    try {
+      text = JSON.stringify(JSON.parse(readFileSync(f, 'utf-8')));
+    } catch {
+      continue;
+    }
+    const after = Buffer.byteLength(text);
+    if (after >= before) continue;
+    writeFileSync(`${f}.tmp`, text);
+    renameSync(`${f}.tmp`, f);
+    out.files += 1;
+    out.bytesSaved += before - after;
+  }
+  return out;
+}
+
 function parseArgs(argv) {
   const opts = {
     dir: null, // 未指定なら resolveFunctionDir が探す
@@ -316,12 +346,13 @@ export function main(argv = process.argv.slice(2), cwd = process.cwd()) {
   }
 
   applyPlan(plan, { dryRun: opts.dryRun });
+  const minified = opts.dryRun ? { files: 0, bytesSaved: 0 } : minifyBundleJson(functionDir);
 
   const after = listFiles(functionDir);
   const bytesAfter = after.reduce((s, f) => s + sizeOf(f), 0);
 
   if (opts.json) {
-    console.log(JSON.stringify({ ...plan, remove: plan.remove.length, bytesAfterMeasured: bytesAfter, dryRun: opts.dryRun }, null, 2));
+    console.log(JSON.stringify({ ...plan, remove: plan.remove.length, bytesAfterMeasured: bytesAfter, minified, dryRun: opts.dryRun }, null, 2));
   } else {
     console.log(`🧹 [prune] SSR Function bundle: ${functionDir}${opts.dryRun ? '  (dry-run)' : ''}`);
     console.log(`   保持方針: 日付データは直近 ${opts.days} 日（各データ種の最新日基準・最新 ${MIN_KEEP_DATES} 日は無条件保持）/ predictions・archiveResults は全期間`);
@@ -332,6 +363,7 @@ export function main(argv = process.argv.slice(2), cwd = process.cwd()) {
           ` → ${String(d.filesKept).padStart(4)}件 ${mb(d.bytesKept).padStart(6)}MB  (${range})`
       );
     }
+    console.log(`   - JSON の空白を詰めた    ${minified.files}件 ${mb(minified.bytesSaved)}MB 減`);
     console.log(`   合計: ${plan.filesBefore}件 ${mb(plan.bytesBefore)}MB → ${after.length}件 ${mb(bytesAfter)}MB`);
   }
 
