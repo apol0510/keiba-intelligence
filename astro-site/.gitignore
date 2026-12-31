@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Local Netlify folder
 .netlify
+
+# 重い画像から build 時に作る AVIF / WebP（scripts/generateLightImages.mjs）
+public/images/light/
