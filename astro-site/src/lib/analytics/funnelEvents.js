@@ -28,7 +28,9 @@ export const FUNNEL_EVENTS = Object.freeze({
   SIGNUP_RESEND_RESULT: 'ki_signup_resend_result',
   /** 料金ページで申込ボタンが画面に入った（1 表示 1 回）`{placement: hero|link|scroll}`（PRICING_HERO_CTA_2026_12.md） */
   PLANS_VIEW: 'ki_plans_view',
-  /** 「このプランを申し込む」を押した（認証から戻った自動再開を含む）`{plan, resumed, placement: checkout_return}`（placement は「お申し込みの続き」の箱から押したときだけ） */
+  /** 料金ページの有料画面の見本が画面に入った（1 表示 1 回）（PRICING_PAID_SAMPLE_2027_01.md） */
+  PAID_SAMPLE_VIEW: 'ki_paid_sample_view',
+  /** 「このプランを申し込む」を押した（認証から戻った自動再開を含む）`{plan, resumed, placement: checkout_return|paid_sample}`（placement は「お申し込みの続き」の箱・有料画面の見本の下のボタンから押したときだけ） */
   CHECKOUT_CLICK: 'ki_checkout_click',
   /** 未ログインのためメール確認フォームを開いた `{plan}` */
   PURCHASE_AUTH_OPEN: 'ki_purchase_auth_open',
