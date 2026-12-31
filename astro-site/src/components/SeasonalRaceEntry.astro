@@ -1,8 +1,14 @@
 ---
 import { formatRaceDate } from '../lib/prediction/raceDayDate.js';
 import { nearestVisibleSeasonalRace } from '../lib/seo/seasonalRaces.js';
+import { NANKAN_NEW_YEAR, nextNewYearDay } from '../lib/seo/newYearNankan.js';
+import { todayJst, HUB_CUTOVER_HOUR_JST } from '../lib/seo/venueHubs.js';
 
 const entry = nearestVisibleSeasonalRace(new Date());
+// 正月は開催が続くので、次の開催日と競馬場を出す（夜の build で翌日へ替わる）
+const newYearDay = entry === NANKAN_NEW_YEAR ? nextNewYearDay(todayJst(Date.now(), HUB_CUTOVER_HOUR_JST.nankan)) : null;
+const date = newYearDay?.date ?? entry?.date;
+const venue = newYearDay?.venue ?? entry?.venue;
 ---
 
 {entry && (
@@ -12,7 +18,7 @@ const entry = nearestVisibleSeasonalRace(new Date());
     data-seasonal-race-entry
     data-entry-expires-at={entry.entryExpiresAt}
   >
-    {`${entry.name} ${formatRaceDate(entry.date)} ${entry.venue} 無料AI予想 →`}
+    {`${entry.name} ${formatRaceDate(date)} ${venue} 無料AI予想 →`}
   </a>
 )}
 

@@ -4,13 +4,17 @@
  *
  * 日程は newYearNankan.js、各開催日のレースは通常の予想 JSON から読み込む。
  * 前日夜の予想データ取込後に再ビルドされると、その日だけ自動で全レースのリンクが出る。
+ * 次の開催日の全レースと無料登録を先頭に置く（東京大賞典の実測。docs/measurements/SEARCH_HUBS_2026_12.md §12）。
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import courseData from '../../../data/course/nankanCourseStats.json';
 import { formatRaceDate } from '../../../lib/prediction/raceDayDate.js';
-import { NANKAN_NEW_YEAR_PATH, NANKAN_NEW_YEAR_SCHEDULE, newYearDateLabel, newYearDaySlug } from '../../../lib/seo/newYearNankan.js';
+import GradedMarksRegister from '../../../components/GradedMarksRegister.astro';
+import {
+  NANKAN_NEW_YEAR_PATH, NANKAN_NEW_YEAR_SCHEDULE, newYearDateLabel, newYearDaySlug, nextNewYearDay, splitNewYearDays,
+} from '../../../lib/seo/newYearNankan.js';
 import { venueRaceSummaries, nankanDay, listNankanPredictionFiles, venueIndexOf } from '../../../lib/seo/hubData.js';
-import { applyHubCacheHeaders } from '../../../lib/seo/venueHubs.js';
+import { applyHubCacheHeaders, todayJst, HUB_CUTOVER_HOUR_JST } from '../../../lib/seo/venueHubs.js';
 
 export const prerender = false;
 applyHubCacheHeaders(Astro.response.headers);
@@ -29,10 +33,16 @@ const days = NANKAN_NEW_YEAR_SCHEDULE.map((entry) => {
     races: venueRaceSummaries(day, venueIndex, { category: 'nankan', venueSlug: entry.venueSlug }),
   };
 });
+const today = todayJst(Date.now(), HUB_CUTOVER_HOUR_JST.nankan);
+const { upcoming, finished } = splitNewYearDays(today, days);
+const next = nextNewYearDay(today, days);
+const nextLabel = next && `${newYearDateLabel(next.date)} ${next.venue}`;
 const courses = courseData.courses.filter((course) => ['kawasaki', 'urawa', 'ooi'].includes(course.venueSlug));
 const title = '正月の南関競馬 AI予想【無料】川崎・浦和・大井';
 const description = '正月の川崎・浦和・大井競馬を日程別に案内。公開済みの日は全レースのAI予想へリンクし、コース別データも登録なしで見られます。';
-const registerHref = `/register?next=${encodeURIComponent(NANKAN_NEW_YEAR_PATH)}`;
+// 登録後の戻り先: 次の開催の予想が公開済みならその日の全レース、まだならこのページ
+const nextDayHref = next?.published ? `/free-prediction/nankan/${next.slug}` : null;
+const registerHref = `/register?next=${encodeURIComponent(nextDayHref ?? NANKAN_NEW_YEAR_PATH)}`;
 ---
 
 <BaseLayout title={title} description={description} canonicalPath={NANKAN_NEW_YEAR_PATH}>
@@ -50,27 +60,37 @@ const registerHref = `/register?next=${encodeURIComponent(NANKAN_NEW_YEAR_PATH)}
       <p>川崎・浦和・大井の正月開催を、日程と競馬場ごとにまとめています。公開済みの日は全レースの馬柱・過去走・AI短評・展開予想を登録なしで見られます。</p>
     </header>
 
+    {next && (
+      <section class="next-day" aria-labelledby="next-day-h">
+        <h2 id="next-day-h">{nextLabel}競馬の AI 予想</h2>
+        {next.published ? (
+          <>
+            <ol class="races">
+              {next.races.map((race) => (
+                <li><a href={race.href} data-cta="nankan_new_year_race">{race.raceNumber}R {race.raceName}</a></li>
+              ))}
+            </ol>
+            <a class="btn primary" href={nextDayHref} data-cta="nankan_new_year_day">全レースの出馬表と AI 短評を見る</a>
+          </>
+        ) : (
+          <p>全レースの馬柱・過去走・AI短評・展開予想を、開催前日の夜にこのページで公開します。</p>
+        )}
+      </section>
+    )}
+
+    {next && <GradedMarksRegister name={nextLabel} date={next.date} category="nankan" marksHref={nextDayHref} registerHref={registerHref} cta="nankan_new_year" />}
+
     <section aria-labelledby="calendar-h">
       <h2 id="calendar-h">正月の南関開催カレンダー</h2>
       <div class="calendar">
-        {days.map((day) => (
+        {[...upcoming, ...finished].map((day) => (
           <article class:list={['day', day.published && 'published']}>
             <div class="day-head">
               <h3>{newYearDateLabel(day.date)} <span>{day.venue}競馬</span></h3>
-              {day.published ? <strong>AI予想公開中</strong> : <span class="pending">開催前日の夜に公開</span>}
+              {day.published
+                ? <a class="day-link" href={`/free-prediction/nankan/${day.slug}`}>全レースの AI 予想を見る →</a>
+                : <span class="pending">開催前日の夜に公開</span>}
             </div>
-            {day.published ? (
-              <>
-                <p class="day-link"><a href={`/free-prediction/nankan/${day.slug}`}>この日の全レースページを見る →</a></p>
-                <ol class="races">
-                  {day.races.map((race) => (
-                    <li><a href={race.href}>{race.raceNumber}R {race.raceName}</a></li>
-                  ))}
-                </ol>
-              </>
-            ) : (
-              <p class="pending-copy">AI予想は開催前日の夜に公開します。公開後、この欄に全レースへのリンクが表示されます。</p>
-            )}
           </article>
         ))}
       </div>
@@ -122,10 +142,10 @@ const registerHref = `/register?next=${encodeURIComponent(NANKAN_NEW_YEAR_PATH)}
   .day-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
   h3 { margin: 0; font-size: 1rem; }
   h3 span { margin-left: .35rem; color: var(--text-secondary); font-weight: 400; }
-  .day-head strong { color: #059669; font-size: .85rem; }
   .pending { color: var(--text-tertiary); font-size: .85rem; }
-  .day-link { margin: .65rem 0 .4rem; font-weight: 700; }
-  .pending-copy { margin: .65rem 0 0; color: var(--text-secondary); font-size: .9rem; line-height: 1.7; }
+  .day-link { font-weight: 700; }
+  .next-day { padding: 1.1rem; border: 1px solid rgba(16, 185, 129, .45); border-radius: 12px; background: var(--bg-card); }
+  .next-day .races + .btn { margin-top: 1rem; }
   .races { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; padding: 0; margin: 0; }
   .races a, .venue-links a { display: inline-block; padding: .4rem .65rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none; font-weight: 700; }
   .course-links { line-height: 2; }
