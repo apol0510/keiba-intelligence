@@ -31,3 +31,16 @@ test('global.scss: 固定ヘッダーの分だけページ内リンクの到達�
   assert.match(html, /scroll-padding-top: 6rem;/);
   assert.match(read('src/layouts/BaseLayout.astro'), /position: sticky;/, '固定ヘッダーが無くなったら scroll-padding-top を見直す');
 });
+
+test('register.astro: 入力欄は特典より上・メール入力は 1 回だけ（KAO 3bd9ec51）', () => {
+  const src = read('src/pages/register.astro');
+  const markup = src.slice(0, src.indexOf('<script>'));
+  const formAt = markup.indexOf('<form id="registerForm"');
+  const benefitsAt = markup.indexOf('<section class="benefits">');
+  assert.ok(formAt > 0 && benefitsAt > 0, 'フォームと特典の両方がある');
+  assert.ok(formAt < benefitsAt, 'スマホで入力欄が 2 画面下にならないよう、フォームは特典より前');
+  assert.equal((markup.match(/type="email"/g) || []).length, 1, '確認用のメール欄を戻さない');
+  // 打ち間違いは送信後の案内で直せる（送信先の表示と「入力し直す」）
+  assert.match(markup, /<strong id="sentTo"><\/strong>/);
+  assert.match(markup, /id="editEmailBtn"/);
+});

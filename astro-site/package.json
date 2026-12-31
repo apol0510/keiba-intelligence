@@ -24,7 +24,7 @@
     "test:image-weight": "node --test src/lib/perf/imageWeight.test.mjs",
     "test:oneday": "node --test src/lib/oneday/oneday.test.mjs",
     "test:pricing": "node --test src/lib/pricing/pricingHeroCta.test.mjs",
-    "test:seo": "node --test src/lib/seo/sitemap.test.mjs src/lib/seo/predictionArchive.test.mjs src/lib/seo/serviceScope.test.mjs src/lib/seo/venueHubs.test.mjs src/lib/seo/freePredictionHub.test.mjs src/lib/seo/newYearNankan.test.mjs src/lib/seo/seasonalRaces.test.mjs src/lib/seo/tokyoDaishoten.test.mjs src/lib/seo/jraGradedRaces.test.mjs src/lib/course/courseStats.test.mjs",
+    "test:seo": "node --test src/lib/seo/sitemap.test.mjs src/lib/seo/predictionArchive.test.mjs src/lib/seo/serviceScope.test.mjs src/lib/seo/venueHubs.test.mjs src/lib/seo/freePredictionHub.test.mjs src/lib/seo/newYearNankan.test.mjs src/lib/seo/seasonalRaces.test.mjs src/lib/seo/tokyoDaishoten.test.mjs src/lib/seo/jraGradedRaces.test.mjs src/lib/seo/gradedMarks.test.mjs src/lib/course/courseStats.test.mjs",
     "build:course-stats": "node scripts/buildCourseStats.mjs",
     "validate:archive": "node scripts/validateArchiveFormat.js",
     "verify:sync": "node scripts/verifyArchiveSync.js",
