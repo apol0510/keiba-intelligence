@@ -16,6 +16,7 @@ import { formatRaceDate } from '../../lib/prediction/raceDayDate.js';
 import { TOKYO_DAISHOTEN, tokyoDaishotenDaySlug, findTokyoDaishotenRace, summarizeTokyoDaishotenHistory } from '../../lib/seo/tokyoDaishoten.js';
 import { ARIMA_KINEN } from '../../lib/seo/arimaKinen.js';
 import { AI_INDEX_PATH } from '../../lib/seo/aiIndex.js';
+import { upcomingNankanGradedRaces } from '../../lib/seo/nankanGradedRaces.js';
 import { NANKAN_NEW_YEAR_PATH } from '../../lib/seo/newYearNankan.js';
 import { hubPath, hubBySlug, dayPagePath, faqPageLd, applyHubCacheHeaders } from '../../lib/seo/venueHubs.js';
 import { renderJsonLd } from '../../lib/seo/serviceScope.js';
@@ -192,6 +193,7 @@ const jsonLd = {
         <li><a href={`/venues/${T.venueSlug}`}>{T.venue}競馬の予想結果</a></li>
         <li><a href={ARIMA_KINEN.path}>{ARIMA_KINEN.name} AI予想（無料）</a></li>
         <li><a href={NANKAN_NEW_YEAR_PATH}>正月の南関競馬 AI予想（無料）</a></li>
+        {upcomingNankanGradedRaces(new Date()).slice(0, 3).map((r) => <li><a href={r.path} data-cta="tokyo_daishoten_next_graded">{r.name} AI予想（無料）— {formatRaceDate(r.date)} {r.venue}{r.surface}{r.distance}m</a></li>)}
         <li><a href={AI_INDEX_PATH}>競馬AI指数とは — 近走重視の評価の決まり方</a></li>
       </ul>
     </section>

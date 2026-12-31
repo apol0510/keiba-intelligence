@@ -1,6 +1,7 @@
 /**
  * 南関重賞の特設ページ（/free-prediction/jusho/<slug>）の開催事実と
- * 当日の AI 予想の検出。日程・距離は南関競馬公式の 2027 年重賞一覧で確認した値。
+ * 当日の AI 予想の検出。日程・距離・格付け・出走条件は南関競馬公式の 2027 年重賞一覧
+ * （https://www.nankankeiba.com/grace_list/2027.do・2026-12-31 確認）の値。
  * 過去結果は検証済みのデータがあるレースだけをページ側で表示する。
  */
 
@@ -15,13 +16,13 @@ const race = (r) => Object.freeze({
 });
 
 export const NANKAN_GRADED_RACES = Object.freeze([
-  race({ slug: 'new-year-cup', name: 'ニューイヤーカップ', aliases: [], date: '2027-01-07', venue: '浦和', venueSlug: 'urawa', surface: 'ダート', distance: 1500, grade: '重賞' }),
-  race({ slug: 'blue-bird-cup', name: 'ブルーバードカップ', aliases: [], date: '2027-01-20', venue: '船橋', venueSlug: 'funabashi', surface: 'ダート', distance: 1800, grade: '重賞' }),
-  race({ slug: 'hochi-grand-prix-cup', name: '報知グランプリカップ', aliases: [], date: '2027-01-21', venue: '船橋', venueSlug: 'funabashi', surface: 'ダート', distance: 1800, grade: '重賞' }),
-  race({ slug: 'kinpai', name: '金盃', aliases: [], date: '2027-01-27', venue: '大井', venueSlug: 'ooi', surface: 'ダート', distance: 2600, grade: '重賞' }),
-  race({ slug: 'hochi-all-star-cup', name: '報知オールスターカップ', aliases: [], date: '2027-02-03', venue: '川崎', venueSlug: 'kawasaki', surface: 'ダート', distance: 2100, grade: '重賞' }),
-  race({ slug: 'queen-sho', name: 'クイーン賞', aliases: [], date: '2027-02-10', venue: '船橋', venueSlug: 'funabashi', surface: 'ダート', distance: 1800, grade: '重賞' }),
-  race({ slug: 'kumotorisho', name: '雲取賞', aliases: [], date: '2027-02-17', venue: '大井', venueSlug: 'ooi', surface: 'ダート', distance: 1800, grade: '重賞' }),
+  race({ slug: 'new-year-cup', name: 'ニューイヤーカップ', aliases: [], date: '2027-01-07', venue: '浦和', venueSlug: 'urawa', surface: 'ダート', distance: 1500, grade: 'SIII', condition: '3歳' }),
+  race({ slug: 'blue-bird-cup', name: 'ブルーバードカップ', aliases: [], date: '2027-01-20', venue: '船橋', venueSlug: 'funabashi', surface: 'ダート', distance: 1800, grade: 'JpnIII', condition: '3歳' }),
+  race({ slug: 'hochi-grand-prix-cup', name: '報知グランプリカップ', aliases: [], date: '2027-01-21', venue: '船橋', venueSlug: 'funabashi', surface: 'ダート', distance: 1800, grade: 'SIII', condition: '4歳以上' }),
+  race({ slug: 'kinpai', name: '金盃', aliases: [], date: '2027-01-27', venue: '大井', venueSlug: 'ooi', surface: 'ダート', distance: 2600, grade: 'SII', condition: '4歳以上' }),
+  race({ slug: 'hochi-all-star-cup', name: '報知オールスターカップ', aliases: [], date: '2027-02-03', venue: '川崎', venueSlug: 'kawasaki', surface: 'ダート', distance: 2100, grade: 'SIII', condition: '4歳以上' }),
+  race({ slug: 'queen-sho', name: 'クイーン賞', aliases: [], date: '2027-02-10', venue: '船橋', venueSlug: 'funabashi', surface: 'ダート', distance: 1800, grade: 'JpnIII', condition: '4歳以上牝馬' }),
+  race({ slug: 'kumotorisho', name: '雲取賞', aliases: [], date: '2027-02-17', venue: '大井', venueSlug: 'ooi', surface: 'ダート', distance: 1800, grade: 'JpnIII', condition: '3歳' }),
 ]);
 
 export const NANKAN_GRADED_PATHS = Object.freeze(NANKAN_GRADED_RACES.map((r) => r.path));
