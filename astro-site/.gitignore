@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 # 重い画像から build 時に作る AVIF / WebP（scripts/generateLightImages.mjs）
 public/images/light/
+
+# 料金ページの有料画面の見本（build のたびに scripts/buildPricingSample.mjs が作る）
+src/data/pricingSample.json

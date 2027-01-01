@@ -25,6 +25,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import MemberCard from '../components/oneday/MemberCard.astro';
 import { memberRedirect } from '../lib/oneday/access.js';
 import SeasonalRaceEntry from '../components/SeasonalRaceEntry.astro';
+import PaidScreenSample from '../components/PaidScreenSample.astro';
 import { publicPlans, BANK_YEARLY_PRICE_YEN } from '../lib/billing/plans.js';
 import { checkedEntitlementFromAstro, viewFlags } from '../lib/auth/entitlement.js';
 import { PRICING_BENEFITS, RANK_LADDER } from '../lib/membership/membershipView.js';
@@ -39,6 +40,11 @@ const plans = publicPlans({
   ...(typeof process !== 'undefined' && process.env ? process.env : {}),
   ...(import.meta.env || {}),
 });
+
+// 有料会員の画面の見本（直近の的中レース 1 つ）。build のたびに scripts/buildPricingSample.mjs が作る。無い日と契約中の人には出さない
+const paidSample = view.showBetting
+  ? null
+  : Object.values(import.meta.glob('../data/pricingSample.json', { eager: true, import: 'default' }))[0] || null;
 
 const TIER_MATRIX = [
   { label: '全頭の馬柱・過去走', guest: true, free: true, paid: true },
@@ -211,6 +217,8 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
 
       <p class="pr-plan-msg" id="pr-plan-msg" hidden></p>
 
+      <PaidScreenSample sample={paidSample} planId={plans.find((p) => p.purchasable)?.id} />
+
       {view.showBetting && (
         <p class="pr-manage">
           <button class="pr-link-btn" type="button" id="pr-portal">お支払い方法の変更・請求履歴はこちら</button>
@@ -346,10 +354,12 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
   async function startCheckout(planId, button, resumed = false) {
     // 「お申し込みの続き」の箱から押したときは placement で分け、案内も箱の中に出す
     const fromReturn = button.hasAttribute('data-checkout-resume');
+    // 有料画面の見本の下のボタン
+    const fromSample = button.hasAttribute('data-checkout-sample');
     trackFunnel(FUNNEL_EVENTS.CHECKOUT_CLICK, {
-      plan: planId, resumed: resumed ? 'yes' : 'no', ...(fromReturn ? { placement: 'checkout_return' } : {}),
+      plan: planId, resumed: resumed ? 'yes' : 'no', ...(fromReturn ? { placement: 'checkout_return' } : fromSample ? { placement: 'paid_sample' } : {}),
     });
-    const msg = document.getElementById(fromReturn ? 'pr-resume-msg' : 'pr-plan-msg');
+    const msg = document.getElementById(fromReturn ? 'pr-resume-msg' : fromSample ? 'pr-sample-msg' : 'pr-plan-msg');
     const original = button.textContent;
     button.disabled = true;
     button.textContent = '手続きへ移動中…';
@@ -556,6 +566,19 @@ const yen = (n) => new Intl.NumberFormat('ja-JP').format(n);
     }
 
     watchPlansView();
+
+    // 有料画面の見本と、その下の申込ボタン
+    const sampleBox = document.querySelector('[data-paid-sample]');
+    if (sampleBox && typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        trackFunnel(FUNNEL_EVENTS.PAID_SAMPLE_VIEW);
+      }, { rootMargin: '0px 0px -30% 0px' });
+      observer.observe(sampleBox);
+    }
+    const sampleBtn = document.querySelector('[data-checkout-sample]');
+    if (sampleBtn) sampleBtn.addEventListener('click', () => startCheckout(sampleBtn.getAttribute('data-checkout-sample'), sampleBtn));
 
     // 認証から戻ってきたら、そのまま Checkout を開く
     resumeCheckout();

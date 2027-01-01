@@ -1,0 +1,143 @@
+---
+/**
+ * PaidScreenSample.astro — 料金ページの「有料版ではこう届きます」
+ *
+ * 正本: docs/measurements/PRICING_PAID_SAMPLE_2027_01.md。レースの選び方は src/lib/pricing/paidSample.js。
+ * 直近の的中レース 1 つを、有料会員の画面と同じ部品（出馬表・買い目パネル）と同じ文章で見せ、直下に申込ボタンを置く。
+ * 🔴 結果が確定したレースだけ。見本が無い日は枠ごと出さない。
+ */
+import RaceEntryTable from './newspaper/RaceEntryTable.astro';
+import { formatRaceDate } from '../lib/prediction/raceDayDate.js';
+import { yen } from '../lib/seo/venueHubs.js';
+
+interface Props {
+  sample: any;
+  /** 購入できるプランの id。無ければボタンを出さない */
+  planId?: string;
+}
+
+const { sample, planId } = Astro.props;
+const race = sample && `${sample.venue}${sample.raceNumber}R`;
+const rest = sample ? sample.headCount - sample.horses.length : 0;
+---
+
+{sample && (
+  <section class="ps" aria-labelledby="ps-title" data-paid-sample={`${sample.date}-${sample.raceNumber}`}>
+    <h2 class="ps-title" id="ps-title">有料版では、この画面が届きます</h2>
+    <p class="ps-lead">
+      {formatRaceDate(sample.date)} {race}のプレミアム会員の画面です。
+      <b>馬単 {yen(sample.payout)}が的中しました。</b>
+    </p>
+
+    <div class="ps-screen">
+      <header class="ps-head">
+        <span class="ps-rno">{sample.raceNumber}<i>R</i></span>
+        <div>
+          <h3 class="ps-name">{sample.raceName || race}</h3>
+          <p class="ps-cond">{[sample.venue, sample.distance && `${sample.distance}m`, `${sample.headCount}頭`].filter(Boolean).join(' ・ ')}</p>
+        </div>
+      </header>
+
+      <p class="ps-result">
+        <span class="ps-result-tag">結果</span>
+        <span>1着 <b>{sample.first.number}</b> {sample.first.name}</span>
+        <span>2着 <b>{sample.second.number}</b> {sample.second.name}</span>
+      </p>
+
+      <h4 class="ps-part">AI結論</h4>
+      <p class="ps-conclusion">{sample.conclusion}</p>
+
+      <h4 class="ps-part">馬単の買い目・AI指数</h4>
+      <RaceEntryTable
+        horses={sample.horses}
+        view={{ tier: 'premium', showMarks: true, showBetting: true }}
+        raceKey="sample"
+        bettingPlan={sample.plan}
+        narrativeOf={(h: any) => h}
+        pastRacesOf={() => []}
+        sample={{ hitIndex: sample.hitIndex }}
+      />
+      {rest > 0 && <p class="ps-rest">AI指数の上位{sample.horses.length}頭。会員の画面では全{sample.headCount}頭を見られます。</p>}
+    </div>
+
+    {planId && (
+      <>
+        <p class="ps-cta-lead">この画面を、南関東4場と中央競馬の全レースで</p>
+        <button class="pr-btn pr-btn-action ps-cta" type="button" data-checkout-sample={planId}>このプランを申し込む</button>
+        <p class="ps-msg" id="pr-sample-msg" role="status" hidden></p>
+      </>
+    )}
+  </section>
+)}
+
+<style>
+  .ps { max-width: 760px; margin: 36px auto 0; text-align: center; }
+  .ps-title { font-family: var(--font-serif); font-size: 1.45rem; margin-bottom: 8px; }
+  .ps-lead { margin: 0 0 16px; font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); }
+  .ps-lead b { display: block; color: #be185d; font-size: 1.12rem; }
+
+  .ps-screen {
+    padding: 16px;
+    border: 2px solid #c084fc;
+    border-radius: var(--radius-xl);
+    background: var(--bg-primary);
+    box-shadow: var(--shadow-lg);
+    text-align: left;
+  }
+
+  .ps-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 3px double var(--text-primary); }
+  .ps-rno {
+    min-width: 54px;
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    background: var(--grad-nav);
+    color: var(--text-inverse);
+    font-family: var(--font-num);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+  }
+  .ps-rno i { font-style: normal; font-size: 0.7rem; margin-left: 2px; }
+  .ps-name { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.25; }
+  .ps-cond { margin: 4px 0 0; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
+
+  .ps-result { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 12px 0 0; font-size: 0.88rem; }
+  .ps-result b { margin: 0 3px; font-family: var(--font-num); font-size: 1.05rem; }
+  .ps-result-tag { padding: 2px 9px; border-radius: var(--radius-pill); background: var(--text-primary); color: var(--text-inverse); font-size: 0.7rem; font-weight: 800; }
+
+  .ps-part { margin: 16px 0 6px; font-size: 0.9rem; font-weight: 800; color: #5b21b6; }
+  .ps-conclusion {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--conclusion-border);
+    border-radius: var(--radius-md);
+    background: var(--conclusion-bg);
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--text-primary);
+  }
+  .ps-rest { margin: 10px 0 0; font-size: 0.8rem; color: var(--text-secondary); text-align: center; }
+
+  .ps-cta-lead { margin: 20px 0 10px; font-weight: 800; color: var(--text-primary); }
+  /* 料金ページのボタン（.pr-btn .pr-btn-action）と同じ見た目 */
+  .ps-cta {
+    width: 100%;
+    max-width: 420px;
+    padding: 15px 26px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--grad-action-btn);
+    color: var(--btn-ink);
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.3);
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ps-msg { max-width: 420px; margin: 12px auto 0; padding: 10px 12px; border-radius: var(--radius-md); background: rgba(220, 38, 38, 0.08); color: #991b1b; font-size: 0.86rem; }
+
+  @media (max-width: 640px) {
+    .ps-title { font-size: 1.25rem; }
+    .ps-screen { padding: 12px 10px; }
+  }
+</style>

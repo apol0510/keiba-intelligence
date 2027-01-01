@@ -355,7 +355,8 @@ test('出馬表の詳細は既定ですべて閉じている', () => {
   // 詳細行は無条件に hidden（条件付き hidden＝既定で開く実装を禁止）
   assert.match(src, /class="ret-detail"[^>]*data-detail=\{rowId\} hidden>/,
     '詳細行が既定で閉じていない');
-  assert.match(src, /aria-expanded="false"/, 'aria-expanded が false 固定でない');
+  // 料金ページの見本（sample）は詳細行を持たないので付けない。それ以外は必ず false で始まる
+  assert.match(src, /aria-expanded=\{sample \? undefined : 'false'\}/, 'aria-expanded が false 固定でない');
   const body = code('src/components/newspaper/RaceEntryTable.astro');
   assert.ok(!/defaultOpenHorseNumber/.test(body), '既定オープンの仕組みが残っている');
   assert.ok(!/is-open'\s*:/.test(body), '初期状態で is-open を付けている');
