@@ -133,6 +133,14 @@ describe('配信経路', () => {
     }
   });
 
+  test('/results は年をまたいでも実在する南関の実績ページへ送る（旧 /archive/{年} を経由しない）', () => {
+    const src = read('src/pages/results.astro');
+    const targets = [...src.matchAll(/redirectUrl = (['`])(.*?)\1/g)].map((m) => m[2]);
+    assert.deepEqual(targets, ['/archive/nankan', '/archive/nankan/${year}/${month}']);
+    const toml = read('netlify.toml');
+    for (const y of [2024, 2025, 2026, 2027]) assert.ok(toml.includes(`from = "/archive/${y}/*"\n  to = "/archive/nankan/${y}/:splat"`), `${y}`);
+  });
+
   test('prerender = true のページは rewrite 対象か、意図的な対象外に限る', () => {
     const pagesDir = join(siteRoot, 'src', 'pages');
     const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));

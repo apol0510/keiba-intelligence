@@ -144,6 +144,13 @@
   status = 301
   force = true
 
+# 2027 年 1 月の 2 日間だけ /results がこの旧形の URL へ送っていた（以後は /archive/nankan/… へ直接送る）
+[[redirects]]
+  from = "/archive/2027/*"
+  to = "/archive/nankan/2027/:splat"
+  status = 301
+  force = true
+
 # --- free-prediction 中央: /free-prediction-jra/* → /free-prediction/jra/:splat ---
 # 裸の URL を先に評価する（後ろに置くと "/free-prediction-jra/*" の空 splat が先に一致し、スラッシュ付きへ転送されていた・2026-10-22）
 [[redirects]]
