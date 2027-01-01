@@ -23,7 +23,7 @@
  *   customer.subscription.updated   → 状態に応じて付与 / 剥奪
  *   customer.subscription.deleted   → free へ戻す
  *   invoice.payment_succeeded       → 🔴 リワードの付与（**支払いが成功した期間だけ**）
- *   invoice.payment_failed          → Status を payment_failed に（アクセスは即時停止しない）
+ *   invoice.payment_failed          → Status を payment_failed に（アクセスは即時停止しない）。更新の請求なら本人へカード更新の案内を 1 通
  *
  * 🔴 **認可とリワードを混同しない**（docs/MEMBERSHIP_REWARDS.md §7.7）:
  *   - 支払い失敗時の **認可は現行のまま**（`Status` だけ変更。`PlanType` / `AccessEnabled` は触らない）
@@ -35,6 +35,7 @@ import { DEFAULT_SITE_ORIGIN } from '../../src/lib/http/siteOrigin.js';
 import { isMailSendBlocked } from '../../src/lib/mail/previewMailGuard.js';
 import { ONEDAY } from '../../src/lib/oneday/product.js';
 import { sendOnedayMail } from '../../src/lib/oneday/mail.js';
+import { notifyPaymentFailed, PAYMENT_FAILED_MAIL_STORE } from '../../src/lib/billing/paymentFailedMail.js';
 import Stripe from 'stripe';
 import Airtable from 'airtable';
 import { planFromMetadata, hasStripeSecret, STRIPE_ENV } from '../../src/lib/billing/plans.js';
@@ -906,10 +907,17 @@ export async function handler(event) {
         }
         // 🔴 アクセスは即時停止しない。猶予は Stripe 側の設定（dunning）に従う。
         //    認可の挙動は **一切変更しない**（TBD-10・§7.7）。
-        await applyPlan(email, { status: 'payment_failed' });
+        const known = await applyPlan(email, { status: 'payment_failed' });
         // 🔴 リワードは付与しない（保留）。再決済が成功したときに
         //    invoice.payment_succeeded 側で 1 回だけ反映される。
         console.log('⚠️ stripe-webhook: payment failed recorded (reward accrual held)');
+        // 本人へカード更新の案内を 1 つの請求につき 1 通（送れなくても会員状態の反映は成功のまま）
+        if (known && !isMailSendBlocked(event.headers)) {
+          const mail = await notifyPaymentFailed({
+            invoice, email, store: await openNonceStore(event, PAYMENT_FAILED_MAIL_STORE), base: DEFAULT_SITE_ORIGIN, env: process.env,
+          });
+          console.log('ℹ️ stripe-webhook: payment failed mail:', mail);
+        }
         break;
       }
 
