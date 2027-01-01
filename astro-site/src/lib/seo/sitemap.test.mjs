@@ -133,6 +133,13 @@ describe('配信経路', () => {
     }
   });
 
+  test('netlify.toml: /results が送る /archive/{年} を、先の年まで南関の実績へ 301 する（年明けの 404 を防ぐ）', () => {
+    const toml = read('netlify.toml');
+    for (let y = 2024; y <= 2030; y += 1) {
+      assert.ok(toml.includes(`from = "/archive/${y}/*"\n  to = "/archive/nankan/${y}/:splat"\n  status = 301\n  force = true`), `${y} 年の 301 が無い`);
+    }
+  });
+
   test('prerender = true のページは rewrite 対象か、意図的な対象外に限る', () => {
     const pagesDir = join(siteRoot, 'src', 'pages');
     const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));

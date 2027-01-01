@@ -144,6 +144,31 @@
   status = 301
   force = true
 
+# 🔴 /results は /archive/{年}/{月} へ送る（実績表示の保護対象で変えない）。年の規則が無いと年明けから 404 になる（2027-01-01 に発生）
+[[redirects]]
+  from = "/archive/2027/*"
+  to = "/archive/nankan/2027/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/archive/2028/*"
+  to = "/archive/nankan/2028/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/archive/2029/*"
+  to = "/archive/nankan/2029/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/archive/2030/*"
+  to = "/archive/nankan/2030/:splat"
+  status = 301
+  force = true
+
 # --- free-prediction 中央: /free-prediction-jra/* → /free-prediction/jra/:splat ---
 # 裸の URL を先に評価する（後ろに置くと "/free-prediction-jra/*" の空 splat が先に一致し、スラッシュ付きへ転送されていた・2026-10-22）
 [[redirects]]
