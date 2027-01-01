@@ -133,10 +133,11 @@ describe('配信経路', () => {
     }
   });
 
-  test('/results は年をまたいでも実在する南関の実績ページへ送る（旧 /archive/{年} を経由しない）', () => {
-    const src = read('src/pages/results.astro');
-    const targets = [...src.matchAll(/redirectUrl = (['`])(.*?)\1/g)].map((m) => m[2]);
-    assert.deepEqual(targets, ['/archive/nankan', '/archive/nankan/${year}/${month}']);
+  test('netlify.toml: /results が送る /archive/{年} を、先の年まで南関の実績へ 301 する（年明けの 404 を防ぐ）', () => {
+    const toml = read('netlify.toml');
+    for (let y = 2024; y <= 2030; y += 1) {
+      assert.ok(toml.includes(`from = "/archive/${y}/*"\n  to = "/archive/nankan/${y}/:splat"\n  status = 301\n  force = true`), `${y} 年の 301 が無い`);
+    }
   });
 
   test('prerender = true のページは rewrite 対象か、意図的な対象外に限る', () => {
