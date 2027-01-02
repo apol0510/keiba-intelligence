@@ -1,6 +1,9 @@
 /** mail.js — ワンデイ購入後のお届けメール。正本: docs/ONEDAY.md §6 */
 import { fromMetadata, ONEDAY, MARKETS, marketOf } from './product.js';
 import { STYLES } from './engine.js';
+import transactionalSettings from '../mail/transactionalSettings.cjs';
+
+const { TRANSACTIONAL_MAIL_SETTINGS } = transactionalSettings;
 
 export function onedayMail(session, base) {
   const got = fromMetadata(session?.metadata); const to = session?.customer_details?.email;
@@ -21,6 +24,7 @@ export async function sendOnedayMail(session, { base, env, fetchImpl = fetch }) 
   const res = await fetchImpl('https://api.sendgrid.com/v3/mail/send', {
     method: 'POST', headers: { Authorization: `Bearer ${env.SENDGRID_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      mail_settings: TRANSACTIONAL_MAIL_SETTINGS,
       personalizations: [{ to: [{ email: mail.to }] }], from: { email: env.SENDGRID_FROM_EMAIL || 'noreply@em8410.keiba-intelligence.jp', name: 'KEIBA Intelligence' }, reply_to: { email: 'support@keiba-intelligence.jp' },
       subject: mail.subject, content: [{ type: 'text/plain', value: mail.text }, { type: 'text/html', value: mail.html }],
       tracking_settings: { click_tracking: { enable: false }, open_tracking: { enable: false } },

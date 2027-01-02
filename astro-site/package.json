@@ -57,7 +57,7 @@
     "test:digest": "node --test src/lib/digest/digest.test.mjs",
     "test:raceday": "node --test src/lib/prediction/raceDayContract.test.mjs src/lib/prediction/raceDayDate.test.mjs src/lib/prediction/newspaperGlobalStyles.guard.test.mjs src/lib/prediction/detailPanelDefer.test.mjs src/lib/prediction/detailRowWidth.guard.test.mjs src/lib/prediction/narrowTableWidth.guard.test.mjs",
     "generate:digest": "node scripts/generateDailyDigest.mjs",
-    "test:mail-guard": "node --test src/lib/mail/previewMailGuard.test.mjs",
+    "test:mail-guard": "node --test src/lib/mail/previewMailGuard.test.mjs src/lib/mail/transactionalSettings.test.mjs",
     "test:payment-confirmation-auto": "node src/lib/mail/paymentConfirmationAuto.handlers.test.mjs",
     "test:unsubscribe": "node --test src/lib/unsubscribe/unsubscribe.test.mjs",
     "test:refresh-session": "node --experimental-test-module-mocks src/lib/auth/refreshSession.e2e.test.mjs",

@@ -9,6 +9,7 @@ const Airtable = require('airtable');
 const sgMail = require('@sendgrid/mail');
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
+const { TRANSACTIONAL_MAIL_SETTINGS } = require('../../src/lib/mail/transactionalSettings.cjs');
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
@@ -184,6 +185,8 @@ exports.handler = async (event) => {
 
     const msg = {
       to: email,
+      // 配信停止中の会員にもログインリンクは届ける（src/lib/mail/transactionalSettings.cjs）
+      mailSettings: TRANSACTIONAL_MAIL_SETTINGS,
       from: process.env.SENDGRID_FROM_EMAIL || 'noreply@em8410.keiba-intelligence.jp',
       subject: copy.subject,
       html: `
