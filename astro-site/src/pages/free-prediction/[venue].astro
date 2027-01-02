@@ -110,6 +110,10 @@ const isOoi = hub.slug === TOKYO_DAISHOTEN.venueSlug;
 const showTokyoDaishoten = isOoi && isSeasonalRaceVisible(new Date(), TOKYO_DAISHOTEN);
 const showNewYear = !isJra && ['ooi', 'kawasaki', 'urawa'].includes(hub.slug) && isSeasonalRaceVisible(new Date(), NANKAN_NEW_YEAR);
 const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register';
+// 印はこのページに無い。公開中は登録後に印のある出馬表へ戻す（戻り先に # は使えないので開催日ページ）
+const marksRegisterHref = featured
+  ? `/register?next=${encodeURIComponent(dayPagePath(hub.category, { date: featured.date, venueSlug: hub.slug }))}`
+  : registerHref;
 ---
 
 <BaseLayout title={title} description={description} canonicalPath={hubPath(hub.slug)}>
@@ -156,6 +160,19 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
           <h2 id="today-h">{featuredLabel} {hub.name}競馬の AI 予想<span class="count">全{raceCount}レース</span></h2>
           <a class="btn primary" href={featured.dayHref} data-cta="venue_hub_day">全レースの出馬表と AI 短評を見る</a>
         </div>
+        <div class="top-register">
+          <p class="lead">{featuredLabel} {hub.name}の印（◎○▲△）を公開中</p>
+          {topHit && (
+            <p class="proof">{formatRaceDate(topHit.date)} {hub.name}{topHit.raceNumber}R 馬単 <b>{yen(topHit.payout)}</b> 的中</p>
+          )}
+          <div class="action" data-auth-out>
+            <a class="btn primary" href={marksRegisterHref} data-cta="venue_hub_register_top">{hub.name}の印をいま無料で見る</a>
+            <p>メールアドレスだけで登録できます</p>
+          </div>
+          <div class="action" data-auth-in hidden>
+            <a class="btn primary" href={featured.dayHref} data-cta="venue_hub_marks_member">{hub.name}の印を見る</a>
+          </div>
+        </div>
         <ol class="races">
           {featured.races.map((r) => (
             <li>
@@ -175,10 +192,6 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
             </li>
           ))}
         </ol>
-        <div class="top-register">
-          <a class="btn primary" href={isOoi ? registerHref : `/register?next=${encodeURIComponent(`/free-prediction/${hub.slug}`)}`} data-cta="venue_hub_register_top">{hub.name}の印（◎○▲△）を無料で見る</a>
-          <p>メールアドレスだけで登録できます</p>
-        </div>
         {moreUpcoming.map((u) => (
           <p class="also"><a href={u.href}>{formatRaceDate(u.date)}の{hub.name}競馬の AI 予想も公開中 →</a></p>
         ))}
@@ -246,7 +259,7 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
     <section class="join">
       <p>無料会員に登録すると、全レースの印（◎○▲△）も見られます。</p>
       <div class="join-btns">
-        <a class="btn primary" href={registerHref} data-cta="venue_hub_register">無料会員に登録する</a>
+        <a class="btn primary" href={marksRegisterHref} data-cta="venue_hub_register">無料会員に登録する</a>
         <a class="btn" href="/pricing" data-cta="venue_hub_pricing">AI指数と馬単の買い目（月額プレミアム）</a>
       </div>
     </section>
@@ -296,8 +309,14 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
   .races { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
   .race { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); text-decoration: none; color: var(--text-primary); }
   .race:hover { border-color: var(--primary-start); }
-  .top-register { display: grid; justify-items: center; gap: 0.45rem; margin-top: 1rem; }
-  .top-register p { margin: 0; font-size: 0.85rem; color: var(--text-tertiary); }
+  .top-register { display: grid; justify-items: center; gap: 0.5rem; margin: 0 0 1rem; padding: 0.9rem 1rem; border: 1px solid rgba(79, 70, 229, 0.28); border-radius: 12px; background: var(--bg-card); text-align: center; }
+  .top-register p { margin: 0; }
+  .top-register .lead { font-weight: 800; }
+  .top-register .proof { font-size: 0.9rem; color: var(--text-secondary); }
+  .top-register .proof b { font-size: 1.1rem; color: #059669; }
+  .action { display: grid; justify-items: center; gap: 0.4rem; }
+  .action[hidden] { display: none; }
+  .action p { font-size: 0.85rem; color: var(--text-tertiary); }
   .race-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
   .rn { font-weight: 800; color: var(--primary-start); min-width: 2.2em; }
   .time { font-size: 0.85rem; color: var(--text-tertiary); }
@@ -338,7 +357,7 @@ const registerHref = isOoi ? '/register?next=/free-prediction/ooi' : '/register'
   @media (max-width: 640px) {
     .hub { padding-top: 1rem; }
     .hub-head h1 { font-size: 1.55rem; }
-    .today-head .btn { width: 100%; }
+    .today-head .btn, .action, .action .btn { width: 100%; }
     .hit-list li { grid-template-columns: 1fr auto; }
     .hit-date { grid-column: 1 / -1; }
     .join-btns .btn { width: 100%; }
