@@ -5,7 +5,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSharedResults, fetchAndMergeVenueResults, checkSharedPredictionExists } from './importResultsJra.js';
+import {
+  fetchSharedResults,
+  fetchAndMergeVenueResults,
+  checkSharedPredictionExists,
+  predictionPaperVenueCode,
+} from './importResultsJra.js';
 import { createSharedClient, SHARED_FETCH_CODES } from './lib/sharedFetch.mjs';
 
 const SECRET = 'ghp_MOCK_TOKEN_importResultsJra_test';
@@ -182,6 +187,20 @@ test('13. 200 → true（存在あり）', async () => {
   const client = mkClient(() => mkRes(200, { predictions: [] }));
   const result = await checkSharedPredictionExists(DATE, 'TOK', { client });
   assert.equal(result, true);
+});
+
+test('13a. 予想紙の東京・福島は正準コード TKY/FKU を使う', async () => {
+  assert.equal(predictionPaperVenueCode('TOK'), 'TKY');
+  assert.equal(predictionPaperVenueCode('FKS'), 'FKU');
+
+  const fetchImpl = mkFetch(() => mkRes(200, { predictions: [] }));
+  const client = createSharedClient({ fetchImpl, env: ENV_OK, sleepImpl: noSleep });
+  await checkSharedPredictionExists(DATE, 'TOK', { client });
+  await checkSharedPredictionExists(DATE, 'FKS', { client });
+
+  assert.ok(fetchImpl.calls[0].url.includes(`${DATE}-TKY.json`));
+  assert.ok(fetchImpl.calls[1].url.includes(`${DATE}-FKU.json`));
+  assert.ok(!fetchImpl.calls.some(({ url }) => url.includes(`${DATE}-TOK.json`) || url.includes(`${DATE}-FKS.json`)));
 });
 
 test('14. 404 → false（存在なし = 正常）', async () => {

@@ -50,6 +50,16 @@ function venueToCode(venue) {
   return JRA_VENUE_TO_CODE[venue] || venue || '';
 }
 
+// 予想紙の正準ファイル名は結果ファイルと異なる会場コードを使う。
+// 結果側の TOK/FKS は変更せず、予想紙の存在確認時だけ変換する。
+const JRA_PREDICTION_PAPER_VENUE_CODE = {
+  TOK: 'TKY',
+  FKS: 'FKU',
+};
+function predictionPaperVenueCode(venueCode) {
+  return JRA_PREDICTION_PAPER_VENUE_CODE[venueCode] || venueCode;
+}
+
 /**
  * 文字化け文字列か判定。SJIS-as-UTF-8 / UTF-8-as-SJIS の典型化け文字、
  * 連続する "?" / "?@" 等を検出する。
@@ -613,7 +623,8 @@ function saveArchive(date, venue, raceResults) {
  */
 async function checkSharedPredictionExists(date, venueCode, { client: _client } = {}) {
   const [year, month] = date.split('-');
-  const sharedPredictionPath = `jra/predictions/${year}/${month}/${date}-${venueCode}.json`;
+  const predictionPaperCode = predictionPaperVenueCode(venueCode);
+  const sharedPredictionPath = `jra/predictions/${year}/${month}/${date}-${predictionPaperCode}.json`;
   const sharedClient = _client ?? createSharedClient();
 
   console.log(`\n🔍 keiba-data-sharedの予想データ存在確認中...`);
@@ -685,7 +696,8 @@ async function main() {
 
       // keiba-data-sharedに予想データが存在するか確認（認証付き / anonymous fallbackなし）
       const [year, month] = date.split('-');
-      const sharedPredictionPath = `jra/predictions/${year}/${month}/${date}-${venueCode}.json`;
+      const predictionPaperCode = predictionPaperVenueCode(venueCode);
+      const sharedPredictionPath = `jra/predictions/${year}/${month}/${date}-${predictionPaperCode}.json`;
       const predictionExists = await checkSharedPredictionExists(date, venueCode);
 
       if (predictionExists) {
@@ -794,7 +806,7 @@ async function main() {
 }
 
 // テスト用 export（CLI動作は変えない。isDirectRun ガードで main は直接実行時のみ起動する）
-export { fetchSharedResults, fetchAndMergeVenueResults, checkSharedPredictionExists };
+export { fetchSharedResults, fetchAndMergeVenueResults, checkSharedPredictionExists, predictionPaperVenueCode };
 
 const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirectRun) main();
