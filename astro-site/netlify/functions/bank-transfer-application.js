@@ -5,6 +5,7 @@
 
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 const { maskEmail, redactEmails } = require('../../src/lib/log/maskEmail.cjs');
+const { TRANSACTIONAL_MAIL_SETTINGS } = require('../../src/lib/mail/transactionalSettings.cjs');
 
 /** 書き込みの応答を Cloudflare D1 の写しへも送る（src/lib/ops/airtableMirror.js）。失敗しても本体は止めない */
 async function mirrorWrite(url, method, res) {
@@ -298,6 +299,7 @@ exports.handler = async (event, context) => {
 
     // 申請者向けメール内容
     const userEmailData = {
+      mail_settings: TRANSACTIONAL_MAIL_SETTINGS,
       personalizations: [{
         to: [{ email: email }],
         subject: `【銀行振込申請受付】KEIBA Intelligence ${productName}`

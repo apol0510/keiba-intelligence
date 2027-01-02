@@ -5,6 +5,9 @@
 
 // 🔴 メールアドレスはログへ平文で出さない（src/lib/log/maskEmail.cjs）
 import maskEmailLib from '../../src/lib/log/maskEmail.cjs';
+import transactionalSettings from '../../src/lib/mail/transactionalSettings.cjs';
+
+const { TRANSACTIONAL_MAIL_SETTINGS } = transactionalSettings;
 const { maskEmail, redactEmails } = maskEmailLib;
 // AI SALES ENGINE（ASE）の受け口へ控えを 1 通（ASE-029・MK 2026-12-05）
 import { sendAseInquiryCopy } from '../../src/lib/support/aseInquiryCopy.js';
@@ -172,6 +175,7 @@ export const handler = async (event, context) => {
 
     // ユーザー向け控えメール
     const userEmailData = {
+      mail_settings: TRANSACTIONAL_MAIL_SETTINGS,
       personalizations: [{
         to: [{ email: email }],
         subject: `【お問い合わせ受付】KEIBA Intelligence`
