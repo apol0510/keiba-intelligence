@@ -46,6 +46,19 @@ const JRA_VENUE_TO_CODE = {
   '中京': 'CHU', '小倉': 'KOK', '新潟': 'NII', '福島': 'FKS',
   '札幌': 'SAP', '函館': 'HKD',
 };
+
+// keiba-data-shared の paper (racebook) は東京=TKY、福島=FKU が正準。
+// 旧来の結果/予想コードも残っているため、確認時だけ alias を許容する。
+const JRA_PAPER_VENUE_ALIASES = {
+  '東京': ['TKY', 'TOK'], 'TOK': ['TKY', 'TOK'], 'TKY': ['TKY', 'TOK'],
+  '福島': ['FKU', 'FKS'], 'FKS': ['FKU', 'FKS'], 'FKU': ['FKU', 'FKS'],
+};
+
+function paperVenueCodes(venue) {
+  const value = String(venue || '').trim();
+  return JRA_PAPER_VENUE_ALIASES[value] || [venueToCode(value)];
+}
+
 function venueToCode(venue) {
   return JRA_VENUE_TO_CODE[venue] || venue || '';
 }
@@ -607,19 +620,26 @@ function saveArchive(date, venue, raceResults) {
  * 404 のみ「存在しない」として false を返す。
  * 401/403/429/5xx/timeout/malformed は throw（fatal）。anonymous fallback なし。
  * @param {string} date YYYY-MM-DD
- * @param {string} venueCode 会場コード (例: TOK)
+ * @param {string} venueCode 会場コードまたは会場名 (例: TKY / 東京)
  * @param {{client?:object}} [opts]
  * @returns {Promise<boolean>}
  */
 async function checkSharedPredictionExists(date, venueCode, { client: _client } = {}) {
+  return (await findSharedPredictionPath(date, venueCode, { client: _client })) !== null;
+}
+
+async function findSharedPredictionPath(date, venueCode, { client: _client } = {}) {
   const [year, month] = date.split('-');
-  const sharedPredictionPath = `jra/predictions/${year}/${month}/${date}-${venueCode}.json`;
   const sharedClient = _client ?? createSharedClient();
 
   console.log(`\n🔍 keiba-data-sharedの予想データ存在確認中...`);
-  // 404 → null → false。401/403/429/5xx/timeout は throw（fatal）。
-  const data = await sharedClient.fetchJson(sharedPredictionPath, { ref: 'main', required: false });
-  return data !== null;
+  // paper 正本は racebook。404 は alias を続けて確認し、その他は fatal。
+  for (const code of paperVenueCodes(venueCode)) {
+    const sharedPredictionPath = `jra/racebook/${year}/${month}/${date}-${code}.json`;
+    const data = await sharedClient.fetchJson(sharedPredictionPath, { ref: 'main', required: false });
+    if (data !== null) return sharedPredictionPath;
+  }
+  return null;
 }
 
 /**
@@ -675,18 +695,18 @@ async function main() {
       // 予想データがない場合、keiba-data-sharedに本当に存在しないか二重確認
       console.log(`⏭️  予想データが見つかりません: ${date}`);
 
-      // JRA会場コードマップ（venue日本語名 → 会場コード3文字）
-      const venueCodeMap = {
-        '東京': 'TOK', '中山': 'NAK', '京都': 'KYO', '阪神': 'HAN',
-        '中京': 'CHU', '小倉': 'KOK', '新潟': 'NII', '福島': 'FKS',
-        '札幌': 'SAP', '函館': 'HKD'
-      };
-      const venueCode = venueCodeMap[venue] || venue;
-
-      // keiba-data-sharedに予想データが存在するか確認（認証付き / anonymous fallbackなし）
-      const [year, month] = date.split('-');
-      const sharedPredictionPath = `jra/predictions/${year}/${month}/${date}-${venueCode}.json`;
-      const predictionExists = await checkSharedPredictionExists(date, venueCode);
+      // keiba-data-shared の paper を、結果に含まれる会場ごとに二重確認する。
+      // results.venue は複数会場時に「東京・福島」のような表示文字列になるため分解する。
+      const resultVenues = results.venues?.length
+        ? results.venues
+        : [...new Set(results.races.map((race) => race.venue).filter(Boolean))];
+      const venuesToCheck = resultVenues.length ? resultVenues : [venue];
+      let sharedPredictionPath = null;
+      for (const venueToCheck of venuesToCheck) {
+        sharedPredictionPath = await findSharedPredictionPath(date, venueToCheck);
+        if (sharedPredictionPath) break;
+      }
+      const predictionExists = Boolean(sharedPredictionPath);
 
       if (predictionExists) {
         // 予想データが存在するのに読み込めなかった → 異常
