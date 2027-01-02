@@ -362,6 +362,25 @@ describe('未確定の数値を出さない（TBD-1〜TBD-8）', () => {
     assert.match(src, /fetch\('\/\.netlify\/functions\/redeem-owner'/, 'redeem-owner を呼んでいない');
   });
 
+  test('G-40: ポイント欄のプレミアムの案内は無料会員だけ・計測の印つき・料金ページと同じ事実（KAO 2c6206cc）', () => {
+    const src = read('src/pages/mypage.astro');
+    // 有料会員・退会直後・決済直後（権限の反映待ち）には出さない
+    assert.match(src, /const showPointsUpgrade = ent\.authenticated && !isPaid && !justWithdrawn && !checkoutSuccess;/);
+    const start = src.indexOf('{showPointsUpgrade && (');
+    assert.ok(start > src.indexOf('id="ki-points"'), 'ポイント欄の中に無い');
+    assert.ok(start < src.indexOf('mp-club-note-start'), 'ポイント欄の外へ出ている');
+    const block = src.slice(start, src.indexOf('</div>', start));
+    assert.match(block, /プレミアムなら毎月<b>1,000pt<\/b>が加わります/);
+    // /pricing へのリンクは data-ki-placement だけが ki_pricing_link_click の placement になる
+    assert.match(block, /href="\/pricing#pr-plans" data-ki-placement="mypage_points_upgrade">月額プレミアムを見る</);
+    const pricing = read('src/pages/pricing.astro');
+    assert.match(pricing, /id="pr-plans"/);
+    assert.match(pricing, /プレミアム会員は毎月1,000ptが加わります/);
+    for (const w of ['馬単買い目', 'AI結論', 'AI指数の数値']) {
+      assert.ok(block.includes(w) && pricing.includes(w), `「${w}」が料金ページと揃っていない`);
+    }
+  });
+
   test('🔴 G-25: 品目そのものをコードへ直書きしていない（データ駆動を保つ）', () => {
     const targets = [];
     for (const f of readdirSync(join(siteRoot, LIB_DIR))) {
