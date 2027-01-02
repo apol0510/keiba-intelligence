@@ -11,12 +11,13 @@ import { dirname, join } from 'node:path';
 
 import {
   VENUE_HUBS, HUB_SLUGS, hubPath, hubByName, hubsForVenueNames, todayJst, HUB_CUTOVER_HOUR_JST, splitByToday, nankanDatesForSlug,
-  raceDeepLink, recentHitsForVenue, topHitWithin, hubTitle, hubDescription, hubFaq, hubJsonLd,
+  raceDeepLink, dayPagePath, recentHitsForVenue, topHitWithin, hubTitle, hubDescription, hubFaq, hubJsonLd,
   HUB_CACHE_HEADERS, applyHubCacheHeaders,
 } from './venueHubs.js';
 import { ARIMA_KINEN, findArimaRace, extractArimaHistory, summarizeArimaHistory, isArimaEntryVisible } from './arimaKinen.js';
 import { HUB_PATHS, STATS_VENUE_SLUGS, buildSitemapEntries, SITE_ORIGIN } from './sitemap.js';
 import { NANKAN_VENUES } from '../course/courseStats.js';
+import { normalizeReturnTo } from '../auth/returnTo.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const siteRoot = join(here, '..', '..', '..');
@@ -219,6 +220,19 @@ describe('配信経路（Functions を増やさない・末尾スラッシュな
   test('開催日の無料予想から入口へリンクする', () => {
     for (const p of ['src/pages/free-prediction/nankan/[slug].astro', 'src/pages/free-prediction/jra/[date].astro', 'src/pages/free-prediction/nankan/index.astro', 'src/pages/free-prediction/jra/index.astro']) {
       assert.match(read(p), /<VenueHubLinks /, p);
+    }
+  });
+  test('印の無料登録はレース一覧より上。登録後は印のある開催日ページへ戻り、ログイン中は印への入口を出す（§15）', () => {
+    const src = read('src/pages/free-prediction/[venue].astro');
+    const at = (x) => { assert.equal(src.split(x).length, 2, x); return src.indexOf(x); };
+    assert.ok(at('data-cta="venue_hub_register_top"') < at('<ol class="races">'));
+    assert.ok(at('{featured ? (') < at('data-cta="venue_hub_register_top"'), '予想の公開中だけ出す');
+    assert.match(src, /data-auth-out>\s*<a class="btn primary" href=\{marksRegisterHref\} data-cta="venue_hub_register_top"/);
+    assert.match(src, /data-auth-in hidden>\s*<a class="btn primary" href=\{featured\.dayHref\} data-cta="venue_hub_marks_member"/);
+    assert.match(src, /\/register\?next=\$\{encodeURIComponent\(dayPagePath\(/);
+    for (const c of ['jra', 'nankan']) {
+      const day = dayPagePath(c, { date: '2027-01-02', venueSlug: 'kawasaki' });
+      assert.equal(normalizeReturnTo(day), day, '戻り先の許可リストを通る');
     }
   });
   test('有馬記念入口はトップ・南関無料予想・料金ページに置き、登録後の戻り先を付ける', () => {
